@@ -1,0 +1,18 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+frontend/dist/
+backend/target/
+
+# Ortam değişkenleri ve gizli bilgiler
+.env
+.env.*
+
+# Sistem / editör dosyaları
+.DS_Store
+.vscode/
+.idea/
+
+# Projeye ait olmayan dosyalar
+*.zip
+aysun/
+.github/modernize/
