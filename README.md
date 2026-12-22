@@ -64,12 +64,16 @@ npm run build        # üretim derlemesi (dist/)
 
 Başka bir backend'e yönlendirmek için: `API_TARGET=http://localhost:8081 npm run dev`.
 
-**4. Testler** (yalnızca ayrı test veritabanı `iots_manager_test` kullanılır; 01-05 SQL dosyaları yüklü olmalı):
+**4. Testler** (test seviyeleri ayrı komutlarla çalışır):
 
 ```bash
 cd backend
-mvn clean test       # 166 test: birim + WebMvc + PostgreSQL entegrasyon (her test geri alınır)
+mvn clean test       # birim testleri: veritabanı gerekmez
+mvn clean verify     # önce birim, sonra entegrasyon testleri
 ```
+
+Entegrasyon testleri yalnızca ayrı test veritabanı `iots_manager_test` ile çalışır (01-05 SQL dosyaları yüklü olmalı).
+YDG final projesinin test ve CI/CD planı: [docs/YDG_KONTROL_LISTESI.md](docs/YDG_KONTROL_LISTESI.md).
 
 Giriş: ilk ADMIN hesabıyla `POST /api/v1/auth/login`. Rol bazlı ekranlar: ADMIN (her şey + maliyet + denetim kayıtları),
 BT personeli (envanter, zimmet, talep, bakım, raporlar), Çalışan (kendi cihazları, zimmetleri, talepleri, bildirimleri).
