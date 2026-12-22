@@ -41,8 +41,8 @@ Hedef akış: `Code Commit → Build → Unit Test → Integration Test → E2E 
 
 | Dosya | Sınanan akış | Durum |
 |---|---|---|
-| `LoginApiTest` | Doğru parola 200, yanlış parola 401 | Adım 3 |
-| `AssignmentApiTest` | Zimmetlenen cihaz `ASSIGNED` olur; ikinci zimmet 409 alır ve ilk zimmet değişmez | Adım 3 |
+| `LoginApiTest` | Doğru parola 200 ve token, yanlış parola 401 ve token yok | Tamamlandı |
+| `AssignmentApiTest` | Zimmetlenen cihaz `ASSIGNED` olur ve zimmet doğru çalışana yazılır; zimmetli cihaza ikinci zimmet 409 alır ve mesaj "yalnızca AVAILABLE" içerir (trigger reddeder, transaction iptal olduğu için sonrasında sorgu yapılmaz) | Tamamlandı |
 | `TicketApiTest` | Açıklamasız kapatma 400 alır ve talep durumu değişmez | Adım 3 |
 
 ### E2E testleri (Selenium ile tarayıcı), Hafta 8
