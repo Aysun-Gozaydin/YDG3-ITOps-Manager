@@ -34,7 +34,7 @@ Hedef akış: `Code Commit → Build → Unit Test → Integration Test → E2E 
 |---|---|---|---|
 | `PasswordPolicyTest` | Parola uzunluğu | Hafta 2: sınır değer analizi | Tamamlandı |
 | `AssetWarrantyTest` | Garanti tarihleri birlikte girilir, bitiş başlangıçtan önce olamaz | Hafta 3: karar tablosu; Hafta 6: dalların tabloyla izlenmesi | Tamamlandı |
-| `LoginLockTest` | 5 hatalı girişte hesap 15 dakika kilitlenir | Hafta 4: durum geçişi; Hafta 5: sabit saat | Adım 2 |
+| `LoginLockTest` | 5 hatalı girişte hesap 15 dakika kilitlenir | Hafta 4: durum geçişi; Hafta 5: sabit saat | Tamamlandı |
 | `DepartmentStatusTest` | Aktif çalışanı olan departman pasife alınamaz | Hafta 5: stub | Adım 2 |
 
 ### Entegrasyon testleri (API + gerçek PostgreSQL), Hafta 7

@@ -4,6 +4,36 @@ Bu dosya geliştirme boyunca uyulacak ana referanstır. Her yeni oturumda önce 
 
 **Kaynak:** Kullanıcının "Ana Proje Tanımı, Teknik Gereksinimler ve Geliştirme Yol Haritası" dokümanı. Hedef sistem: o dokümandaki tüm modüller. Dönem ödevi olduğu için kurumsal aşırı karmaşıklıktan kaçınılır.
 
+## YDG Final Projesi (güncel iş, önce burayı oku)
+
+Bu depo, Yazılım Doğrulama ve Geçerleme (YDG) dersinin final projesidir. Uygulama hazırdır; asıl iş testler ve CI/CD'dir.
+Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md` geçerlidir. Teslim: 5 Ocak 2027 civarı.
+
+**Hedef akış:** Code Commit → Build → Unit Test → Integration Test → E2E Test (Selenium) → AI Agent Test → Deploy. Bir aşama başarısızsa sonrakine geçilmez.
+
+**Çalışma biçimi**
+- Her oturumda önce `docs/YDG_KONTROL_LISTESI.md` ve `git status` / `git log` okunur, kalınan yer söylenir.
+- Bir seferde tek küçük adım yapılır (genelde tek test dosyası). Sonra durulur ve Aysun'un onayı beklenir.
+- Her testten önce kural ve test tablosu gösterilir; sonra kısa Türkçe açıklama, hocanın sorabileceği sorular ve bir "kendini dene" sorusu verilir.
+- Adım, test gerçekten çalışıp geçtikten sonra tamamlandı sayılır; kontrol listesi o zaman güncellenir.
+- Hoca commit geçmişine bakacaktır: her adım kendi anlamlı Türkçe mesajıyla ayrı commit olur. Commit ve push komutlarını Aysun çalıştırır; açıkça istemedikçe Claude commit veya push yapmaz. Commit tarihleri değiştirilmez.
+
+**Test kuralları**
+- Yalnızca derste işlenen konular ve duyurudaki araçlar: JUnit 5, Selenium. Mockito yalnızca stub gerektiğinde (`mock` + `when`). JaCoCo, PIT, Testcontainers gibi ek araç önerilmez.
+- Bir dosya tek konuyu gösterir. İsimler `should...` ile başlar; tablo varsa `k1_`, `g1_` gibi kural numarası başa yazılır.
+- Testler kısa ve düz olur (hazırlık, işlem, kontrol). `Assertions.assertEquals`, `assertThrows` kullanılır. Örnek biçim: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`.
+- Beklenen sonuç koddan değil gereksinimden gelir. Reddedilen işlemden sonra verinin değişmediği de kontrol edilir.
+
+**Prompt günlüğü:** `docs/PROMPT_GUNLUGU.md`. Sonuç doğuran önemli bir prompt'tan sonra Claude onu daha düzgün ve eksiksiz yazar; önceki durum, amaç ve sonuçla birlikte gösterip "Bunu günlüğe ekleyeyim mi?" diye sorar. Onaydan sonra ekler. Her prompt kaydedilmez.
+
+**Teknik notlar**
+- `mvn clean test` veritabanı istemez. `mvn clean verify` için `iots_manager_test` ve `DB_PASSWORD` gerekir.
+- Entegrasyon testlerini seçen desen `*IntegrationTest`'tir (`backend/pom.xml`). Planlanan `*ApiTest` dosyaları eklenirken bu desen de güncellenmelidir.
+
+**Aysun'un kararını bekleyenler**
+- CI aracı: Jenkins mi, GitHub Actions mı?
+- Önceki dersten kalan uzun testler, yeni testler bitince silinecek mi? Onay olmadan silinmez.
+
 ## 0. Çalışma kuralları (kısa)
 
 - Önce mevcut dosyaları incele, sonra değiştir. Çalışan şeyi gereksiz yeniden yazma.
