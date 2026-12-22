@@ -35,7 +35,7 @@ Hedef akış: `Code Commit → Build → Unit Test → Integration Test → E2E 
 | `PasswordPolicyTest` | Parola uzunluğu | Hafta 2: sınır değer analizi | Tamamlandı |
 | `AssetWarrantyTest` | Garanti tarihleri birlikte girilir, bitiş başlangıçtan önce olamaz | Hafta 3: karar tablosu; Hafta 6: dalların tabloyla izlenmesi | Tamamlandı |
 | `LoginLockTest` | 5 hatalı girişte hesap 15 dakika kilitlenir | Hafta 4: durum geçişi; Hafta 5: sabit saat | Tamamlandı |
-| `DepartmentStatusTest` | Aktif çalışanı olan departman pasife alınamaz | Hafta 5: stub | Adım 2 |
+| `DepartmentStatusTest` | Aktif çalışanı olan departman pasife alınamaz | Hafta 5: stub | Tamamlandı |
 
 ### Entegrasyon testleri (API + gerçek PostgreSQL), Hafta 7
 
@@ -58,7 +58,7 @@ Hedef akış: `Code Commit → Build → Unit Test → Integration Test → E2E 
 | Adım | İş | Hedef tarih | Durum |
 |---|---|---|---|
 | 1 | Birim ve entegrasyon testlerini ayrı komutlara ayırma, `PasswordPolicyTest` | 22 Aralık | Tamamlandı |
-| 2 | Kalan 3 birim testi | 23-24 Aralık | |
+| 2 | Kalan 3 birim testi | 23-24 Aralık | Tamamlandı |
 | 3 | 3 entegrasyon testi | 25-26 Aralık | |
 | 4 | CI: her push'ta build, birim ve entegrasyon testleri | 27-28 Aralık | |
 | 5 | 3 Selenium testi ve pipeline'a eklenmesi | 29-30 Aralık | |
