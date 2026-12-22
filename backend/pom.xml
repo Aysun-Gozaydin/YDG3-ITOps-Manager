@@ -102,6 +102,7 @@
                 <configuration>
                     <excludes>
                         <exclude>**/*IntegrationTest.java</exclude>
+                        <exclude>**/*ApiTest.java</exclude>
                         <exclude>**/ItOpsManagerApplicationTests.java</exclude>
                     </excludes>
                 </configuration>
@@ -115,6 +116,7 @@
                 <configuration>
                     <includes>
                         <include>**/*IntegrationTest.java</include>
+                        <include>**/*ApiTest.java</include>
                         <include>**/ItOpsManagerApplicationTests.java</include>
                     </includes>
                 </configuration>
