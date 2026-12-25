@@ -40,6 +40,7 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 - Bir dosya tek konuyu gösterir. İsimler `should...` ile başlar; tablo varsa `k1_`, `g1_` gibi kural numarası başa yazılır.
 - Testler kısa ve düz olur (hazırlık, işlem, kontrol). `Assertions.assertEquals`, `assertThrows` kullanılır. Örnek biçim: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`.
 - Beklenen sonuç koddan değil gereksinimden gelir. Reddedilen işlemden sonra verinin değişmediği de kontrol edilir.
+- Test öncelikleri: 1) zimmet, iade, devir ve yetki; 2) destek talebi, giriş ve hesap güvenliği; 3) garanti ve departman. Yeni test önce 1. öncelikteki boşlukları kapatır. Mevcut testler silinmez. Hangi testin hangi önceliği karşıladığı `docs/YDG_KONTROL_LISTESI.md`'deki "Test öncelikleri" tablosundadır.
 
 **Prompt günlüğü:** `docs/PROMPT_GUNLUGU.md`. Sonuç doğuran önemli bir prompt'tan sonra Claude onu daha düzgün ve eksiksiz yazar; önceki durum, amaç ve sonuçla birlikte gösterip "Bunu günlüğe ekleyeyim mi?" diye sorar. Onaydan sonra ekler. Her prompt kaydedilmez.
 

@@ -14,7 +14,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 24 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
 | Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
-| Integration Test | Katman, veritabanı ve API etkileşimi | Var | 3 dosya, 6 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
+| Integration Test | Katman, veritabanı ve API etkileşimi | Var | 3 dosya, 8 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
 | E2E Test | Selenium ile kullanıcı senaryoları | Yok | Adım 5 |
 | AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Yok | Adım 6 |
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
@@ -60,6 +60,19 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 - Derste, proje duyurusunda veya hocanın tahtasında geçmeyen ek test aracı kullanılmaz.
 - Aynı şeyi ikinci kez deneyen test yazılmaz.
 
+## Test öncelikleri
+
+Testler önce sistemin en önemli işlerini sınar (bankada para transferi ve sonrasında bakiyenin değişmesi gibi).
+Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapatır.
+
+| Öncelik | Sistemin işi | Karşılayan testler |
+|---|---|---|
+| 1 | Zimmet, iade, devir | `AssignmentApiTest` (K1 zimmet, K2 çift zimmet, K3 iade, K4 devir), `AssignmentE2ETest` (plan) |
+| 1 | Yetki: çalışan başkasının cihazını göremez, zimmet yapamaz | `AccessApiTest` (plan) |
+| 2 | Destek talebi | `TicketApiTest`, `TicketE2ETest` (plan) |
+| 2 | Giriş ve hesap güvenliği | `LoginApiTest`, `LoginE2ETest`, `LoginLockTest`, `PasswordPolicyTest` |
+| 3 | Garanti ve departman | `AssetWarrantyTest`, `DepartmentStatusTest` |
+
 ## Test planı
 
 ### Birim testleri (veritabanı yok)
@@ -76,16 +89,17 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | Dosya | Sınanan akış | Durum |
 |---|---|---|
 | `LoginApiTest` | Doğru parola 200 ve token, yanlış parola 401 ve token yok | Tamamlandı |
-| `AssignmentApiTest` | Zimmetlenen cihaz `ASSIGNED` olur ve zimmet doğru çalışana yazılır; zimmetli cihaza ikinci zimmet 409 alır ve mesaj "yalnızca AVAILABLE" içerir (trigger reddeder, transaction iptal olduğu için sonrasında sorgu yapılmaz) | Tamamlandı |
+| `AssignmentApiTest` | Zimmetlenen cihaz `ASSIGNED` olur ve zimmet doğru çalışana yazılır; zimmetli cihaza ikinci zimmet 409 alır ve mesaj "yalnızca AVAILABLE" içerir (trigger reddeder, transaction iptal olduğu için sonrasında sorgu yapılmaz); iade edilen cihaz `AVAILABLE` olur, aktif zimmeti kalmaz; devirde cihaz A'dan B'ye geçer (A'nın aktif zimmeti 0, B'nin 1, toplam 1, cihaz `ASSIGNED`) | Tamamlandı |
 | `TicketApiTest` | Açıklamasız kapatma 400 alır ve talep durumu değişmez (DB'den kontrol); açıklamalı kapatma 200 ve `CLOSED` | Tamamlandı |
+| `AccessApiTest` | Çalışan kendi cihazını görür; başkasının cihazında 403 alır; zimmet yapmaya çalışınca 403 alır ve zimmet oluşmaz | Adım 5 |
 
 ### E2E testleri (Selenium ile tarayıcı), Hafta 8
 
 | Dosya | Kullanıcı senaryosu | Durum |
 |---|---|---|
 | `LoginE2ETest` | Kullanıcı giriş yapar ve ana sayfayı görür; yanlış parolada hata mesajı görür, giriş sayfasında kalır | Tamamlandı (yerelde; pipeline'a eklenmedi) |
-| `TicketE2ETest` | Çalışan talep açar ve listede görür | Adım 5 |
-| `AssignmentE2ETest` | BT personeli cihaz zimmetler, cihaz zimmetli görünür | Adım 5 |
+| `TicketE2ETest` | Çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür | Adım 5 |
+| `AssignmentE2ETest` | BT personeli cihaz zimmetler; çalışan giriş yapıp cihazı kendi listesinde görür | Adım 5 |
 
 ## AI test ajanı
 
