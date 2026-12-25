@@ -60,8 +60,8 @@ export function AssignModal({ open, onClose, asset, onDone }) {
       footer={<>
         {step > (asset ? 1 : 0) && <Button variant="secondary" onClick={() => setStep(step - 1)}>Geri</Button>}
         {step < 2
-          ? <Button disabled={step === 0 ? !assetId : !employeeId} onClick={() => setStep(step + 1)}>Devam</Button>
-          : <Button loading={busy} onClick={submit}>Zimmeti kaydet</Button>}
+          ? <Button data-testid="wizard-next" disabled={step === 0 ? !assetId : !employeeId} onClick={() => setStep(step + 1)}>Devam</Button>
+          : <Button data-testid="wizard-submit" loading={busy} onClick={submit}>Zimmeti kaydet</Button>}
       </>}>
       <Steps step={step} labels={labels} />
       {error && <div className="mb-3"><Alert>{error}</Alert></div>}

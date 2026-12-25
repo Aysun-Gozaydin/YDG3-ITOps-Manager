@@ -21,7 +21,7 @@ export default function MyAssetsPage() {
     content = (
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {data.map((a) => (
-          <button key={a.assetId} onClick={() => setOpen(a.assetId)} className="text-left">
+          <button key={a.assetId} data-testid="my-asset-card" onClick={() => setOpen(a.assetId)} className="text-left">
             <Card className="h-full p-5 transition hover:border-brand-300 hover:shadow-raised">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-50 text-brand-600"><Monitor className="h-5 w-5" /></span>
               <p className="mt-3 font-semibold text-slate-900">{a.assetTag}</p>

@@ -45,7 +45,7 @@ export default function AssignmentsPage() {
   return (
     <>
       <PageHeader title="Zimmetler" description="Cihaz teslim, iade ve devir kayıtları"
-        actions={<Button onClick={() => setMode('assign')}><Plus className="h-4 w-4" /> Yeni zimmet</Button>} />
+        actions={<Button data-testid="new-assignment" onClick={() => setMode('assign')}><Plus className="h-4 w-4" /> Yeni zimmet</Button>} />
       <Tabs className="mb-4" value={tab} onChange={setTab}
         tabs={[{ key: 'active', label: 'Aktif zimmetler' }, { key: 'history', label: 'İade / devir geçmişi' }, { key: 'all', label: 'Tümü' }]} />
       {list.error ? <ErrorState message={list.error} onRetry={list.reload} /> : (

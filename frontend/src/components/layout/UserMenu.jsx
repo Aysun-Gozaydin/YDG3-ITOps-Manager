@@ -27,7 +27,7 @@ export default function UserMenu() {
 
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
+      <button data-testid="user-menu" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
         className="flex items-center gap-3 rounded-lg py-1 pl-1 pr-2 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
         <Avatar text={initials(user)} />
         <span className="hidden text-left leading-tight sm:block">
@@ -49,7 +49,7 @@ export default function UserMenu() {
             <Link role="menuitem" to="/change-password" className={itemClass} onClick={() => setOpen(false)}>
               <KeyRound className="h-4 w-4 text-slate-400" aria-hidden="true" /> Parola değiştir
             </Link>
-            <button role="menuitem" onClick={logout} className={cx(itemClass, 'text-red-600 hover:bg-red-50')}>
+            <button role="menuitem" data-testid="logout" onClick={logout} className={cx(itemClass, 'text-red-600 hover:bg-red-50')}>
               <LogOut className="h-4 w-4" aria-hidden="true" /> Çıkış yap
             </button>
           </div>
