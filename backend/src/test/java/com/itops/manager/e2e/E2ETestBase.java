@@ -79,6 +79,19 @@ abstract class E2ETestBase {
         pauseForViewer();
     }
 
+    /** Öğe tıklanabilir olunca tıklar; yavaş modda sonra durur. */
+    void click(By target) {
+        wait.until(ExpectedConditions.elementToBeClickable(target)).click();
+        pauseForViewer();
+    }
+
+    /** Kullanıcı menüsünden çıkış yapar ve giriş sayfasını bekler. */
+    void logout() {
+        click(By.cssSelector("[data-testid='user-menu']"));
+        click(By.cssSelector("[data-testid='logout']"));
+        wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT));
+    }
+
     /** Yazıyı kutuya yazar; yavaş modda harf harf. */
     void type(By field, String text) {
         WebElement element = driver.findElement(field);

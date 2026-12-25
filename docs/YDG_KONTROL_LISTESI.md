@@ -67,7 +67,7 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 
 | Öncelik | Sistemin işi | Karşılayan testler |
 |---|---|---|
-| 1 | Zimmet, iade, devir | `AssignmentApiTest` (K1 zimmet, K2 çift zimmet, K3 iade, K4 devir), `AssignmentE2ETest` (plan) |
+| 1 | Zimmet, iade, devir | `AssignmentApiTest` (K1 zimmet, K2 çift zimmet, K3 iade, K4 devir), `AssignmentE2ETest` (BT tarayıcıdan zimmetler, çalışan cihazı kendi listesinde görür) |
 | 1 | Yetki: çalışan başkasının cihazını göremez, zimmet yapamaz | `AccessApiTest` (K1 kendi cihazı 200, K2 başkasının cihazı 403, K3 zimmet denemesi 403) |
 | 2 | Destek talebi | `TicketApiTest`, `TicketE2ETest` (plan) |
 | 2 | Giriş ve hesap güvenliği | `LoginApiTest`, `LoginE2ETest`, `LoginLockTest`, `PasswordPolicyTest` |
@@ -99,7 +99,7 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 |---|---|---|
 | `LoginE2ETest` | Kullanıcı giriş yapar ve ana sayfayı görür; yanlış parolada hata mesajı görür, giriş sayfasında kalır | Tamamlandı (yerelde; pipeline'a eklenmedi) |
 | `TicketE2ETest` | Çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür | Adım 5 |
-| `AssignmentE2ETest` | BT personeli cihaz zimmetler; çalışan giriş yapıp cihazı kendi listesinde görür | Adım 5 |
+| `AssignmentE2ETest` | BT personeli cihaz zimmetler; çalışan giriş yapıp cihazı kendi listesinde görür (benzersiz etiketli cihaz hazırlıkta API ile oluşturulur) | Tamamlandı (yerelde; pipeline'a eklenmedi) |
 
 ## AI test ajanı
 
