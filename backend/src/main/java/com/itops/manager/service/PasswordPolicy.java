@@ -18,7 +18,7 @@ public final class PasswordPolicy {
     }
 
     public static void validate(String password) {
-        if (password == null || password.length() < MIN_LENGTH) {
+        if (password == null || password.length() <= MIN_LENGTH) {
             throw ApiException.badRequest("Parola en az " + MIN_LENGTH + " karakter olmalıdır");
         }
         if (password.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) {
