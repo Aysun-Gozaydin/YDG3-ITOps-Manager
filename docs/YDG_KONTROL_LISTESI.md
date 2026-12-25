@@ -14,7 +14,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 24 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
 | Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
-| Integration Test | Katman, veritabanı ve API etkileşimi | Var | 3 dosya, 8 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
+| Integration Test | Katman, veritabanı ve API etkileşimi | Var | 4 dosya, 11 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
 | E2E Test | Selenium ile kullanıcı senaryoları | Yok | Adım 5 |
 | AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Yok | Adım 6 |
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
@@ -33,7 +33,7 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | Unit Test | JUnit ile test senaryoları | Var | 24 test |
 | Unit Test | Başarılı ve başarısız sonuçların raporlanması | Var | Başarılı: main #4 (30 test). Başarısız: `ydg-hata-denemesi` #1, `PasswordPolicyTest`'te 2 test kaldı (8 karakter, 8 boşluk) |
 | Unit Test | Hata olursa pipeline'ın durması | Var | `ydg-hata-denemesi` #1: Unit Test kaldı, Run ve Integration Test atlandı |
-| Integration Test | Katmanlar arası etkileşim | Var | 3 `*ApiTest` dosyası |
+| Integration Test | Katmanlar arası etkileşim | Var | 4 `*ApiTest` dosyası |
 | Integration Test | Veritabanı ve servis entegrasyonu | Var | Docker'daki PostgreSQL 16 |
 | Integration Test | API çağrıları ve veri akışı | Var | `LoginApiTest`, `AssignmentApiTest`, `TicketApiTest` |
 | Integration Test | Entegrasyon hatalarının tespiti | Var | 401, 409 ve 400 durumları sınanıyor |
@@ -68,7 +68,7 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 | Öncelik | Sistemin işi | Karşılayan testler |
 |---|---|---|
 | 1 | Zimmet, iade, devir | `AssignmentApiTest` (K1 zimmet, K2 çift zimmet, K3 iade, K4 devir), `AssignmentE2ETest` (plan) |
-| 1 | Yetki: çalışan başkasının cihazını göremez, zimmet yapamaz | `AccessApiTest` (plan) |
+| 1 | Yetki: çalışan başkasının cihazını göremez, zimmet yapamaz | `AccessApiTest` (K1 kendi cihazı 200, K2 başkasının cihazı 403, K3 zimmet denemesi 403) |
 | 2 | Destek talebi | `TicketApiTest`, `TicketE2ETest` (plan) |
 | 2 | Giriş ve hesap güvenliği | `LoginApiTest`, `LoginE2ETest`, `LoginLockTest`, `PasswordPolicyTest` |
 | 3 | Garanti ve departman | `AssetWarrantyTest`, `DepartmentStatusTest` |
@@ -91,7 +91,7 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 | `LoginApiTest` | Doğru parola 200 ve token, yanlış parola 401 ve token yok | Tamamlandı |
 | `AssignmentApiTest` | Zimmetlenen cihaz `ASSIGNED` olur ve zimmet doğru çalışana yazılır; zimmetli cihaza ikinci zimmet 409 alır ve mesaj "yalnızca AVAILABLE" içerir (trigger reddeder, transaction iptal olduğu için sonrasında sorgu yapılmaz); iade edilen cihaz `AVAILABLE` olur, aktif zimmeti kalmaz; devirde cihaz A'dan B'ye geçer (A'nın aktif zimmeti 0, B'nin 1, toplam 1, cihaz `ASSIGNED`) | Tamamlandı |
 | `TicketApiTest` | Açıklamasız kapatma 400 alır ve talep durumu değişmez (DB'den kontrol); açıklamalı kapatma 200 ve `CLOSED` | Tamamlandı |
-| `AccessApiTest` | Çalışan kendi cihazını görür; başkasının cihazında 403 alır; zimmet yapmaya çalışınca 403 alır ve zimmet oluşmaz | Adım 5 |
+| `AccessApiTest` | Çalışan kendi cihazını görür; başkasının cihazında 403 alır; zimmet yapmaya çalışınca 403 alır ve zimmet oluşmaz; mesajlar reddeden katmanı gösterir (Service / Spring Security) | Tamamlandı |
 
 ### E2E testleri (Selenium ile tarayıcı), Hafta 8
 
