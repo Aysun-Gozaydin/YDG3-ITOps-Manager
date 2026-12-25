@@ -56,5 +56,28 @@ services:
     depends_on:
       - api
 
+  # Selenium testlerinin tarayıcısı (Chromium, arm64 uyumlu). Siteyi compose ağında http://web adresinden açar.
+  #   127.0.0.1:14444 : testler (RemoteWebDriver) buraya bağlanır
+  #   127.0.0.1:17900 : noVNC; canlı izleme: http://localhost:17900/?autoconnect=1&resize=scale
+  #                     (port yalnızca bu bilgisayara açık, parola yok)
+  browser:
+    image: selenium/standalone-chromium:latest
+    shm_size: 2gb
+    environment:
+      SE_VNC_NO_PASSWORD: "1"
+      # Sanal ekran; testler Chrome penceresini bu boyutta açar (masaüstü görünümü).
+      SE_SCREEN_WIDTH: "1280"
+      SE_SCREEN_HEIGHT: "800"
+    ports:
+      - "127.0.0.1:14444:4444"
+      - "127.0.0.1:17900:7900"
+    healthcheck:
+      test: ["CMD", "/opt/bin/check-grid.sh"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    depends_on:
+      - web
+
 volumes:
   db-data:

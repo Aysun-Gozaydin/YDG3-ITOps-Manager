@@ -86,6 +86,12 @@
             <artifactId>spring-security-test</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Selenium: E2E testleri (surumu Spring Boot belirler) -->
+        <dependency>
+            <groupId>org.seleniumhq.selenium</groupId>
+            <artifactId>selenium-java</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -102,6 +108,7 @@
                 <configuration>
                     <excludes>
                         <exclude>**/*ApiTest.java</exclude>
+                        <exclude>**/*E2ETest.java</exclude>
                     </excludes>
                 </configuration>
             </plugin>
@@ -127,4 +134,27 @@
             </plugin>
         </plugins>
     </build>
+
+    <!-- E2E (Selenium) testleri kendi komutuyla calisir; uygulama ve tarayici docker compose ile acik olmalidir:
+           mvn -B -Pe2e test-compile failsafe:integration-test failsafe:verify
+         Raporlar ayri klasore yazilir; Jenkins'te ApiTest sonuclari iki kez sayilmaz. -->
+    <profiles>
+        <profile>
+            <id>e2e</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <includes combine.self="override">
+                                <include>**/*E2ETest.java</include>
+                            </includes>
+                            <reportsDirectory>${project.build.directory}/e2e-reports</reportsDirectory>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

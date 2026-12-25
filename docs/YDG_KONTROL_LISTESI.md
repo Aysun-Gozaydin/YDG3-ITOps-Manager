@@ -83,7 +83,7 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 
 | Dosya | Kullanıcı senaryosu | Durum |
 |---|---|---|
-| `LoginE2ETest` | Kullanıcı giriş yapar; yanlış parolada hata mesajı görür | Adım 5 |
+| `LoginE2ETest` | Kullanıcı giriş yapar ve ana sayfayı görür; yanlış parolada hata mesajı görür, giriş sayfasında kalır | Tamamlandı (yerelde; pipeline'a eklenmedi) |
 | `TicketE2ETest` | Çalışan talep açar ve listede görür | Adım 5 |
 | `AssignmentE2ETest` | BT personeli cihaz zimmetler, cihaz zimmetli görünür | Adım 5 |
 
