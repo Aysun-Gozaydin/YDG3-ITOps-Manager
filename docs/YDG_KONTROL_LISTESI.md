@@ -18,7 +18,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | E2E Test | Selenium ile kullanıcı senaryoları | Yok | Adım 5 |
 | AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Yok | Adım 6 |
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
-| Genel | Hata olursa sonraki aşamaya geçilmez | Kısmen | Jenkins hattı başarısız aşamada durur (varsayılan davranış); kasıtlı bir hatayla henüz denenmedi |
+| Genel | Hata olursa sonraki aşamaya geçilmez | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı |
 
 ## Duyurudaki maddelerin tamamı
 
@@ -31,8 +31,8 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Poll SCM; webhook Adım 7 |
 | Unit Test | Java sınıf ve metotları için testler | Var | `service/` altında 4 dosya |
 | Unit Test | JUnit ile test senaryoları | Var | 24 test |
-| Unit Test | Başarılı ve başarısız sonuçların raporlanması | Kısmen | Başarılı sonuç görüldü; başarısız sonuç hata denemesinde görülecek |
-| Unit Test | Hata olursa pipeline'ın durması | Kısmen | Hata denemesiyle kanıtlanacak |
+| Unit Test | Başarılı ve başarısız sonuçların raporlanması | Var | Başarılı: main #4 (30 test). Başarısız: `ydg-hata-denemesi` #1, `PasswordPolicyTest`'te 2 test kaldı (8 karakter, 8 boşluk) |
+| Unit Test | Hata olursa pipeline'ın durması | Var | `ydg-hata-denemesi` #1: Unit Test kaldı, Run ve Integration Test atlandı |
 | Integration Test | Katmanlar arası etkileşim | Var | 3 `*ApiTest` dosyası |
 | Integration Test | Veritabanı ve servis entegrasyonu | Var | Docker'daki PostgreSQL 16 |
 | Integration Test | API çağrıları ve veri akışı | Var | `LoginApiTest`, `AssignmentApiTest`, `TicketApiTest` |
@@ -51,7 +51,7 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | Deploy | Paketleme ve dağıtım | Yok | Adım 7 |
 | Deploy | Test veya canlı ortama deploy | Yok | Adım 7 |
 | Deploy | Deploy'un başarılı olduğunun doğrulanması | Yok | Adım 7 |
-| Genel | Hata olursa sonraki aşamaya geçilmemesi ve raporlama | Kısmen | Hata denemesiyle kanıtlanacak |
+| Genel | Hata olursa sonraki aşamaya geçilmemesi ve raporlama | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı; kalan testler Test Result'ta raporlandı |
 
 ## Test seçme kuralları
 
@@ -108,7 +108,7 @@ Hocanın sunumda isteyeceği iki deneme 6a ile yakalanır: bir testi silmek ve t
 | 4a | Eski testlerin silinmesi | 26 Aralık | Tamamlandı |
 | 4b | Jenkins: Checkout, Build, Unit Test; Poll SCM ile tetikleme | 27 Aralık | Tamamlandı |
 | 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | Tamamlandı |
-| 4d | Hata denemesi: bozuk kodda pipeline'ın durduğunun kanıtlanması | 25 Aralık | |
+| 4d | Hata denemesi: bozuk kodda pipeline'ın durduğunun kanıtlanması | 25 Aralık | Tamamlandı |
 | 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | |
 | 6 | AI test ajanı: 6a eksik testler, 6b senaryolar, 6c rapor ve log analizi | 1-2 Ocak | |
 | 7 | Deploy, sağlık kontrolü, ngrok ile webhook | 3 Ocak | |

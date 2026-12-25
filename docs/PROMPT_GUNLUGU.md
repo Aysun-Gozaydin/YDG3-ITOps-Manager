@@ -37,3 +37,17 @@ Kayıt biçimi:
 > Jenkins için Checkout, Build ve Unit Test aşamalarını içeren kısa bir Jenkinsfile hazırla; push'ta kendiliğinden başlasın ve proje Java 25 ile derlensin. Ardından veritabanı, API ve web servislerini docker compose ile ayağa kaldır ve pipeline'a Run ile Integration Test aşamalarını ekle. Testlerin Docker'daki veritabanına bağlandığını kanıtla. Parolalar repoya yazılmasın, Jenkins Credentials'tan gelsin.
 
 **Sonuç:** Pipeline beş aşamalı oldu: Checkout, Build, Unit Test, Run, Integration Test. #2 numaralı build push'tan sonra kendiliğinden başladı. #4'te 30 testin hepsi geçti ve konsoldaki `Database version: 16.13` satırı testlerin Docker'daki PostgreSQL'e bağlandığını gösterdi.
+
+---
+
+## 3. Hata denemesi: bozuk kodda pipeline'ın durması (25.12.2026)
+
+**Önceki durum:** Jenkins pipeline'ı beş aşamalıydı ve main dalında 30 testin hepsi geçiyordu. Ancak bir aşama başarısız olduğunda sonraki aşamaların atlandığı ve başarısız testlerin raporlandığı henüz hiç görülmemişti.
+
+**Amaç:** Duyurudaki "başarısız sonuçların raporlanması" ve "hata olursa pipeline'ın durması" maddelerini, kasıtlı olarak bozulmuş kodla kanıtlamak. main dalı bozulmayacaktı.
+
+**Prompt:**
+
+> main'e dokunmadan, ayrı bir `hata-denemesi` dalında parola kuralına bilerek bir sınır hatası koy: `PasswordPolicy`'deki `<` işaretini `<=` yap. Bu dalı Jenkins'te ayrı bir işle (`ydg-hata-denemesi`) çalıştır. Hangi aşamanın kaldığını, hangi aşamaların atlandığını ve Test Result'ta hangi testlerin kaldığını göster.
+
+**Sonuç:** `hata-denemesi` dalında tek satırlık değişiklik yapıldı (commit `00d5023`, main'e alınmadı). `ydg-hata-denemesi` #1'de Checkout ve Build geçti, Unit Test kaldı, Run ve Integration Test atlandı. 24 testten 2'si kaldı, ikisi de `PasswordPolicyTest`'te: 8 karakterlik parola (alt sınır) ve 8 boşluk. Sınır değer analizi testleri tam sınırdaki hatayı yakaladı; pipeline hatalı kodu sonraki aşamalara geçirmedi.
