@@ -1,4 +1,4 @@
-// YDG CI hattı, Adım 4b: Checkout → Build → Unit Test.
+// YDG CI hattı: Checkout → Build → Unit Test → Run → Integration Test.
 // Bir aşama başarısız olursa sonraki aşamalar çalışmaz.
 pipeline {
     agent any
@@ -6,13 +6,18 @@ pipeline {
     // Her dakika GitHub'a bakar; yeni commit varsa hattı başlatır.
     triggers { pollSCM('* * * * *') }
 
-    // Jenkins'in otomatik checkout'u kapalı; checkout'u aşağıda kendimiz yapıyoruz ki ekranda ayrı aşama görünsün.
-    options { skipDefaultCheckout() }
+    options {
+        // Jenkins'in otomatik checkout'u kapalı; checkout'u aşağıda kendimiz yapıyoruz ki ekranda ayrı aşama görünsün.
+        skipDefaultCheckout()
+        // Aynı anda tek build: iki build aynı portları ve aynı veritabanını kullanırdı.
+        disableConcurrentBuilds()
+    }
 
     // Jenkins Java 21 ile çalışır; aşamalar proje için Java 25 kullansın.
     environment {
         JAVA_HOME = '/opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home'
-        PATH = "${JAVA_HOME}/bin:/opt/homebrew/bin:${env.PATH}"
+        // docker ve docker-credential-desktop, Docker Desktop'ın bin klasöründe.
+        PATH = "${JAVA_HOME}/bin:/opt/homebrew/bin:/Applications/Docker.app/Contents/Resources/bin:${env.PATH}"
     }
 
     stages {
@@ -43,6 +48,50 @@ pipeline {
                 // Testler kalsa bile rapor yayımlansın.
                 always {
                     junit 'backend/target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('Run') {
+            // Parolalar Jenkins Credentials'tan gelir; Jenkins günlükte bunları **** olarak gizler.
+            environment {
+                POSTGRES_PASSWORD = credentials('ydg-postgres-password')
+                JWT_SECRET        = credentials('ydg-jwt-secret')
+                E2E_PASSWORD      = credentials('ydg-e2e-password')
+            }
+            steps {
+                sh 'docker --version'
+                sh 'docker compose version'
+                // Temiz başlangıç: eski konteynerler ve veritabanı volume'u silinir, şema yeniden kurulur.
+                sh 'docker compose down -v'
+                // --wait: db ve api "healthy" olana kadar bekler; olmazsa aşama başarısız olur.
+                sh 'docker compose up --build -d --wait --wait-timeout 300'
+                sh 'docker compose ps'
+            }
+            post {
+                failure {
+                    sh 'docker compose logs --tail=80'
+                }
+            }
+        }
+
+        stage('Integration Test') {
+            // Testler Docker'daki test veritabanına bağlanır (Mac'teki 5432'ye değil).
+            // Kanıt: konsoldaki Hibernate "Database version" satırı 16 yazar (Mac'teki PostgreSQL 14).
+            environment {
+                DB_PASSWORD = credentials('ydg-postgres-password')
+                TEST_DB_URL = 'jdbc:postgresql://localhost:15432/iots_manager_test'
+            }
+            steps {
+                dir('backend') {
+                    // Yalnızca entegrasyon testleri (failsafe); birim testleri önceki aşamada koştu.
+                    sh 'mvn -B failsafe:integration-test failsafe:verify'
+                }
+            }
+            post {
+                // Testler kalsa bile rapor yayımlansın.
+                always {
+                    junit 'backend/target/failsafe-reports/*.xml'
                 }
             }
         }

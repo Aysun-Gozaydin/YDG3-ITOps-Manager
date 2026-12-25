@@ -5,6 +5,9 @@
 # Gizli değerler .env dosyasından okunur (git'e girmez; adlar .env.example'da).
 # Portlar yalnızca bu bilgisayara (127.0.0.1) açılır.
 
+# Sabit proje adı: Jenkins çalışma klasöründen de aynı proje (aynı konteynerler, aynı portlar) yönetilir.
+name: ydg-itops
+
 services:
   db:
     image: postgres:16-alpine
@@ -35,6 +38,13 @@ services:
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET .env içinde tanımlı olmalı (en az 32 karakter)}
     ports:
       - "127.0.0.1:18080:8080"
+    # "docker compose up --wait" API bu adres 200 dönene kadar bekler.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
     depends_on:
       db:
         condition: service_healthy
