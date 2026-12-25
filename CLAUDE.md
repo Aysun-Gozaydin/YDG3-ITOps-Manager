@@ -18,11 +18,11 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 - AI ajanının görevi test yazılmamış kodu bulup analiz etmektir. Sunumda hoca "şu testi sil" veya "yeni metot ekle" diyecek; ajan bunu yakalamalı ve aşama başarısız olmalı.
 
 **Kesinleşen altyapı kararları (Aysun, 25.12.2026)**
-- CI aracı Jenkins. Mac'e doğrudan kurulu çalışır, port 8081 (8080'i backend kullanıyor).
-- Docker Desktop: PostgreSQL + Spring Boot + React ve Selenium'un Chrome'u için. Henüz kurulu değil. Bu karar, aşağıdaki eski "Docker yok" notlarının yerine geçer.
+- CI aracı Jenkins. Mac'te Homebrew ile kurulu (`jenkins-lts`), port 8081 (8080'i backend kullanıyor). Başlatma: `jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081`.
+- Docker Desktop: PostgreSQL + Spring Boot + React ve Selenium'un Chrome'u için. Kurulu (Docker 29.3.1, Compose v5.1.0). Bu karar, aşağıdaki eski "Docker yok" notlarının yerine geçer.
 - Tetikleme: önce Poll SCM. Son adımda ngrok ile GitHub webhook. ngrok Jenkins'i internete açar; yalnızca demo sırasında çalıştırılır, Jenkins girişi açık kalır.
 - Deploy: yerelde docker compose. Render yalnızca vakit kalırsa.
-- AI modeli: Ollama (yerel). Kurulumu kontrol edilecek.
+- AI modeli: Ollama (yerel). Kurulu (0.40.16), servis olarak çalışıyor; model seçimi Adım 6'da.
 - Parolalar Jenkins Credentials içinde durur; Jenkinsfile'a ve repoya yazılmaz.
 
 **Çalışma biçimi**

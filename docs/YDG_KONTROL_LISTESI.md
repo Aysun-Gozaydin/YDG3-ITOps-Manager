@@ -71,7 +71,7 @@ Sunumda denenecek iki durum: bir testi silmek ve testsiz yeni bir metot eklemek.
 | 1 | Birim ve entegrasyon testlerini ayrı komutlara ayırma, `PasswordPolicyTest` | 22 Aralık | Tamamlandı |
 | 2 | Kalan 3 birim testi | 23-24 Aralık | Tamamlandı |
 | 3 | 3 entegrasyon testi | 25-26 Aralık | Tamamlandı |
-| 4a | Eski testlerin silinmesi | 26 Aralık | |
+| 4a | Eski testlerin silinmesi | 26 Aralık | Tamamlandı |
 | 4b | Jenkins: Checkout, Build, Unit Test; Poll SCM ile tetikleme | 27 Aralık | |
 | 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | |
 | 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | |
