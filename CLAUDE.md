@@ -43,7 +43,7 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 
 **Teknik notlar**
 - `mvn clean test` veritabanı istemez. `mvn clean verify` için `iots_manager_test` ve `DB_PASSWORD` gerekir.
-- Entegrasyon testlerini seçen desen `*IntegrationTest`'tir (`backend/pom.xml`). Planlanan `*ApiTest` dosyaları eklenirken bu desen de güncellenmelidir.
+- Entegrasyon testlerini seçen desen `*ApiTest`'tir (`backend/pom.xml`): surefire bu dosyaları hariç tutar (`mvn clean test`), failsafe çalıştırır (`mvn verify`; Jenkins'te `mvn failsafe:integration-test failsafe:verify`). Yeni entegrasyon testi bu adla bitmelidir.
 - Docker (`docker-compose.yml`): db `127.0.0.1:15432`, api `127.0.0.1:18080`, web `127.0.0.1:15173`. Gizli değerler `.env`'de (git dışı, adlar `.env.example`'da). Şema `docker/db/init.sh` ile yalnızca volume ilk kurulurken yüklenir; yeniden kurmak için `docker compose down -v`. db sağlık kontrolü `pg_isready -h 127.0.0.1` ile TCP'den bakar, çünkü imaj SQL dosyalarını yüklerken geçici olarak yalnızca socket'ten cevap verir.
 - Test DB adresi `TEST_DB_URL` ile değişir (`application-test.properties`); verilmezse Mac'teki `localhost:5432` (PostgreSQL 14). Jenkins `localhost:15432`'deki Docker test DB'sini kullanır (PostgreSQL 16). Kanıt: test günlüğündeki Hibernate `Database version` satırı.
 - Compose proje adı sabit (`name: ydg-itops`): Jenkins ve yerel komutlar aynı konteynerleri ve aynı volume'u kullanır; Jenkins'in her build'deki `down -v` komutu yerel veritabanını da yeniden kurar. Jenkins Credentials (`ydg-postgres-password`, `ydg-jwt-secret`, `ydg-e2e-password`) `.env` ile aynı değerleri taşır.

@@ -10,14 +10,15 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Aşama | Hocanın beklentisi | Durum | Karşılığı |
 |---|---|---|---|
 | Code Commit | Kod Git ile yönetilir | Var | GitHub deposu |
-| Code Commit | Push, pipeline'ı otomatik tetikler | Yok | Adım 4 |
-| Unit Test | JUnit ile sınıf ve metot testleri | Kısmen | `service/`, `security/`, `exception/` testleri; ders konularına göre düzenleme Adım 2 |
-| Unit Test | Sonuçlar raporlanır | Kısmen | Surefire raporu yerelde oluşur; pipeline'da yayımlama Adım 4 |
-| Integration Test | Katman, veritabanı ve API etkileşimi | Kısmen | `integration/` testleri; ders konularına göre gözden geçirme Adım 3 |
+| Code Commit | Push, pipeline'ı otomatik tetikler | Var | Jenkins Poll SCM her dakika bakar (#2 kendiliğinden başladı); GitHub webhook Adım 7 |
+| Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 24 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
+| Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
+| Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
+| Integration Test | Katman, veritabanı ve API etkileşimi | Var | 3 dosya, 6 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
 | E2E Test | Selenium ile kullanıcı senaryoları | Yok | Adım 5 |
 | AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Yok | Adım 6 |
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
-| Genel | Hata olursa sonraki aşamaya geçilmez | Yok | Adım 4'te kurulur, her aşamada denenir |
+| Genel | Hata olursa sonraki aşamaya geçilmez | Kısmen | Jenkins hattı başarısız aşamada durur (varsayılan davranış); kasıtlı bir hatayla henüz denenmedi |
 
 ## Test seçme kuralları
 
@@ -73,7 +74,7 @@ Sunumda denenecek iki durum: bir testi silmek ve testsiz yeni bir metot eklemek.
 | 3 | 3 entegrasyon testi | 25-26 Aralık | Tamamlandı |
 | 4a | Eski testlerin silinmesi | 26 Aralık | Tamamlandı |
 | 4b | Jenkins: Checkout, Build, Unit Test; Poll SCM ile tetikleme | 27 Aralık | Tamamlandı |
-| 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | |
+| 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | Tamamlandı |
 | 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | |
 | 6 | AI test ajanı ve raporu | 1-2 Ocak | |
 | 7 | Deploy, sağlık kontrolü, ngrok ile webhook | 3 Ocak | |
