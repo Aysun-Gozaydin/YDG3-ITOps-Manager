@@ -9,17 +9,32 @@ Bu dosya geliştirme boyunca uyulacak ana referanstır. Her yeni oturumda önce 
 Bu depo, Yazılım Doğrulama ve Geçerleme (YDG) dersinin final projesidir. Uygulama hazırdır; asıl iş testler ve CI/CD'dir.
 Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md` geçerlidir. Teslim: 5 Ocak 2027 civarı.
 
-**Hedef akış:** Code Commit → Build → Unit Test → Integration Test → E2E Test (Selenium) → AI Agent Test → Deploy. Bir aşama başarısızsa sonrakine geçilmez.
+**Hedef akış (hocanın tahtası):** GitHub push → Jenkins → Checkout → Build → Unit Test (JUnit) → Run (docker compose ile DB + API + Web) → Integration Test → E2E Test (Selenium) → AI Agent Test → Deploy. Bir aşama başarısızsa pipeline durur, deploy edilmez.
+
+**Hocanın sınıfta söyledikleri**
+- Commit'ler 2-3 haftaya yayılmalı. Tek dev commit veya sahte geçmiş kalma sebebidir.
+- Yapay zekâ kullanmak serbesttir, ama sunumda kodunu açıklayamayan 0 alır. Sunum final haftasında tek gündür.
+- Prompt'ların repoda tutulması önerilir.
+- AI ajanının görevi test yazılmamış kodu bulup analiz etmektir. Sunumda hoca "şu testi sil" veya "yeni metot ekle" diyecek; ajan bunu yakalamalı ve aşama başarısız olmalı.
+
+**Kesinleşen altyapı kararları (Aysun, 25.12.2026)**
+- CI aracı Jenkins. Mac'e doğrudan kurulu çalışır, port 8081 (8080'i backend kullanıyor).
+- Docker Desktop: PostgreSQL + Spring Boot + React ve Selenium'un Chrome'u için. Henüz kurulu değil. Bu karar, aşağıdaki eski "Docker yok" notlarının yerine geçer.
+- Tetikleme: önce Poll SCM. Son adımda ngrok ile GitHub webhook. ngrok Jenkins'i internete açar; yalnızca demo sırasında çalıştırılır, Jenkins girişi açık kalır.
+- Deploy: yerelde docker compose. Render yalnızca vakit kalırsa.
+- AI modeli: Ollama (yerel). Kurulumu kontrol edilecek.
+- Parolalar Jenkins Credentials içinde durur; Jenkinsfile'a ve repoya yazılmaz.
 
 **Çalışma biçimi**
 - Her oturumda önce `docs/YDG_KONTROL_LISTESI.md` ve `git status` / `git log` okunur, kalınan yer söylenir.
+- Aysun'a soru sorulurken düz yazı yerine seçenekli soru aracı (AskUserQuestion) kullanılır; önerilen seçenek belirtilir.
 - Bir seferde tek küçük adım yapılır (genelde tek test dosyası). Sonra durulur ve Aysun'un onayı beklenir.
 - Her testten önce kural ve test tablosu gösterilir; sonra kısa Türkçe açıklama, hocanın sorabileceği sorular ve bir "kendini dene" sorusu verilir.
 - Adım, test gerçekten çalışıp geçtikten sonra tamamlandı sayılır; kontrol listesi o zaman güncellenir.
 - Hoca commit geçmişine bakacaktır: her adım kendi anlamlı Türkçe mesajıyla ayrı commit olur. Commit ve push komutlarını Aysun çalıştırır; açıkça istemedikçe Claude commit veya push yapmaz. Commit tarihleri değiştirilmez.
 
 **Test kuralları**
-- Yalnızca derste işlenen konular ve duyurudaki araçlar: JUnit 5, Selenium. Mockito yalnızca stub gerektiğinde (`mock` + `when`). JaCoCo, PIT, Testcontainers gibi ek araç önerilmez.
+- Yalnızca derste işlenen konular ve duyurudaki araçlar: JUnit 5, Selenium. Mockito yalnızca stub gerektiğinde (`mock` + `when`). PIT, Testcontainers gibi ek araç önerilmez. JaCoCo yalnızca AI ajanına kapsam verisi sağlamak için kullanılır.
 - Bir dosya tek konuyu gösterir. İsimler `should...` ile başlar; tablo varsa `k1_`, `g1_` gibi kural numarası başa yazılır.
 - Testler kısa ve düz olur (hazırlık, işlem, kontrol). `Assertions.assertEquals`, `assertThrows` kullanılır. Örnek biçim: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`.
 - Beklenen sonuç koddan değil gereksinimden gelir. Reddedilen işlemden sonra verinin değişmediği de kontrol edilir.
@@ -30,9 +45,7 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 - `mvn clean test` veritabanı istemez. `mvn clean verify` için `iots_manager_test` ve `DB_PASSWORD` gerekir.
 - Entegrasyon testlerini seçen desen `*IntegrationTest`'tir (`backend/pom.xml`). Planlanan `*ApiTest` dosyaları eklenirken bu desen de güncellenmelidir.
 
-**Aysun'un kararını bekleyenler**
-- CI aracı: Jenkins mi, GitHub Actions mı?
-- Önceki dersten kalan uzun testler, yeni testler bitince silinecek mi? Onay olmadan silinmez.
+**Eski testler:** Önceki dersten kalan testler silinecek (Aysun'un kararı, 25.12.2026). Repoda yalnızca YDG planındaki testler ve onların kullandığı yardımcılar (`TestData`, `TestSecrets`) kalır. Silmeden önce dosya listesi gösterilip onay alınır; silme ayrı bir commit olur.
 
 ## 0. Çalışma kuralları (kısa)
 
