@@ -31,13 +31,17 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
  * Controller'dan, Service'ten ve Repository'den geçip gerçek veritabanına (fonksiyon ve trigger'lara) ulaşır.
  *
  * Gereksinim: BT personeli boştaki cihazı çalışana zimmetler, cihaz ASSIGNED olur.
- * Bir cihazın aynı anda en fazla bir aktif zimmeti olur.
+ * Bir cihazın aynı anda en fazla bir aktif zimmeti olur. İade tamamlanınca cihaz otomatik AVAILABLE olur.
+ * Devir, iade ile yeni zimmetin tek transaction'da yapılmasıdır.
  *
  *   Kural | Cihaz durumu        | İşlem (IT_STAFF)       | Beklenen
  *   K1    | AVAILABLE           | A'ya zimmet            | 201, cevapta employeeId = A; DB'de cihaz ASSIGNED, aktif zimmet A'ya ait
  *   K2    | A'ya zimmetli       | Aynı cihazı B'ye zimmet| 409, mesaj "yalnızca AVAILABLE" içerir
  *                                                          (pasif çalışan ve ortak cihaz da 409 döner; mesaj doğru sebebi gösterir)
+ *   K3    | A'ya zimmetli       | İade (GOOD)            | 200; DB'de cihaz AVAILABLE, cihazın aktif zimmeti 0
+ *   K4    | A'ya zimmetli       | B'ye devir             | 201; DB'de A'nın aktif zimmeti 0, B'nin 1, cihazın toplamı 1; cihaz ASSIGNED
  *
+ * "Aktif zimmet": assignments satırında returned_at IS NULL.
  * K2'de trigger hatası test transaction'ını iptal eder; bu yüzden 409 kontrolü son adımdır, sonrasında sorgu yapılmaz.
  * @Transactional: test bitince yazılan her şey geri alınır.
  */
@@ -114,6 +118,60 @@ class AssignmentApiTest {
         assertEquals(409, response.getStatus());
         JsonNode body = json.readTree(response.getContentAsString());
         assertTrue(body.get("message").asText().contains("yalnızca AVAILABLE"));
+    }
+
+    @Test
+    void k3_shouldMakeAssetAvailableAfterReturn() throws Exception {
+        int assignmentId = assignAndGetId(employeeA);   // hazırlık: cihaz A'ya zimmetli
+
+        MockHttpServletResponse response = postAsIt("/api/v1/assignments/" + assignmentId + "/return",
+                Map.of("returnCondition", "GOOD"));
+
+        assertEquals(200, response.getStatus());
+        assertEquals("AVAILABLE", assetStatus());
+        assertEquals(0, activeAssignments(null));
+    }
+
+    @Test
+    void k4_shouldMoveAssetFromAToBOnTransfer() throws Exception {
+        int assignmentId = assignAndGetId(employeeA);   // hazırlık: cihaz A'ya zimmetli
+
+        MockHttpServletResponse response = postAsIt("/api/v1/assignments/" + assignmentId + "/transfer",
+                Map.of("newEmployeeId", employeeB));
+
+        assertEquals(201, response.getStatus());
+        assertEquals(0, activeAssignments(employeeA));
+        assertEquals(1, activeAssignments(employeeB));
+        assertEquals(1, activeAssignments(null));
+        assertEquals("ASSIGNED", assetStatus());
+    }
+
+    /** Hazırlık: cihazı çalışana zimmetler ve zimmet numarasını döndürür. */
+    private int assignAndGetId(int employeeId) throws Exception {
+        MockHttpServletResponse response = assign(employeeId);
+        assertEquals(201, response.getStatus());
+        return json.readTree(response.getContentAsString()).get("assignmentId").asInt();
+    }
+
+    /** Cihazın aktif zimmet sayısı; employeeId verilirse yalnızca o çalışanınkiler. */
+    private int activeAssignments(Integer employeeId) {
+        String sql = "SELECT count(*) FROM assignments WHERE asset_id = ? AND returned_at IS NULL";
+        return employeeId == null
+                ? jdbc.queryForObject(sql, Integer.class, assetId)
+                : jdbc.queryForObject(sql + " AND employee_id = ?", Integer.class, assetId, employeeId);
+    }
+
+    private String assetStatus() {
+        return jdbc.queryForObject("SELECT status FROM assets WHERE asset_id = ?", String.class, assetId);
+    }
+
+    /** POST isteğini BT personelinin token'ıyla gönderir. */
+    private MockHttpServletResponse postAsIt(String url, Map<String, Object> body) throws Exception {
+        return mvc.perform(post(url)
+                        .header("Authorization", "Bearer " + itToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(body)))
+                .andReturn().getResponse();
     }
 
     /** POST /api/v1/assignments isteğini BT personelinin token'ıyla gönderir. */
