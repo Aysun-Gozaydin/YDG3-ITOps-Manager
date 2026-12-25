@@ -1,0 +1,50 @@
+# ITOps Manager: veritabanı + API + Web, yerelde tek komutla.
+#   Başlat:          docker compose up -d --build
+#   Durdur:          docker compose down
+#   Sıfırdan kur:    docker compose down -v   (veritabanı silinir, şema yeniden kurulur)
+# Gizli değerler .env dosyasından okunur (git'e girmez; adlar .env.example'da).
+# Portlar yalnızca bu bilgisayara (127.0.0.1) açılır.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env içinde tanımlı olmalı}
+      E2E_PASSWORD: ${E2E_PASSWORD:?E2E_PASSWORD .env içinde tanımlı olmalı}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Şema dosyaları ve kurulum betiği. Betik yalnızca volume ilk kez oluşturulurken çalışır.
+      - ./database:/sql:ro
+      - ./docker/db:/e2e:ro
+      - ./docker/db/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d iots_manager"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/iots_manager
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET .env içinde tanımlı olmalı (en az 32 karakter)}
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:15173:80"
+    depends_on:
+      - api
+
+volumes:
+  db-data:

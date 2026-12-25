@@ -44,6 +44,8 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 **Teknik notlar**
 - `mvn clean test` veritabanı istemez. `mvn clean verify` için `iots_manager_test` ve `DB_PASSWORD` gerekir.
 - Entegrasyon testlerini seçen desen `*IntegrationTest`'tir (`backend/pom.xml`). Planlanan `*ApiTest` dosyaları eklenirken bu desen de güncellenmelidir.
+- Docker (`docker-compose.yml`): db `127.0.0.1:15432`, api `127.0.0.1:18080`, web `127.0.0.1:15173`. Gizli değerler `.env`'de (git dışı, adlar `.env.example`'da). Şema `docker/db/init.sh` ile yalnızca volume ilk kurulurken yüklenir; yeniden kurmak için `docker compose down -v`. db sağlık kontrolü `pg_isready -h 127.0.0.1` ile TCP'den bakar, çünkü imaj SQL dosyalarını yüklerken geçici olarak yalnızca socket'ten cevap verir.
+- **Açık sorun (4c ikinci parça):** `backend/src/test/resources/application-test.properties` adresi `localhost:5432/iots_manager_test` olarak sabit yazıyor. Bu yüzden testlerde `DB_URL` etkisiz kalır ve testler Docker yerine Mac'teki PostgreSQL'e bağlanır.
 
 **Eski testler:** Önceki dersten kalan testler silinecek (Aysun'un kararı, 25.12.2026). Repoda yalnızca YDG planındaki testler ve onların kullandığı yardımcılar (`TestData`, `TestSecrets`) kalır. Silmeden önce dosya listesi gösterilip onay alınır; silme ayrı bir commit olur.
 

@@ -6,6 +6,7 @@ backend/target/
 # Ortam değişkenleri ve gizli bilgiler
 .env
 .env.*
+!.env.example
 
 # Sistem / editör dosyaları
 .DS_Store
