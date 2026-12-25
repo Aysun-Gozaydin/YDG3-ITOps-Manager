@@ -23,3 +23,17 @@ Kayıt biçimi:
 > Hocanın proje duyurusundaki gereksinimleri mevcut projeyle karşılaştır, eksikleri çıkar ve küçük commit'lerle ilerleyen bir plan hazırla. Projenin asıl kısmı testler; test kısımlarını ders konularıyla ilişkilendirerek, benim anlatabileceğim şekilde açıkla.
 
 **Sonuç:** `docs/YDG_KONTROL_LISTESI.md` oluşturuldu. `mvn clean test` birim testlerini, `mvn clean verify` önce birim sonra entegrasyon testlerini çalıştıracak şekilde ayrıldı. Parola kuralı için `PasswordPolicyTest` yazıldı. `mvn clean test` çıktısı: 115 test, hata yok. `mvn clean verify` henüz denenmedi.
+
+---
+
+## 2. Jenkins pipeline'ını kurma (25.12.2026)
+
+**Önceki durum:** 24 birim ve 6 entegrasyon testi vardı, ama yalnızca elle `mvn` komutuyla çalışıyordu. Uygulama Docker'da çalışmıyordu.
+
+**Amaç:** Her push'ta testlerin kendiliğinden çalışmasını ve uygulamanın her seferinde temiz bir ortamda açılmasını sağlamak.
+
+**Prompt:**
+
+> Jenkins için Checkout, Build ve Unit Test aşamalarını içeren kısa bir Jenkinsfile hazırla; push'ta kendiliğinden başlasın ve proje Java 25 ile derlensin. Ardından veritabanı, API ve web servislerini docker compose ile ayağa kaldır ve pipeline'a Run ile Integration Test aşamalarını ekle. Testlerin Docker'daki veritabanına bağlandığını kanıtla. Parolalar repoya yazılmasın, Jenkins Credentials'tan gelsin.
+
+**Sonuç:** Pipeline beş aşamalı oldu: Checkout, Build, Unit Test, Run, Integration Test. #2 numaralı build push'tan sonra kendiliğinden başladı. #4'te 30 testin hepsi geçti ve konsoldaki `Database version: 16.13` satırı testlerin Docker'daki PostgreSQL'e bağlandığını gösterdi.

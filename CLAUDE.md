@@ -17,6 +17,8 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 - Prompt'ların repoda tutulması önerilir.
 - AI ajanının görevi test yazılmamış kodu bulup analiz etmektir. Sunumda hoca "şu testi sil" veya "yeni metot ekle" diyecek; ajan bunu yakalamalı ve aşama başarısız olmalı.
 
+**Eksiksizlik kuralı:** Hocanın duyurusundaki hiçbir madde eksik kalmayacak. Her adımdan önce `docs/YDG_KONTROL_LISTESI.md` içindeki "Duyurudaki maddelerin tamamı" tablosuna bakılır. AI ajanı bu yüzden eksik testleri bulmanın yanında senaryo üretir, çalıştırır, logları inceler ve rapor yazar.
+
 **Kesinleşen altyapı kararları (Aysun, 25.12.2026)**
 - CI aracı Jenkins. Mac'te Homebrew ile kurulu (`jenkins-lts`), port 8081 (8080'i backend kullanıyor). Başlatma: `jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081`.
 - Docker Desktop: PostgreSQL + Spring Boot + React ve Selenium'un Chrome'u için. Kurulu (Docker 29.3.1, Compose v5.1.0). Bu karar, aşağıdaki eski "Docker yok" notlarının yerine geçer.

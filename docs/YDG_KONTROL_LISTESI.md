@@ -20,6 +20,39 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
 | Genel | Hata olursa sonraki aşamaya geçilmez | Kısmen | Jenkins hattı başarısız aşamada durur (varsayılan davranış); kasıtlı bir hatayla henüz denenmedi |
 
+## Duyurudaki maddelerin tamamı
+
+Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan sona kontrol edilir.
+
+| Aşama | Duyurudaki madde | Durum | Nerede |
+|---|---|---|---|
+| Code Commit | Kod değişikliklerinin Git ile yönetilmesi | Var | GitHub deposu, adım adım commit'ler |
+| Code Commit | Commit ve push işlemleri | Var | GitHub geçmişi |
+| Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Poll SCM; webhook Adım 7 |
+| Unit Test | Java sınıf ve metotları için testler | Var | `service/` altında 4 dosya |
+| Unit Test | JUnit ile test senaryoları | Var | 24 test |
+| Unit Test | Başarılı ve başarısız sonuçların raporlanması | Kısmen | Başarılı sonuç görüldü; başarısız sonuç hata denemesinde görülecek |
+| Unit Test | Hata olursa pipeline'ın durması | Kısmen | Hata denemesiyle kanıtlanacak |
+| Integration Test | Katmanlar arası etkileşim | Var | 3 `*ApiTest` dosyası |
+| Integration Test | Veritabanı ve servis entegrasyonu | Var | Docker'daki PostgreSQL 16 |
+| Integration Test | API çağrıları ve veri akışı | Var | `LoginApiTest`, `AssignmentApiTest`, `TicketApiTest` |
+| Integration Test | Entegrasyon hatalarının tespiti | Var | 401, 409 ve 400 durumları sınanıyor |
+| E2E Test | Kullanıcı senaryolarının oluşturulması | Yok | Adım 5 |
+| E2E Test | Web arayüzü işlemlerinin otomatik testi | Yok | Adım 5 |
+| E2E Test | Selenium ile tarayıcı otomasyonu | Yok | Adım 5 |
+| E2E Test | İşlemin başından sonuna doğrulanması | Yok | Adım 5 |
+| AI Agent | Gereksinimleri analiz edip test senaryosu oluşturma | Yok | Adım 6b |
+| AI Agent | Mevcut testleri inceleyip eksikleri bulma | Yok | Adım 6a |
+| AI Agent | Belirlenen senaryoları uygulamada çalıştırma | Yok | Adım 6b |
+| AI Agent | Beklenmeyen davranış ve olası hataların tespiti | Yok | Adım 6b |
+| AI Agent | Sonuçları analiz edip anlamlı rapor üretme | Yok | Adım 6c |
+| AI Agent | Hatada logları inceleyip olası nedeni değerlendirme | Yok | Adım 6c |
+| Deploy | Uygulamanın otomatik build edilmesi | Yok | Adım 7 |
+| Deploy | Paketleme ve dağıtım | Yok | Adım 7 |
+| Deploy | Test veya canlı ortama deploy | Yok | Adım 7 |
+| Deploy | Deploy'un başarılı olduğunun doğrulanması | Yok | Adım 7 |
+| Genel | Hata olursa sonraki aşamaya geçilmemesi ve raporlama | Kısmen | Hata denemesiyle kanıtlanacak |
+
 ## Test seçme kuralları
 
 - Testler derste işlenen konulara dayanır; her test dosyası **tek bir konuyu** gösterir.
@@ -56,14 +89,14 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 
 ## AI test ajanı
 
-Ollama'da çalışan küçük bir ajan, test yazılmamış kodu bulur.
+Ollama'da çalışan ajan üç küçük parçadan oluşur:
 
-1. JaCoCo raporundan ve git farkından testi olmayan metotları çıkarır.
-2. Bu metotları modele verir; model riski açıklar ve test senaryosu önerir.
-3. Testi olmayan kritik veya yeni bir metot varsa aşama başarısız olur ve rapor yazılır.
+- **6a, eksik testleri bulma:** JaCoCo raporundan ve git farkından testi olmayan metotları çıkarır. Kritik veya yeni bir metot testsizse aşama başarısız olur.
+- **6b, senaryo üretme ve çalıştırma:** Gereksinimleri modele verir, model test senaryoları önerir. Ajan bunları çalışan API'de dener ve beklenenden farklı sonuçları işaretler.
+- **6c, rapor ve log analizi:** Sonuçları ve hata varsa logları modele verir; olası nedenleri içeren bir rapor yazar.
 
-Başarısızlık kararını kapsam verisi verir, modelin yorumu vermez; böylece aynı durumda sonuç hep aynı çıkar.
-Sunumda denenecek iki durum: bir testi silmek ve testsiz yeni bir metot eklemek.
+Pipeline'ı durduran karar 6a'daki kapsam verisidir, modelin yorumu değildir; böylece aynı durumda sonuç hep aynı çıkar.
+Hocanın sunumda isteyeceği iki deneme 6a ile yakalanır: bir testi silmek ve testsiz yeni bir metot eklemek.
 
 ## Yol haritası (22 Aralık - 5 Ocak)
 
@@ -75,8 +108,9 @@ Sunumda denenecek iki durum: bir testi silmek ve testsiz yeni bir metot eklemek.
 | 4a | Eski testlerin silinmesi | 26 Aralık | Tamamlandı |
 | 4b | Jenkins: Checkout, Build, Unit Test; Poll SCM ile tetikleme | 27 Aralık | Tamamlandı |
 | 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | Tamamlandı |
+| 4d | Hata denemesi: bozuk kodda pipeline'ın durduğunun kanıtlanması | 25 Aralık | |
 | 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | |
-| 6 | AI test ajanı ve raporu | 1-2 Ocak | |
+| 6 | AI test ajanı: 6a eksik testler, 6b senaryolar, 6c rapor ve log analizi | 1-2 Ocak | |
 | 7 | Deploy, sağlık kontrolü, ngrok ile webhook | 3 Ocak | |
 | 8 | README, sunum notları, sunum provası | 4-5 Ocak | |
 
