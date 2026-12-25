@@ -51,3 +51,22 @@ Kayıt biçimi:
 > main'e dokunmadan, ayrı bir `hata-denemesi` dalında parola kuralına bilerek bir sınır hatası koy: `PasswordPolicy`'deki `<` işaretini `<=` yap. Bu dalı Jenkins'te ayrı bir işle (`ydg-hata-denemesi`) çalıştır. Hangi aşamanın kaldığını, hangi aşamaların atlandığını ve Test Result'ta hangi testlerin kaldığını göster.
 
 **Sonuç:** `hata-denemesi` dalında tek satırlık değişiklik yapıldı (commit `00d5023`, main'e alınmadı). `ydg-hata-denemesi` #1'de Checkout ve Build geçti, Unit Test kaldı, Run ve Integration Test atlandı. 24 testten 2'si kaldı, ikisi de `PasswordPolicyTest`'te: 8 karakterlik parola (alt sınır) ve 8 boşluk. Sınır değer analizi testleri tam sınırdaki hatayı yakaladı; pipeline hatalı kodu sonraki aşamalara geçirmedi.
+
+---
+
+## 4. Testleri sistemin en önemli işlerine yöneltme (25.12.2026)
+
+**Önceki durum:** Yalnızca giriş, zimmet ve talep için API testleri vardı (3 dosya, 6 entegrasyon testi). Tarayıcıyla yapılan hiçbir test yoktu.
+
+**Amaç:** Hocanın derste söylediği gibi testleri sistemin en önemli işlerine yöneltmek. Bankada para transferi ve sonrasında bakiyenin değişmesi nasıl sınanıyorsa, burada da zimmet, iade, devir ve yetki sınanmalıydı.
+
+**Prompt:**
+
+> Test önceliklerini belirle: 1) zimmet, iade, devir ve yetki; 2) destek talebi, giriş ve hesap güvenliği; 3) garanti ve departman. Mevcut testlerin hiçbirini silme; hangi testin hangi önceliği karşıladığını kontrol listesinde bir tabloyla göster. Eksikleri sırayla tamamla: zimmet API testine iade ve devir senaryolarını ekle; çalışanın başkasının cihazını göremediğini ve zimmet yapamadığını sınayan bir yetki testi yaz. Ardından Selenium ile Docker'daki tarayıcıda iki E2E testi yaz: giriş ve zimmet akışı (BT zimmetler, çalışan cihazı kendi listesinde görür). Beklemeler WebDriverWait ile olsun, test kalırsa ekran görüntüsü kaydedilsin, seçiciler görünüm sınıflarına bağlı olmasın. Canlı izleyebilmem için yavaş izleme modu ekle.
+
+**Sonuç:**
+
+- `AssignmentApiTest`'e K3 (iade edilen cihaz `AVAILABLE` olur, aktif zimmeti kalmaz) ve K4 (devirde cihaz A'dan B'ye geçer: A'nın aktif zimmeti 0, B'nin 1, toplam 1) eklendi.
+- Yeni `AccessApiTest`: çalışan kendi cihazını görür (200); başkasının cihazında 403 alır ve reddi Service yapar; zimmet denemesinde 403 alır, reddi Spring Security yapar ve zimmet oluşmaz.
+- Selenium testleri `LoginE2ETest` (2 senaryo) ve `AssignmentE2ETest` (1 senaryo) yazıldı. Tarayıcı Docker'da (`selenium/standalone-chromium`) çalışıyor; noVNC ile izlenebiliyor, yavaş mod `E2E_SLOW_MS` ile açılıyor. Seçiciler için frontend'e 6 `data-testid` eklendi.
+- `mvn clean verify`: 24 birim ve 11 entegrasyon testi (4 dosya) geçti; entegrasyon testleri Docker'daki PostgreSQL 16'da da geçti. E2E testleri yerelde 3/3 geçti, normal ve yavaş modda. E2E aşaması henüz Jenkins'te yok.

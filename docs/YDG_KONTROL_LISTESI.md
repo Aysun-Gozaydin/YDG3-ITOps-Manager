@@ -112,6 +112,13 @@ Ollama'da çalışan ajan üç küçük parçadan oluşur:
 Pipeline'ı durduran karar 6a'daki kapsam verisidir, modelin yorumu değildir; böylece aynı durumda sonuç hep aynı çıkar.
 Hocanın sunumda isteyeceği iki deneme 6a ile yakalanır: bir testi silmek ve testsiz yeni bir metot eklemek.
 
+## Sıradaki işler (26 Aralık için not)
+
+1. `TicketE2ETest`: çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür.
+2. `AssignmentE2ETest` hazırlığında cihaz kategorisi olarak dizüstü seçilsin (şu an listedeki ilk kategori, "Ağ Cihazı"); sunumda kart anlaşılır görünsün.
+3. E2E aşamasının Jenkinsfile'a eklenmesi.
+4. Ardından AI ajanı 6a: eksik testleri bulma.
+
 ## Yol haritası (22 Aralık - 5 Ocak)
 
 | Adım | İş | Hedef tarih | Durum |
