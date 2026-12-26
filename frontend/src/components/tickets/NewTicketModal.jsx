@@ -40,7 +40,7 @@ export default function NewTicketModal({ open, onClose, onCreated, assetId }) {
       footer={<><Button variant="secondary" onClick={onClose}>Vazgeç</Button><Button type="submit" form="ticket-form" loading={busy}>Talebi oluştur</Button></>}>
       <form id="ticket-form" onSubmit={save} className="grid gap-4 sm:grid-cols-2" noValidate>
         {formError && <div className="sm:col-span-2"><Alert>{formError}</Alert></div>}
-        <TextField className="sm:col-span-2" label="Başlık" required value={values.title} onChange={set('title')} error={errors.title} maxLength={200}
+        <TextField data-testid="ticket-title" className="sm:col-span-2" label="Başlık" required value={values.title} onChange={set('title')} error={errors.title} maxLength={200}
           placeholder="Örn. Dizüstü bilgisayar açılmıyor" />
         <SelectField label="Kategori" value={values.category} onChange={set('category')} options={options(TICKET_CATEGORY)} />
         <SelectField label="Tür" value={values.ticketType} onChange={set('ticketType')} options={options(TICKET_TYPE)} />

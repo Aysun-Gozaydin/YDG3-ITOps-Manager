@@ -64,13 +64,13 @@ export default function TicketsPage() {
     <>
       <PageHeader title={staff ? 'Destek talepleri' : 'Taleplerim'}
         description={staff ? 'Kurum genelindeki talepler, atama ve çözüm takibi' : 'Açtığınız talepler ve durumları'}
-        actions={<Button onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Yeni talep</Button>} />
+        actions={<Button data-testid="new-ticket" onClick={() => setCreating(true)}><Plus className="h-4 w-4" /> Yeni talep</Button>} />
       <Tabs className="mb-4" value={tab} onChange={setTab} tabs={tabs} />
       {list.error ? <ErrorState message={list.error} onRetry={list.reload} /> : (
         <DataGrid caption="Talepler" columns={columns} rows={list.rows} loading={list.loading} rowKey={(t) => t.ticketId}
           sort={list.sort} onSort={list.setSort} onRowClick={(t) => open(t.ticketId)}
           toolbar={<>
-            <SearchInput value={q} onChange={setQ} placeholder={staff ? 'Başlık, #no, kişi, cihaz…' : 'Başlık veya #no…'} className="w-full sm:w-72" />
+            <SearchInput testId="ticket-search" value={q} onChange={setQ} placeholder={staff ? 'Başlık, #no, kişi, cihaz…' : 'Başlık veya #no…'} className="w-full sm:w-72" />
             <FilterSelect value={status} onChange={setStatus} placeholder="Tüm durumlar" options={options(TICKET_STATUS)} />
             <FilterSelect value={priority} onChange={setPriority} placeholder="Tüm öncelikler" options={options(PRIORITY)} />
             <FilterSelect value={category} onChange={setCategory} placeholder="Tüm kategoriler" options={options(TICKET_CATEGORY)} />

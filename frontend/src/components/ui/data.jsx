@@ -41,7 +41,7 @@ export function Tabs({ tabs, value, onChange, className }) {
   return (
     <div role="tablist" className={cx('flex gap-1 overflow-x-auto border-b border-slate-200', className)}>
       {tabs.map((t) => (
-        <button key={t.key} role="tab" aria-selected={value === t.key} onClick={() => onChange(t.key)}
+        <button key={t.key} role="tab" data-testid={`tab-${t.key}`} aria-selected={value === t.key} onClick={() => onChange(t.key)}
           className={cx('-mb-px whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors',
             value === t.key ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-500 hover:text-slate-800')}>
           {t.label}

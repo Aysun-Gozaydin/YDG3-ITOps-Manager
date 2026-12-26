@@ -40,9 +40,9 @@ function NoteModal({ target, onClose, onSubmit }) {
   return (
     <Modal open={Boolean(target)} onClose={onClose} size="sm" title={target === 'CLOSED' ? 'Talebi kapat' : 'Çözüldü olarak işaretle'}
       description={target === 'CLOSED' ? 'Kapatılan talep yeniden açılamaz.' : 'Talep sahibine bildirim gider.'}
-      footer={<><Button variant="secondary" onClick={onClose}>Vazgeç</Button><Button loading={busy} onClick={run}>{target === 'CLOSED' ? 'Kapat' : 'Kaydet'}</Button></>}>
+      footer={<><Button variant="secondary" onClick={onClose}>Vazgeç</Button><Button data-testid="close-confirm" loading={busy} onClick={run}>{target === 'CLOSED' ? 'Kapat' : 'Kaydet'}</Button></>}>
       {error && <div className="mb-3"><Alert>{error}</Alert></div>}
-      <TextArea label={target === 'CLOSED' ? 'Kapanış açıklaması' : 'Çözüm açıklaması'} required rows={4} value={note}
+      <TextArea data-testid="close-note" label={target === 'CLOSED' ? 'Kapanış açıklaması' : 'Çözüm açıklaması'} required rows={4} value={note}
         onChange={(e) => setNote(e.target.value)} maxLength={900} hint="Zorunlu alan." />
     </Modal>
   );
@@ -193,7 +193,7 @@ export default function TicketDrawer({ ticketId, onClose, onChanged }) {
           {staff && NEXT[t.status].length > 0 && (
             <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3">
               {NEXT[t.status].map((s) => (
-                <Button key={s} size="sm" variant={s === 'CLOSED' ? 'secondary' : 'primary'} onClick={() => onAction(s)}>{ACTION_LABEL[s]}</Button>
+                <Button key={s} data-testid={`ticket-action-${s}`} size="sm" variant={s === 'CLOSED' ? 'secondary' : 'primary'} onClick={() => onAction(s)}>{ACTION_LABEL[s]}</Button>
               ))}
             </div>
           )}
@@ -202,7 +202,7 @@ export default function TicketDrawer({ ticketId, onClose, onChanged }) {
             {data.resolutionNote && (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
                 <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-emerald-700">Çözüm / kapanış</p>
-                <p className="whitespace-pre-wrap">{data.resolutionNote}</p>
+                <p data-testid="resolution-note" className="whitespace-pre-wrap">{data.resolutionNote}</p>
               </div>
             )}
           </Section>
