@@ -25,6 +25,7 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 - Tetikleme: önce Poll SCM. Son adımda ngrok ile GitHub webhook. ngrok Jenkins'i internete açar; yalnızca demo sırasında çalıştırılır, Jenkins girişi açık kalır.
 - Deploy: yerelde docker compose. Render yalnızca vakit kalırsa.
 - AI modeli: Ollama (yerel). Kurulu (0.40.16), servis olarak çalışıyor; model seçimi Adım 6'da.
+- AI ajanı Python ile, yalnızca standart kütüphaneyle yazılır (Aysun, 26.12.2026): pip paketi kurulmaz; Ollama'ya `urllib.request` ile HTTP isteği atılır, JaCoCo XML raporu `xml.etree.ElementTree` ile okunur.
 - Parolalar Jenkins Credentials içinde durur; Jenkinsfile'a ve repoya yazılmaz.
 
 **Çalışma biçimi**

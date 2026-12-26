@@ -15,7 +15,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
 | Integration Test | Katman, veritabanı ve API etkileşimi | Var | 4 dosya, 11 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
-| E2E Test | Selenium ile kullanıcı senaryoları | Yok | Adım 5 |
+| E2E Test | Selenium ile kullanıcı senaryoları | Var | 3 dosya, 4 test (`*E2ETest`); Docker'daki Chromium'da koşar, kalan testin ekran görüntüsü build'e eklenir. Jenkins'te E2E Test aşamasında 4/4 (26.12) |
 | AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Yok | Adım 6 |
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
 | Genel | Hata olursa sonraki aşamaya geçilmez | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı |
@@ -37,10 +37,10 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | Integration Test | Veritabanı ve servis entegrasyonu | Var | Docker'daki PostgreSQL 16 |
 | Integration Test | API çağrıları ve veri akışı | Var | `LoginApiTest`, `AssignmentApiTest`, `TicketApiTest` |
 | Integration Test | Entegrasyon hatalarının tespiti | Var | 401, 409 ve 400 durumları sınanıyor |
-| E2E Test | Kullanıcı senaryolarının oluşturulması | Yok | Adım 5 |
-| E2E Test | Web arayüzü işlemlerinin otomatik testi | Yok | Adım 5 |
-| E2E Test | Selenium ile tarayıcı otomasyonu | Yok | Adım 5 |
-| E2E Test | İşlemin başından sonuna doğrulanması | Yok | Adım 5 |
+| E2E Test | Kullanıcı senaryolarının oluşturulması | Var | Verilen/Ne zaman/O hâlde tabloları: giriş, zimmet (BT → çalışan), destek talebi (çalışan → BT → çalışan) |
+| E2E Test | Web arayüzü işlemlerinin otomatik testi | Var | Form doldurma, sihirbaz, sekme, arama, çekmece ve pencere işlemleri; seçiciler `data-testid`, `role`, `href` |
+| E2E Test | Selenium ile tarayıcı otomasyonu | Var | `RemoteWebDriver` + `selenium/standalone-chromium`, beklemeler `WebDriverWait`; canlı izleme noVNC, yavaş mod `E2E_SLOW_MS` |
+| E2E Test | İşlemin başından sonuna doğrulanması | Var | Zimmet ve talep testleri birden çok kullanıcıyla giriş → işlem → çıkış → sonucu başka kullanıcının ekranında görme; Jenkins'te E2E Test aşamasında 4/4 (26.12) |
 | AI Agent | Gereksinimleri analiz edip test senaryosu oluşturma | Yok | Adım 6b |
 | AI Agent | Mevcut testleri inceleyip eksikleri bulma | Yok | Adım 6a |
 | AI Agent | Belirlenen senaryoları uygulamada çalıştırma | Yok | Adım 6b |
@@ -97,9 +97,9 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 
 | Dosya | Kullanıcı senaryosu | Durum |
 |---|---|---|
-| `LoginE2ETest` | Kullanıcı giriş yapar ve ana sayfayı görür; yanlış parolada hata mesajı görür, giriş sayfasında kalır | Tamamlandı (yerelde; pipeline'a eklenmedi) |
-| `TicketE2ETest` | Çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür (benzersiz başlık; listeler başlıkla süzülür) | Tamamlandı (yerelde; pipeline'a eklenmedi) |
-| `AssignmentE2ETest` | BT personeli cihaz zimmetler; çalışan giriş yapıp cihazı kendi listesinde görür (benzersiz etiketli "Dizüstü Bilgisayar" hazırlıkta API ile oluşturulur) | Tamamlandı (yerelde; pipeline'a eklenmedi) |
+| `LoginE2ETest` | Kullanıcı giriş yapar ve ana sayfayı görür; yanlış parolada hata mesajı görür, giriş sayfasında kalır | Tamamlandı (Jenkins'te geçti) |
+| `TicketE2ETest` | Çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür (benzersiz başlık; listeler başlıkla süzülür) | Tamamlandı (Jenkins'te geçti) |
+| `AssignmentE2ETest` | BT personeli cihaz zimmetler; çalışan giriş yapıp cihazı kendi listesinde görür (benzersiz etiketli "Dizüstü Bilgisayar" hazırlıkta API ile oluşturulur) | Tamamlandı (Jenkins'te geçti) |
 
 ## AI test ajanı
 
@@ -112,12 +112,13 @@ Ollama'da çalışan ajan üç küçük parçadan oluşur:
 Pipeline'ı durduran karar 6a'daki kapsam verisidir, modelin yorumu değildir; böylece aynı durumda sonuç hep aynı çıkar.
 Hocanın sunumda isteyeceği iki deneme 6a ile yakalanır: bir testi silmek ve testsiz yeni bir metot eklemek.
 
-## Sıradaki işler (26 Aralık için not)
+## Sıradaki işler
 
-1. ~~`TicketE2ETest`~~: tamamlandı (26.12, yerelde 1/1, normal ve yavaş modda).
-2. ~~Dizüstü kategorisi~~: tamamlandı (26.12, kategori adıyla seçiliyor; yoksa hazırlık açık mesajla kalır).
-3. E2E aşamasının Jenkinsfile'a eklenmesi.
-4. Ardından AI ajanı 6a: eksik testleri bulma.
+Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test (24 birim, 11 entegrasyon, 4 E2E).
+
+1. AI ajanı 6a: eksik testleri bulma. Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
+2. 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi ve iki deneme: bir testi silmek, testsiz yeni metot eklemek.
+3. Ardından 6b (senaryo üretme ve çalıştırma) ve 6c (rapor ve log analizi), Ollama ile.
 
 ## Yol haritası (22 Aralık - 5 Ocak)
 
@@ -130,7 +131,7 @@ Hocanın sunumda isteyeceği iki deneme 6a ile yakalanır: bir testi silmek ve t
 | 4b | Jenkins: Checkout, Build, Unit Test; Poll SCM ile tetikleme | 27 Aralık | Tamamlandı |
 | 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | Tamamlandı |
 | 4d | Hata denemesi: bozuk kodda pipeline'ın durduğunun kanıtlanması | 25 Aralık | Tamamlandı |
-| 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | |
+| 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | Tamamlandı |
 | 6 | AI test ajanı: 6a eksik testler, 6b senaryolar, 6c rapor ve log analizi | 1-2 Ocak | |
 | 7 | Deploy, sağlık kontrolü, ngrok ile webhook | 3 Ocak | |
 | 8 | README, sunum notları, sunum provası | 4-5 Ocak | |

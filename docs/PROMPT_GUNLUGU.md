@@ -70,3 +70,17 @@ Kayıt biçimi:
 - Yeni `AccessApiTest`: çalışan kendi cihazını görür (200); başkasının cihazında 403 alır ve reddi Service yapar; zimmet denemesinde 403 alır, reddi Spring Security yapar ve zimmet oluşmaz.
 - Selenium testleri `LoginE2ETest` (2 senaryo) ve `AssignmentE2ETest` (1 senaryo) yazıldı. Tarayıcı Docker'da (`selenium/standalone-chromium`) çalışıyor; noVNC ile izlenebiliyor, yavaş mod `E2E_SLOW_MS` ile açılıyor. Seçiciler için frontend'e 6 `data-testid` eklendi.
 - `mvn clean verify`: 24 birim ve 11 entegrasyon testi (4 dosya) geçti; entegrasyon testleri Docker'daki PostgreSQL 16'da da geçti. E2E testleri yerelde 3/3 geçti, normal ve yavaş modda. E2E aşaması henüz Jenkins'te yok.
+
+---
+
+## 5. E2E testlerini Jenkins'e bağlama (26.12.2026)
+
+**Önceki durum:** Üç Selenium testi (`LoginE2ETest`, `AssignmentE2ETest`, `TicketE2ETest`) yalnızca yerelde çalışıyordu; Jenkins hattı Integration Test'te bitiyordu.
+
+**Amaç:** Hocanın tahtasındaki E2E Test aşamasını hatta eklemek; test kalırsa nedenini Jenkins'te görebilmek.
+
+**Prompt:**
+
+> Jenkinsfile'a Integration Test'ten sonra "E2E Test" aşamasını ekle. `E2E_PASSWORD` Jenkins Credentials'taki `ydg-e2e-password`'dan gelsin, yavaş mod tanımlanmasın. Test kalsa da junit raporu `target/e2e-reports`'tan yayımlansın; test kalırsa ekran görüntüleri artifact olarak saklansın, görüntü yoksa bu adım hata vermesin. Komutu Jenkins'tekine benzer boş bir ortamda yerelde dene.
+
+**Sonuç:** Aşama eklendi (`junit` her durumda; `archiveArtifacts` yalnızca `unsuccessful` durumda, `allowEmptyArchive: true`). Temiz klonda `env -i` ile iki deneme yapıldı: geçen durumda 4/4 ve çıkış kodu 0; bilerek bozulan adreste (`APP_URL=http://web:9`) çıkış kodu 1, 3 rapor ve 4 ekran görüntüsü oluştu. Jenkins'te 6 aşama yeşil geçti, Test Result'ta 39 test: 24 birim, 11 entegrasyon, 4 E2E.
