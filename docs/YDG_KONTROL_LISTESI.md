@@ -69,7 +69,7 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 |---|---|---|
 | 1 | Zimmet, iade, devir | `AssignmentApiTest` (K1 zimmet, K2 çift zimmet, K3 iade, K4 devir), `AssignmentE2ETest` (BT tarayıcıdan zimmetler, çalışan cihazı kendi listesinde görür) |
 | 1 | Yetki: çalışan başkasının cihazını göremez, zimmet yapamaz | `AccessApiTest` (K1 kendi cihazı 200, K2 başkasının cihazı 403, K3 zimmet denemesi 403) |
-| 2 | Destek talebi | `TicketApiTest`, `TicketE2ETest` (plan) |
+| 2 | Destek talebi | `TicketApiTest`, `TicketE2ETest` (çalışan tarayıcıdan talep açar, BT açıklamayla kapatır, çalışan kapandığını ve açıklamayı görür) |
 | 2 | Giriş ve hesap güvenliği | `LoginApiTest`, `LoginE2ETest`, `LoginLockTest`, `PasswordPolicyTest` |
 | 3 | Garanti ve departman | `AssetWarrantyTest`, `DepartmentStatusTest` |
 
@@ -98,8 +98,8 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 | Dosya | Kullanıcı senaryosu | Durum |
 |---|---|---|
 | `LoginE2ETest` | Kullanıcı giriş yapar ve ana sayfayı görür; yanlış parolada hata mesajı görür, giriş sayfasında kalır | Tamamlandı (yerelde; pipeline'a eklenmedi) |
-| `TicketE2ETest` | Çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür | Adım 5 |
-| `AssignmentE2ETest` | BT personeli cihaz zimmetler; çalışan giriş yapıp cihazı kendi listesinde görür (benzersiz etiketli cihaz hazırlıkta API ile oluşturulur) | Tamamlandı (yerelde; pipeline'a eklenmedi) |
+| `TicketE2ETest` | Çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür (benzersiz başlık; listeler başlıkla süzülür) | Tamamlandı (yerelde; pipeline'a eklenmedi) |
+| `AssignmentE2ETest` | BT personeli cihaz zimmetler; çalışan giriş yapıp cihazı kendi listesinde görür (benzersiz etiketli "Dizüstü Bilgisayar" hazırlıkta API ile oluşturulur) | Tamamlandı (yerelde; pipeline'a eklenmedi) |
 
 ## AI test ajanı
 
@@ -114,8 +114,8 @@ Hocanın sunumda isteyeceği iki deneme 6a ile yakalanır: bir testi silmek ve t
 
 ## Sıradaki işler (26 Aralık için not)
 
-1. `TicketE2ETest`: çalışan talep açar, BT personeli açıklamayla kapatır, çalışan talebin kapandığını görür.
-2. `AssignmentE2ETest` hazırlığında cihaz kategorisi olarak dizüstü seçilsin (şu an listedeki ilk kategori, "Ağ Cihazı"); sunumda kart anlaşılır görünsün.
+1. ~~`TicketE2ETest`~~: tamamlandı (26.12, yerelde 1/1, normal ve yavaş modda).
+2. ~~Dizüstü kategorisi~~: tamamlandı (26.12, kategori adıyla seçiliyor; yoksa hazırlık açık mesajla kalır).
 3. E2E aşamasının Jenkinsfile'a eklenmesi.
 4. Ardından AI ajanı 6a: eksik testleri bulma.
 
