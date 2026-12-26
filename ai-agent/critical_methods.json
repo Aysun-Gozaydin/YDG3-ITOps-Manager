@@ -1,0 +1,55 @@
+{
+  "_aciklama": "Kritik metotlar ve kayıtlı dal kapsamları. Değerleri yalnızca 'python3 ai-agent/agent.py --update-baseline' değiştirir; ajan kendiliğinden yazmaz.",
+  "critical": {
+    "AssignmentService.assign": {
+      "reason": "Zimmet",
+      "covered": 3,
+      "total": 6
+    },
+    "AssignmentService.returnAsset": {
+      "reason": "İade",
+      "covered": 1,
+      "total": 4
+    },
+    "AssignmentService.transfer": {
+      "reason": "Devir",
+      "covered": 4,
+      "total": 8
+    },
+    "AssetService.get": {
+      "reason": "Yetki: çalışan başkasının cihazını göremez",
+      "covered": 3,
+      "total": 4
+    },
+    "TicketService.create": {
+      "reason": "Çalışan öncelik belirleyemez",
+      "covered": 0,
+      "total": 18
+    },
+    "TicketService.changeStatus": {
+      "reason": "Kapanış açıklaması zorunlu",
+      "covered": 11,
+      "total": 24
+    },
+    "AuthService.login": {
+      "reason": "Giriş ve geçici kilit",
+      "covered": 12,
+      "total": 16
+    },
+    "PasswordPolicy.validate": {
+      "reason": "Parola kuralı",
+      "covered": 8,
+      "total": 8
+    },
+    "AssetValidation.validateWarranty": {
+      "reason": "Garanti tarihleri",
+      "covered": 10,
+      "total": 10
+    },
+    "DepartmentService.changeStatus": {
+      "reason": "Aktif çalışanı olan departman pasife alınamaz",
+      "covered": 5,
+      "total": 6
+    }
+  }
+}
