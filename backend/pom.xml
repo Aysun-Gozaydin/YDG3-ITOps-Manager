@@ -20,6 +20,11 @@
     <properties>
         <java.version>25</java.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <!-- JaCoCo: Java 25'i resmi olarak destekleyen surum (0.8.14 ve sonrasi). AI ajani kapsam verisini buradan alir. -->
+        <jacoco.version>0.8.16</jacoco.version>
+        <!-- Test JVM'ine verilen JaCoCo ajani. Sabit argLine sayesinde Jenkins'teki dogrudan
+             "mvn failsafe:integration-test" cagrisinda da calisir (prepare-agent yasam dongusu olmadan calismazdi). -->
+        <jacoco.agent>-javaagent:${settings.localRepository}/org/jacoco/org.jacoco.agent/${jacoco.version}/org.jacoco.agent-${jacoco.version}-runtime.jar</jacoco.agent>
     </properties>
 
     <dependencies>
@@ -92,6 +97,14 @@
             <artifactId>selenium-java</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- Yalnizca ajan jar'inin yerel Maven deposuna inmesi icin (argLine bu dosyayi kullanir). -->
+        <dependency>
+            <groupId>org.jacoco</groupId>
+            <artifactId>org.jacoco.agent</artifactId>
+            <version>${jacoco.version}</version>
+            <classifier>runtime</classifier>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -106,6 +119,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <argLine>${jacoco.agent}=destfile=${project.build.directory}/jacoco-unit.exec</argLine>
                     <excludes>
                         <exclude>**/*ApiTest.java</exclude>
                         <exclude>**/*E2ETest.java</exclude>
@@ -119,6 +133,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
                 <configuration>
+                    <argLine>${jacoco.agent}=destfile=${project.build.directory}/jacoco-it.exec</argLine>
                     <includes>
                         <include>**/*ApiTest.java</include>
                     </includes>
@@ -129,6 +144,47 @@
                             <goal>integration-test</goal>
                             <goal>verify</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Birim (jacoco-unit.exec) ve entegrasyon (jacoco-it.exec) kapsami tek raporda birlesir:
+                 target/site/jacoco-merged/jacoco.xml (AI ajani okur) ve index.html.
+                 "mvn verify" kendiliginden uretir; Jenkins'te: mvn jacoco:merge@merge-results jacoco:report@merged-report -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <id>merge-results</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>merge</goal>
+                        </goals>
+                        <configuration>
+                            <fileSets>
+                                <fileSet>
+                                    <directory>${project.build.directory}</directory>
+                                    <includes>
+                                        <include>jacoco-unit.exec</include>
+                                        <include>jacoco-it.exec</include>
+                                    </includes>
+                                </fileSet>
+                            </fileSets>
+                            <destFile>${project.build.directory}/jacoco-merged.exec</destFile>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>merged-report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                        <configuration>
+                            <dataFile>${project.build.directory}/jacoco-merged.exec</dataFile>
+                            <outputDirectory>${project.build.directory}/site/jacoco-merged</outputDirectory>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>
@@ -151,6 +207,8 @@
                                 <include>**/*E2ETest.java</include>
                             </includes>
                             <reportsDirectory>${project.build.directory}/e2e-reports</reportsDirectory>
+                            <!-- E2E'de uygulama Docker'da calisir; test JVM'i uygulama kodunu yuklemez, olcum yapilmaz. -->
+                            <argLine combine.self="override"></argLine>
                         </configuration>
                     </plugin>
                 </plugins>
