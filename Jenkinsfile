@@ -1,4 +1,4 @@
-// YDG CI hattı: Checkout → Build → Unit Test → Run → Integration Test.
+// YDG CI hattı: Checkout → Build → Unit Test → Run → Integration Test → E2E Test.
 // Bir aşama başarısız olursa sonraki aşamalar çalışmaz.
 pipeline {
     agent any
@@ -92,6 +92,30 @@ pipeline {
                 // Testler kalsa bile rapor yayımlansın.
                 always {
                     junit 'backend/target/failsafe-reports/*.xml'
+                }
+            }
+        }
+
+        stage('E2E Test') {
+            // Selenium testleri Run aşamasında açılan uygulamada (web) ve tarayıcıda (browser) koşar.
+            // Parola Jenkins Credentials'tan gelir. Yavaş izleme modu (E2E_SLOW_MS) burada tanımlanmaz.
+            environment {
+                E2E_PASSWORD = credentials('ydg-e2e-password')
+            }
+            steps {
+                dir('backend') {
+                    // Yalnızca *E2ETest dosyaları (pom.xml'deki e2e profili).
+                    sh 'mvn -B -Pe2e test-compile failsafe:integration-test failsafe:verify'
+                }
+            }
+            post {
+                // Testler kalsa bile rapor yayımlansın.
+                always {
+                    junit 'backend/target/e2e-reports/*.xml'
+                }
+                // Test kalırsa ekran görüntüleri build'e eklensin; görüntü yoksa hata vermesin.
+                unsuccessful {
+                    archiveArtifacts artifacts: 'backend/target/e2e-screenshots/*.png', allowEmptyArchive: true
                 }
             }
         }
