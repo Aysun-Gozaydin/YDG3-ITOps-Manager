@@ -4,7 +4,9 @@
 Her model sırayla belleğe yüklenir; bitince keep_alive=0 ile boşaltılır ve /api/ps boşalana kadar beklenir.
 Ham cevaplar ve ölçümler --out klasörüne yazılır. Puanlama elle yapılır (docs/model-karsilastirma/BEKLENEN_KURALLAR.md).
 
-Kullanım: python3 ai-agent/compare_models.py [--num-ctx 4096] [--runs 3] [--out docs/model-karsilastirma]
+Kullanım: python3 ai-agent/compare_models.py [--num-ctx 4096] [--runs 3] [--out docs/model-karsilastirma] [--roles]
+  --roles: sistem mesajına rol açıklaması eklenir (2. tur); verilmezse prompt 1. turla birebir aynıdır.
+  --num-predict N: cevap en fazla N token (2. tur: 2048); verilmezse sınır yoktur (1. turdaki gibi).
 """
 import argparse
 import hashlib
@@ -49,6 +51,11 @@ SYSTEM = ("Sen bir yazılım test uzmanısın. Sana bir Java metodunun kodu, ilg
           "Gereksinimde olup kodda olmayan bir şey varsa bunu 'kodda yok' diye belirt. "
           "Cevabı yalnızca istenen JSON biçiminde ve Türkçe ver. JSON alanları: risk_summary (risk açıklaması), "
           "risk_level (DÜŞÜK, ORTA veya YÜKSEK), rules (koddaki kurallar), test_scenarios (name, given, when, then).")
+
+# 2. tur: tek değişiklik bu metin (iki modele de aynı biçimde eklenir).
+ROLES = ("Sistemde üç rol vardır: ADMIN (yönetici), IT_STAFF (BT personeli), EMPLOYEE (çalışan); başka rol yoktur. "
+         "caller.isEmployee() yalnızca EMPLOYEE rolü için true döner; BT personeli ve yönetici için false döner. "
+         "Bir uca hangi rolün erişebileceği Spring Security'de belirlenir, bu metodun içinde değil.")
 
 SCHEMA = {
     "type": "object",
@@ -113,13 +120,14 @@ def valid(content):
     return all(k in data for k in SCHEMA["required"]) and data["risk_level"] in ("DÜŞÜK", "ORTA", "YÜKSEK")
 
 
-def run_model(model, runs, num_ctx, out):
+def run_model(model, runs, num_ctx, out, system, num_predict=None):
     results = []
     for name, m in METHODS.items():
         for n in range(1, runs + 1):
             body = {"model": model, "stream": False, "format": SCHEMA,
-                    "options": {"temperature": 0, "seed": 42, "num_ctx": num_ctx},
-                    "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user_prompt(name, m)}]}
+                    "options": {"temperature": 0, "seed": 42, "num_ctx": num_ctx,
+                                **({"num_predict": num_predict} if num_predict else {})},
+                    "messages": [{"role": "system", "content": system}, {"role": "user", "content": user_prompt(name, m)}]}
             started = time.monotonic()
             reply = post("/api/chat", body)
             wall = round(time.monotonic() - started, 1)
@@ -153,16 +161,20 @@ def main():
     parser.add_argument("--num-ctx", type=int, default=4096)
     parser.add_argument("--runs", type=int, default=3)
     parser.add_argument("--out", default="docs/model-karsilastirma")
+    parser.add_argument("--num-predict", type=int, help="cevap için en fazla token (verilmezse sınırsız)")
+    parser.add_argument("--roles", action="store_true", help="sistem mesajına rol açıklamasını ekle (2. tur)")
     args = parser.parse_args()
     out = ROOT / args.out
+    out.mkdir(parents=True, exist_ok=True)
+    system = f"{SYSTEM} {ROLES}" if args.roles else SYSTEM
     for name, m in METHODS.items():                                     # gönderilen promptlar da saklanır
-        (out / f"prompt-{name}.txt").write_text(f"[system]\n{SYSTEM}\n\n[user]\n{user_prompt(name, m)}\n",
+        (out / f"prompt-{name}.txt").write_text(f"[system]\n{system}\n\n[user]\n{user_prompt(name, m)}\n",
                                                 encoding="utf-8")
     if loaded_models():
         raise SystemExit("Bellekte yüklü model var; önce boşaltın (ollama stop <model>).")
     print(f"Başlangıç: {memory_snapshot()}", flush=True)
     for model in MODELS:
-        run_model(model, args.runs, args.num_ctx, out)
+        run_model(model, args.runs, args.num_ctx, out, system, args.num_predict)
 
 
 if __name__ == "__main__":

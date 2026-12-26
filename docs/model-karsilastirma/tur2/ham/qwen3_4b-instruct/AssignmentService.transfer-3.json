@@ -1,0 +1,31 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "AssignmentService.transfer",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 42.7,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 713,
+  "output_tokens": 912,
+  "tokens_per_second": 21.5,
+  "json_valid": true,
+  "sha256": "a473d4231fc72e74",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 20
+  },
+  "content": "{\n  \"risk_level\": \"ORTA\",\n  \"risk_summary\": \"Devir işlemi sadece Admin ve BT personeli yapabilir gereksinimi, kodda doğrudan kontrol edilmemiştir. Caller rolü kontrolü sadece isEmployee() ile yapılır, ancak Admin ve IT_STAFF rolü için erişim kontrolü yapılmamıştır. Bu durum, yanlış kullanıcıların (örneğin çalışan) devir işlemi yapmasını sağlayabilir. Ayrıca, devir işlemi tek bir transaction'da olmalıdır gereksinimi, kodda transaction yönetimi (özellikle bir veritabanı işlemi içinde) kontrol edilmemiştir. Bu, veri bütünlüğünü bozabilir. Ayrıca, zimmet geçmişi korunur diye belirtilmiş olsa da, geçmişi kaybetme riski var ve bu kontrol yapılmamıştır.\",\n  \"rules\": [\n    \"caller.isEmployee() sadece EMPLOYEE rolü için true döner; Admin ve IT_STAFF için false döner.\",\n    \"Devri yalnızca Admin ve IT_STAFF yapabilir gereksinimi kodda kontrol edilmemiştir.\",\n    \"Zimmetin iade edilip edilmeyeceği kontrol edilir, ancak zimmet geçmişi korunma kontrolü eksik.\",\n    \"Devir işlemi tek bir transaction'da olmalıdır gereksinimi, kodda transaction yönetimi yoktur.\",\n    \"Yeni çalışanın varlığı kontrol edilir, ancak bu kontrol, veritabanında var olup olmadığına dayanır ve hata durumunda kullanıcıya doğru mesaj verilir.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Bir cihazın zimmeti iade edilmiş durumda olur.\",\n      \"name\": \"Zimmet iade edilmişse devir işlemi yapılmalı\",\n      \"then\": \"ApiException.conflict mesajı ile hata dönmelidir.\",\n      \"when\": \"caller.isEmployee() true olup, assignmentId ile iade edilmiş bir zimmet yüklenir\"\n    },\n    {\n      \"given\": \"Cihaz zaten yeni çalışanın çalışanda ise\",\n      \"name\": \"Zaten aynı çalışan için zimmet varsa devir işlemi yapılmalı\",\n      \"then\": \"ApiException.badRequest mesajı ile hata dönmelidir.\",\n      \"when\": \"r.newEmployeeId() ile eski çalışan ID'si aynı olur\"\n    },\n    {\n      \"given\": \"Yeni çalışan ID'si veritabanında yoksa\",\n      \"name\": \"Yeni çalışan bulunamazsa hata dönmelidir\",\n      \"then\": \"ApiException.notFound mesajı ile hata dönmelidir.\",\n      \"when\": \"employeeRepository.existsById(r.newEmployeeId()) false döner\"\n    },\n    {\n      \"given\": \"Caller bir çalışan (EMPLOYEE) ise\",\n      \"name\": \"Çalışan erişimine izin verilmemeli\",\n      \"then\": \"Devir işlemi yapılmamalı ve hata dönmelidir.\",\n      \"when\": \"caller.isEmployee() true olup, caller rolü IT_STAFF veya ADMIN değilse\"\n    },\n    {\n      \"given\": \"Devir işlemi bir transaction içinde olmalı\",\n      \"name\": \"Veri bütünlüğü korunmalı\",\n      \"then\": \"İade ve devir işlemi aynı transaction içinde olmalı ve veri bütünlüğü korunmalı.\",\n      \"when\": \"Devir işlemi sırasında veritabanı değişiklikleri ayrı işlemde olursa\"\n    },\n    {\n      \"given\": \"Zimmet geçmişi korunmalı\",\n      \"name\": \"Zimmet geçmişi kaybolmamalı\",\n      \"then\": \"Eski zimmetin geçmişi korunmalı ve yeni zimmetin kaydı doğru olmalı.\",\n      \"when\": \"Devir işlemi sonrası eski zimmetin geçmişi kaybolmamalıdır\"\n    }\n  ]\n}"
+}

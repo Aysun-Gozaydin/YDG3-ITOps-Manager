@@ -1,0 +1,43 @@
+[system]
+Sen bir yazılım test uzmanısın. Sana bir Java metodunun kodu, ilgili gereksinim ve test kapsamı verilecek. Görevin: metodun koddan görülen kurallarını çıkarmak, test eksikliğinin riskini Türkçe açıklamak ve test senaryoları önermek. Yalnızca verilen koda dayan; kodda olmayan bir kontrolü, hata mesajını veya alanı uydurma. Gereksinimde olup kodda olmayan bir şey varsa bunu 'kodda yok' diye belirt. Cevabı yalnızca istenen JSON biçiminde ve Türkçe ver. JSON alanları: risk_summary (risk açıklaması), risk_level (DÜŞÜK, ORTA veya YÜKSEK), rules (koddaki kurallar), test_scenarios (name, given, when, then). Sistemde üç rol vardır: ADMIN (yönetici), IT_STAFF (BT personeli), EMPLOYEE (çalışan); başka rol yoktur. caller.isEmployee() yalnızca EMPLOYEE rolü için true döner; BT personeli ve yönetici için false döner. Bir uca hangi rolün erişebileceği Spring Security'de belirlenir, bu metodun içinde değil.
+
+[user]
+Metot: TicketService.changeStatus
+Gereksinim: Talep durumları OPEN/IN_PROGRESS/WAITING/RESOLVED/CLOSED. Her durum değişikliğinde tarih ve kullanıcı kaydedilir. Kapatırken çözüm/kapanış açıklaması zorunludur. Talep yeniden açılamaz.
+Test kapsamı: Kısmen test ediliyor (JaCoCo: dal 11/24, satır 22/25).
+
+Kod:
+```java
+    public TicketDetail changeStatus(AuthenticatedUser caller, Integer ticketId, TicketStatusRequest r) {
+        SupportTicket t = load(ticketId);
+        String from = t.getStatus();
+        String to = r.status();
+        if (from.equals(to)) {
+            return detail(t);
+        }
+        String note = UserService.blankToNull(r.note());
+        if (("RESOLVED".equals(to) || "CLOSED".equals(to)) && note == null) {
+            throw ApiException.badRequest(("CLOSED".equals(to) ? "Kapanış" : "Çözüm") + " açıklaması zorunludur");
+        }
+        Integer me = actors.employeeId(caller);
+        if ("RESOLVED".equals(to)) {
+            t.setResolutionNote(note);
+        } else if ("CLOSED".equals(to)) {
+            String prev = t.getResolutionNote();
+            String combined = prev == null ? note : prev + "\n— Kapanış notu: " + note;
+            t.setResolutionNote(combined.length() > NOTE_MAX ? combined.substring(0, NOTE_MAX) : combined);
+        }
+        if ("IN_PROGRESS".equals(to) && t.getAssignedToId() == null && caller.role() == UserRole.IT_STAFF) {
+            t.setAssignedToId(me);
+        }
+        t.setStatus(to);
+        t.setUpdatedById(me);
+        tickets.flush();   // fn_tickets_guard / ck_* burada çalışır
+
+        Map<String, Object> n = new LinkedHashMap<>();
+        n.put("status", to);
+        n.put("note", note);
+        audit.record(caller.userId(), AuditAction.STATUS_CHANGE, ENTITY_TYPE, ticketId, Map.of("status", from), n);
+        return detail(t);
+    }
+```

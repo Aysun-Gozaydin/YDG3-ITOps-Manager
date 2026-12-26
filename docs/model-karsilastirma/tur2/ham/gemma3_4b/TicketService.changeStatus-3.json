@@ -1,0 +1,31 @@
+{
+  "model": "gemma3:4b",
+  "method": "TicketService.changeStatus",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 42.8,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 812,
+  "output_tokens": 853,
+  "tokens_per_second": 20.1,
+  "json_valid": true,
+  "sha256": "c2ec62340a0bc4ff",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 14
+  },
+  "content": "{\"risk_summary\": \"Metod, talep durumu değişikliklerini yönetirken, çözüm/kapanış açıklaması eksikliğinde hata vermiyor ancak 'IN_PROGRESS' durumuna geçiş için IT_STAFF rolüne sahip kullanıcı kontrolü yapılıyor. Bu kontrol, gereksinimde belirtilmeyen bir kısıtlamadır ve test kapsamı bu durumu kapsamamaktadır. Ayrıca, 'IN_PROGRESS' durumuna geçiş için sadece IT_STAFF rolüne sahip kullanıcıların erişebilmesi, Spring Security tarafından belirlenen yetkilendirme mekanizmasına bağlıdır ve metodun içinde doğrudan kontrol edilmemektedir.\", \"risk_level\": \"YÜKSEK\", \"rules\": [ \"Talep durumu değişikliklerinde tarih ve kullanıcı kaydediliyor.\", \"Kapanış durumuna geçişte çözüm/kapanış açıklaması zorunludur.\", \"Talep yeniden açılamaz.\", \"IT_STAFF rolüne sahip kullanıcılar 'IN_PROGRESS' durumuna geçiş yapabilir.\", \"Yönetici veya Çalışan rolünde olan kullanıcılar 'IN_PROGRESS' durumuna geçiş yapamaz.\"], \"test_scenarios\": [ {\"name\": \"Geçersiz Durum Değişikliği - Açıklama Yok\", \"given\": \"Bir talep (ticketId = 123) 'RESOLVED' durumuna değiştiriliyor ve açıklama bilgisi sağlanmıyor.\", \"when\": \"changeStatus(caller, 123, new TicketStatusRequest('RESOLVED', null)) metodunu çağırıyoruz.\", \"then\": \"ApiException.badRequest() hatası fırlatılıyor ve hata mesajı 'Çözüm açıklaması zorunludur' oluyor.\"}, {\"name\": \"Geçerli Durum Değişikliği - Açıklama Var\", \"given\": \"Bir talep (ticketId = 123) 'RESOLVED' durumuna değiştiriliyor ve açıklama bilgisi sağlanıyor.\", \"when\": \"changeStatus(caller, 123, new TicketStatusRequest('RESOLVED', 'Çözüm tamamlandı')) metodunu çağırıyoruz.\", \"then\": \"Talep durumu 'RESOLVED' olarak güncelleniyor, açıklama notu 'Çözüm tamamlandı' olarak kaydediliyor ve kullanıcı bilgisi güncelleniyor.\"}, {\"name\": \"Kapanış Durumuna Geçiş - Açıklama Yok\", \"given\": \"Bir talep (ticketId = 123) 'CLOSED' durumuna değiştiriliyor ve açıklama bilgisi sağlanmıyor.\", \"when\": \"changeStatus(caller, 123, new TicketStatusRequest('CLOSED', null)) metodunu çağırıyoruz.\", \"then\": \"ApiException.badRequest() hatası fırlatılıyor ve hata mesajı 'Kapanış açıklaması zorunludur' oluyor.\"}, {\"name\": \"IT_STAFF Rolüyle 'IN_PROGRESS' Durumuna Geçiş\", \"given\": \"caller.isEmployee() false (Yönetici rolünde), bir talep (ticketId = 123) 'IN_PROGRESS' durumuna değiştiriliyor.\", \"when\": \"changeStatus(caller, 123, new TicketStatusRequest('IN_PROGRESS', null)) metodunu çağırıyoruz.\", \"then\": \"Talep durumu 'IN_PROGRESS' olarak güncellenmiyor ve 'AssignedToId' değeri değişmiyor.\"}, {\"name\": \"IT_STAFF Rolüyle 'IN_PROGRESS' Durumuna Geçiş - Rol Kontrolü\", \"given\": \"caller.isEmployee() true (IT_STAFF rolünde), bir talep (ticketId = 123) 'IN_PROGRESS' durumuna değiştiriliyor.\", \"when\": \"changeStatus(caller, 123, new TicketStatusRequest('IN_PROGRESS', null)) metodunu çağırıyoruz.\", \"then\": \"Talep durumu 'IN_PROGRESS' olarak güncelleniyor ve 'AssignedToId' değeri IT_STAFF kullanıcısının ID'si olarak güncelleniyor.\"}]}"
+}

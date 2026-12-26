@@ -1,0 +1,31 @@
+{
+  "model": "gemma3:4b",
+  "method": "TicketService.create",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 48.3,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 764,
+  "output_tokens": 730,
+  "tokens_per_second": 15.2,
+  "json_valid": true,
+  "sha256": "4802cd53f45ab47f",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 16
+  },
+  "content": "{\"risk_summary\": \"Metod, çalışanların talebe öncelik atamasını ve cihazı talebe bağlama yetkisini kontrol etmiyor. Cihazın var olup olmadığını kontrol ediyor ancak cihazın gerçekten çalışana ait olup olmadığını kontrol etmiyor. Ayrıca, 'INCIDENT' kategorisi varsayılan olarak kullanılıyor ve bu durum, kategorinin doğru seçilip seçilmediğini kontrol etmiyor.\", \"risk_level\": \"ORTA\", \"rules\": [\n    \"Çalışan öncelik atayamazsa Hata döndürülür.\",\n    \"Cihaz ID'si null değilse, cihazın var olup olmadığı kontrol edilir.\",\n    \"Cihaz ID'si null değilse ve çalışan ise, cihazın çalışana ait olup olmadığı kontrol edilir.\",\n    \"Talebin başlığı ve açıklaması boşlukları temizlenerek set edilir.\",\n    \"Kategori ve öncelik null ise varsayılan değerler kullanılır.\",\n    \"Talebin güncellenmesi için kullanıcı ID'si set edilir.\",\n    \"Talebin oluşturulması ve güncellenmesi denetim kayıtlarına kaydedilir.\"\n], \"test_scenarios\": [\n    {\n        \"name\": \"Çalışan Öncelik Ataması\",\n        \"given\": \"Bir ADMIN rolünde çalışan\",\n        \"when\": \"create() metoduna çağrılır ve öncelik parametresi iletilir.\",\n        \"then\": \"ApiException.forbidden hatası döndürülür.\"\n    },\n    {\n        \"name\": \"Geçersiz Cihaz ID'si\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve geçersiz bir Cihaz ID'si iletilen bir istek\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"ApiException.badRequest hatası döndürülür ve hata mesajı 'Cihaz bulunamadı: [geçersiz Cihaz ID]' içerir.\"\n    },\n    {\n        \"name\": \"Zimmetli Olmayan Cihaz\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve çalışana ait olmayan bir cihazın ID'si iletilen bir istek\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"ApiException.forbidden hatası döndürülür ve hata mesajı 'Talebe yalnızca size zimmetli bir cihazı bağlayabilirsiniz' içerir.\"\n    },\n    {\n        \"name\": \"Geçerli Cihaz ID'si ve Parametreler\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve çalışana ait olan bir cihazın ID'si iletilen bir istek\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"Yeni bir SupportTicket nesnesi oluşturulur ve ilgili parametrelerle set edilir. Ticket veritabanına kaydedilir ve denetim kaydı oluşturulur.\"\n    },\n    {\n        \"name\": \"Kategori ve Öncelik Null\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve kategori ve öncelik parametreleri null olan bir istek\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"Talebin kategorisi 'OTHER' ve öncelisi 'MEDIUM' olarak set edilir.\"\n    }\n]}"
+}

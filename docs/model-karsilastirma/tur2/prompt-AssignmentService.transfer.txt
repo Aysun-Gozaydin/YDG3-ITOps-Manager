@@ -1,0 +1,36 @@
+[system]
+Sen bir yazılım test uzmanısın. Sana bir Java metodunun kodu, ilgili gereksinim ve test kapsamı verilecek. Görevin: metodun koddan görülen kurallarını çıkarmak, test eksikliğinin riskini Türkçe açıklamak ve test senaryoları önermek. Yalnızca verilen koda dayan; kodda olmayan bir kontrolü, hata mesajını veya alanı uydurma. Gereksinimde olup kodda olmayan bir şey varsa bunu 'kodda yok' diye belirt. Cevabı yalnızca istenen JSON biçiminde ve Türkçe ver. JSON alanları: risk_summary (risk açıklaması), risk_level (DÜŞÜK, ORTA veya YÜKSEK), rules (koddaki kurallar), test_scenarios (name, given, when, then). Sistemde üç rol vardır: ADMIN (yönetici), IT_STAFF (BT personeli), EMPLOYEE (çalışan); başka rol yoktur. caller.isEmployee() yalnızca EMPLOYEE rolü için true döner; BT personeli ve yönetici için false döner. Bir uca hangi rolün erişebileceği Spring Security'de belirlenir, bu metodun içinde değil.
+
+[user]
+Metot: AssignmentService.transfer
+Gereksinim: Devirde cihaz eski çalışandan yeni çalışana geçer; zimmet geçmişi korunur. Zimmet, iade ve devir tek transaction'dır. Bir cihazın aynı anda en fazla bir aktif zimmeti olur. Devri yalnızca Admin ve BT personeli yapabilir.
+Test kapsamı: Kısmen test ediliyor (JaCoCo: dal 4/8, satır 16/19).
+
+Kod:
+```java
+    public AssignmentItem transfer(AuthenticatedUser caller, Integer assignmentId, TransferRequest r) {
+        AssignmentItem old = load(assignmentId);
+        if (old.returnedAt() != null) {
+            throw ApiException.conflict("Bu zimmet zaten iade edilmiş; devredilemez");
+        }
+        if (old.employeeId().equals(r.newEmployeeId())) {
+            throw ApiException.badRequest("Cihaz zaten bu çalışanda");
+        }
+        if (!employeeRepository.existsById(r.newEmployeeId())) {
+            throw ApiException.notFound("Çalışan bulunamadı: " + r.newEmployeeId());
+        }
+        PhysicalCondition condition = r.condition() == null ? PhysicalCondition.GOOD : r.condition();
+        int newId = queries.transfer(old.assetId(), r.newEmployeeId(), actors.employeeId(caller), condition,
+                UserService.blankToNull(r.damageDescription()));
+
+        Map<String, Object> v = new LinkedHashMap<>();
+        v.put("type", "TRANSFER");
+        v.put("assetId", old.assetId());
+        v.put("fromAssignmentId", assignmentId);
+        v.put("fromEmployeeId", old.employeeId());
+        v.put("toEmployeeId", r.newEmployeeId());
+        v.put("condition", condition.name());
+        audit.record(caller.userId(), AuditAction.ASSIGN, ENTITY_TYPE, newId, null, v);
+        return load(newId);
+    }
+```

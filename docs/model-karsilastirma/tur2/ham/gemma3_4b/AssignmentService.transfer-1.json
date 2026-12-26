@@ -1,0 +1,31 @@
+{
+  "model": "gemma3:4b",
+  "method": "AssignmentService.transfer",
+  "run": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 31.7,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 721,
+  "output_tokens": 582,
+  "tokens_per_second": 19.7,
+  "json_valid": true,
+  "sha256": "d0a641c8990b3773",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 14
+  },
+  "content": "{\"risk_summary\": \"Metod, zimmet devri sırasında önemli kontrolleri eksik bırakıyor. Özellikle, BT personeli veya Admin olmayan kullanıcıların zimmete erişimi ve devri, güvenlik açısından risk oluşturabilir. Ayrıca, çalışan bulunamadığında veya iade durumunda uygun hata mesajları verilmiyor.\", \"risk_level\": \"YÜKSEK\", \"rules\": [ \"Zimmet iade edilmişse devri engellenmeli.\", \"Cihaz zaten mevcut çalışana devredilememeli.\", \"Çalışan ID'si geçerli değilse hata vermeli.\", \"Devir işlemi sırasında audit log'u güncellenmeli.\", \"Yeni oluşturulan zimmet ID'si geri çağrılabilir olmamalı.\"], \"test_scenarios\": [ { \"name\": \"Zaten İade Edilmiş Zimmet Devri\", \"given\": \"Zimmetin iade durumu true olarak ayarlanmış.\", \"when\": \"Metod transfer() çağrılır.\", \"then\": \"ApiException.conflict hatası atılmalı ve 'Bu zimmet zaten iade edilmiş; devredilemez' mesajı içermelidir.\" }, { \"name\": \"Aynı Çalışana Devir\", \"given\": \"Zimmetin mevcut çalışana ait olduğu ve metodun aynı çalışana devir yapmaya çalıştığı.\", \"when\": \"Metod transfer() çağrılır.\", \"then\": \"ApiException.badRequest hatası atılmalı ve 'Cihaz zaten bu çalışanda' mesajı içermelidir.\" }, { \"name\": \"Geçersiz Çalışan ID'si\", \"given\": \"r.newEmployeeId() değeri geçerli bir çalışan ID'si değil.\", \"when\": \"Metod transfer() çağrılır.\", \"then\": \"ApiException.notFound hatası atılmalı ve 'Çalışan bulunamadı: [geçersiz ID]' mesajı içermelidir.\" }, { \"name\": \"Geçerli Zimmet Devri\", \"given\": \"Zimmetin iade durumu false olarak ayarlanmış ve r.newEmployeeId() değeri geçerli bir çalışan ID'si.\", \"when\": \"Metod transfer() çağrılır.\", \"then\": \"Yeni bir zimmet ID'si oluşturulmalı, audit log'u güncellenmeli ve yeni oluşturulan zimmet ID'si ile AssignmentItem döndürülmelidir.\" }, { \"name\": \"Audit Log Kaydı\", \"given\": \"Caller, Admin veya BT personeli.\", \"when\": \"Metod transfer() çağrılır.\", \"then\": \"Audit log'una caller'u, AuditAction.ASSIGN işlemini, ENTITY_TYPE'ı, yeni oluşturulan zimmet ID'sini ve ilgili verileri içeren bir kayıt eklenmelidir.\"}]}"
+}

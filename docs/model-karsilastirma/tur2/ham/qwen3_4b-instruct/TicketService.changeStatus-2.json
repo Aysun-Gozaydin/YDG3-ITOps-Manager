@@ -1,0 +1,31 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "TicketService.changeStatus",
+  "run": 2,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 52.3,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 775,
+  "output_tokens": 1089,
+  "tokens_per_second": 20.9,
+  "json_valid": true,
+  "sha256": "6936bfd4ed6fc3ee",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 21
+  },
+  "content": "{\n  \"risk_level\": \"ORTA\",\n  \"risk_summary\": \"Kodda rol kontrolü yapılmış olmakla birlikte, 'IN_PROGRESS' durumuna geçiş sırasında 'assignedToId' null olmasına rağmen IT_STAFF rolüne sahip kullanıcıların erişimini doğrulama yapılmıştır. Ancak, 'caller.role()' metodu doğrudan kullanılıyor ve bu metotun doğru çalışıp çalışmadığına dair test eksikliği var. Ayrıca, 'RESOLVED' veya 'CLOSED' durumlarında çözüm/kapanış açıklamasının zorunlu olması gerekiyor ancak bu kontrol, 'note' null olup olmadığına göre yapılmış olup, 'note' boşsa hata mesajı veriliyor. Ancak, kullanıcı giriş yapmadan veya erişim izni olmadan durum değişikliği yapılabiliyor olabilir. Ayrıca, 'ticketId' geçersizse veya tıklandığında hata olabilir ama bu durum kontrol edilmiyor. Bu nedenle, erişim kontrolü, durum geçişlerinin geçerliliği ve giriş doğrulama eksikliği riski ortaya çıkar.\",\n  \"rules\": [\n    \"Talep durumları OPEN/IN_PROGRESS/WAITING/RESOLVED/CLOSED arasında geçiş yapılabilir.\",\n    \"Her durum değişikliğinde tarih ve kullanıcı kaydedilir.\",\n    \"Kapatma (CLOSED) durumunda çözüm veya kapanış açıklaması zorunludur.\",\n    \"Talep yeniden açılamaz (durum değişikliği sonrası OPEN olamaz).\",\n    \"IN_PROGRESS durumuna geçiş sadece IT_STAFF rolüne sahip kullanıcılar için ve assignedToId null ise yapılabilir.\",\n    \"Kullanıcı erişimi (role) doğrulama yapılmıştır, ancak bu doğrulama sadece 'caller.role()' ile yapılmıştır ve bu metotun doğru çalışıp çalışmadığına dair test yoktur.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Talep durumu OPEN, kullanıcı IT_STAFF rolüne sahip, assignedToId null\",\n      \"name\": \"IN_PROGRESS durumuna geçiş, assignedToId null olursa IT_STAFF tarafından yapılmalı\",\n      \"then\": \"Talep IN_PROGRESS durumuna geçmeli ve assignedToId kullanıcı ID'sine ayarlanmalı ve audit kaydı yapılmalı.\",\n      \"when\": \"caller.role() == UserRole.IT_STAFF ve t.getAssignedToId() == null\"\n    },\n    {\n      \"given\": \"Talep durumu RESOLVED, çözüm açıklaması boş\",\n      \"name\": \"RESOLVED durumuna geçişte çözüm açıklaması eksikse hata mesajı verilmeli\",\n      \"then\": \"ApiException.badRequest ile 'Çözüm açıklaması zorunludur' mesajı dönmeli\",\n      \"when\": \"r.note() boş ve to == 'RESOLVED'\"\n    },\n    {\n      \"given\": \"Taleitur durumu CLOSED, kapanış açıklaması boş\",\n      \"name\": \"CLOSED durumuna geçişte kapanış açıklaması eksikse hata mesajı verilmeli\",\n      \"then\": \"ApiException.badRequest ile 'Kapanış açıklaması zorunludur' mesajı dönmeli\",\n      \"when\": \"r.note() boş ve to == 'CLOSED'\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, kullanıcı EMPLOYEE rolüne sahip\",\n      \"name\": \"EMPLOYEE rolü kullanıcı IN_PROGRESS durumuna geçiş yapamaz\",\n      \"then\": \"IN_PROGRESS durumuna geçiş yapılmamalı ve hata dönmelidir (ama bu kontrol kodda yok)\",\n      \"when\": \"caller.role() == UserRole.EMPLOYEE ve to == 'IN_PROGRESS'\"\n    },\n    {\n      \"given\": \"Talep durumu WAITING, kullanıcı IT_STAFF rolüne sahip\",\n      \"name\": \"WAITING durumuna geçiş yapıldığında herhangi bir kontrol olmamalı\",\n      \"then\": \"Durum değişikliği başarılı olmalı ve audit kaydı yapılmalı\",\n      \"when\": \"to == 'WAITING' ve caller.role() == UserRole.IT_STAFF\"\n    },\n    {\n      \"given\": \"Talep durumu CLOSED, kullanıcı IT_STAFF rolüne sahip\",\n      \"name\": \"Kapatma sonrası durum değişikliği yapılamaz (yeniden açılamaz)\",\n      \"then\": \"Durum değişikliği yapılamamalı ve hata dönmelidir (ama bu kontrol kodda yok)\",\n      \"when\": \"t.getStatus() == 'CLOSED' ve to == 'OPEN'\"\n    }\n  ]\n}"
+}

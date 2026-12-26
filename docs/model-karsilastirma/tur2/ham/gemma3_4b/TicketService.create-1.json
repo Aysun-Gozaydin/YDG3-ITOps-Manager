@@ -1,0 +1,31 @@
+{
+  "model": "gemma3:4b",
+  "method": "TicketService.create",
+  "run": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 53.9,
+  "done_reason": "stop",
+  "load_seconds": 22.2,
+  "prompt_tokens": 764,
+  "output_tokens": 713,
+  "tokens_per_second": 24.3,
+  "json_valid": true,
+  "sha256": "8f529a2d8dfad2f7",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 14
+  },
+  "content": "{\"risk_summary\": \"Metod, çalışanların talebe öncelik atamasını ve cihazı talebe bağlama yetkisini kontrol etmiyor. Cihazın var olup olmadığını kontrol ediyor ancak cihazın gerçekten çalışana ait olup olmadığını kontrol etmiyor. Ayrıca, 'INCIDENT' kategorisi varsayılan olarak kullanılıyor ve bu durum, kategorinin doğru seçilip seçilmediğini kontrol etmiyor.\", \"risk_level\": \"ORTA\", \"rules\": [\n    \"Çalışan öncelik atayamazsa Hata döndürülür.\",\n    \"Cihaz ID'si null değilse, cihazın var olup olmadığı kontrol edilir.\",\n    \"Cihaz ID'si null değilse ve çalışan ise, cihazın çalışana ait olup olmadığı kontrol edilir.\",\n    \"Talebin başlığı ve açıklaması boşlukları temizlenerek set edilir.\",\n    \"Kategori ve öncelik null ise varsayılan değerler kullanılır.\",\n    \"Talebin güncellenmesi için kullanıcı ID'si set edilir.\",\n    \"Talebin oluşturulması ve güncellenmesi audit log'a kaydedilir.\"\n], \"test_scenarios\": [\n    {\n        \"name\": \"Çalışan Öncelik Ataması\",\n        \"given\": \"Bir ADMIN rolünde çalışan\",\n        \"when\": \"create() metoduna çağrılır ve öncelik parametresi iletilir.\",\n        \"then\": \"ApiException.forbidden hatası döndürülür.\"\n    },\n    {\n        \"name\": \"Geçersiz Cihaz ID'si\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve geçerli olmayan bir Cihaz ID'si iletilir.\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"ApiException.badRequest hatası döndürülür ve hata mesajı doğru şekilde belirtilir.\"\n    },\n    {\n        \"name\": \"Zimmetli Olmayan Cihaz\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve çalışana ait olmayan bir Cihaz ID'si iletilir.\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"ApiException.forbidden hatası döndürülür ve hata mesajı doğru şekilde belirtilir.\"\n    },\n    {\n        \"name\": \"Geçerli Cihaz ID'si ve Öncelik\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve çalışana ait olan bir Cihaz ID'si ve geçerli bir öncelik iletilir.\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"Talebin doğru şekilde oluşturulması ve güncellenmesi beklenir.\"\n    },\n    {\n        \"name\": \"Geçerli Cihaz ID'si ve Null Öncelik\",\n        \"given\": \"Bir EMPLOYEE rolünde çalışan ve çalışana ait olan bir Cihaz ID'si iletilir ve öncelik parametresi null olarak gönderilir.\",\n        \"when\": \"create() metoduna çağrılır.\",\n        \"then\": \"Talebin doğru şekilde oluşturulması ve güncellenmesi beklenir ve öncelik MEDIUM olarak ayarlanır.\"\n    }\n]}"
+}

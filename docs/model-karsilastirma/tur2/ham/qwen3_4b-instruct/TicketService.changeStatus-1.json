@@ -1,0 +1,31 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "TicketService.changeStatus",
+  "run": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 80.1,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 775,
+  "output_tokens": 1633,
+  "tokens_per_second": 21.0,
+  "json_valid": true,
+  "sha256": "28c6733c7cbfb718",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 21
+  },
+  "content": "{\n  \"risk_level\": \"ORTA\",\n  \"risk_summary\": \"Kodda rol kontrolü yapılmış olmakla birlikte, 'IN_PROGRESS' durumuna geçiş sırasında 'assignedToId' null olmasına rağmen IT_STAFF rolüne sahip kullanıcıların erişimini doğrulama yapılmış olup, bu kontrolün sadece 'caller.role()' ile yapıldığından, başka bir rolün (örneğin EMPLOYEE) bu duruma erişmesi olasıdır. Ayrıca, 'CLOSED' durumunda çözüm/kapanış açıklaması kontrolü yapılmış olup, 'RESOLVED' durumunda çözüm açıklaması zorunludur, ancak 'CLOSED' durumunda kapanış açıklaması zorunludur ve bu kontrol 'note' null olup olmadığına dayanır. Ancak 'note' boşsa, UserService.blankToNull ile null'e dönüştürülüyor, bu yüzden hata mesajı doğru şekilde veriliyor. Ancak, 'IN_PROGRESS' durumunda 'assignedToId' null olup olmadığını kontrol ederken, 'caller.role()' IT_STAFF olmalı diye belirtilmiş olup, bu kontrolün 'caller.isEmployee()' gibi bir kontrolle karşılaştırılması gerekiyor. Bu yüzden, 'caller.isEmployee()' doğrulaması yapılmış olmaması, EMPLOYEE rolüne sahip bir kullanıcı tarafından 'IN_PROGRESS' durumuna geçiş yapabilmesi riskini artırır. Ayrıca, 'CLOSED' durumunda çözüm notu ve kapanış notu birleştirilirken, NOT_MAX uzunluğu kontrol ediliyor ama bu kontrolün 'combined' uzunluğu ile yapıldığından, hata mesajı verilmiyor. Bu yüzden, NOT_MAX sınırı aşıldığında hata mesajı verilmemektedir. Bu, kullanıcıya yanlış bir durum verme riskini artırır. Ayrıca, tüm durum değişikliklerinde tarih ve kullanıcı kaydediliyor ama bu bilgi, audit kaydı içinde 'updatedById' ve 'status' değişikliği ile kaydediliyor, ancak 'updatedDate' alanı yok. Bu yüzden, tarih kaydı eksik olabilir. Son olarak, talep yeniden açılamaz gereksinimi kodda yoktur.\",\n  \"rules\": [\n    \"Talep durumları OPEN/IN_PROGRESS/WAITING/RESOLVED/CLOSED olabilir.\",\n    \"Her durum değişikliğinde tarih ve kullanıcı kaydedilir.\",\n    \"Kapatırken (CLOSED) çözüm/kapanış açıklaması zorunludur.\",\n    \"Talep yeniden açılamaz.\",\n    \"IN_PROGRESS durumuna geçiş sadece IT_STAFF rolüne sahip kullanıcılar için izin verilir.\",\n    \"RESOLVED durumunda çözüm açıklaması zorunludur.\",\n    \"CLOSED durumunda kapanış açıklaması zorunludur.\",\n    \"Durum değişikliği sonrası tarih ve kullanıcı bilgisi audit kaydına kaydedilir.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Talep durumu OPEN, kullanıcı IT_STAFF rolüne sahip\",\n      \"name\": \"IT_STAFF kullanıcısı IN_PROGRESS durumuna geçiş yapmalı\",\n      \"then\": \"Talep IN_PROGRESS durumuna geçmeli ve assignedToId'ye kullanıcı ID'si atanmalı\",\n      \"when\": \"caller.role() == UserRole.IT_STAFF ve to == \\\"IN_PROGRESS\\\" ve t.getAssignedToId() == null\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, kullanıcı EMPLOYEE rolüne sahip\",\n      \"name\": \"EMPLOYEE kullanıcısı IN_PROGRESS durumuna geçiş yapmamalı\",\n      \"then\": \"Hata dönmeli (403 veya 400) çünkü IN_PROGRESS durumuna geçiş sadece IT_STAFF için izinli\",\n      \"when\": \"caller.role() == UserRole.EMPLOYEE ve to == \\\"IN_PROGRESS\\\"\"\n    },\n    {\n      \"given\": \"Talep durumu RESOLVED, çözüm açıklaması boş\",\n      \"name\": \"RESOLVED durumuna geçişte çözüm açıklaması eksik olmamalı\",\n      \"then\": \"Bad Request hata mesajı dönmeli: 'Çözüm açıklaması zorunludur'\",\n      \"when\": \"r.note() boş ve to == \\\"RESOLVED\\\"\"\n    },\n    {\n      \"given\": \"Talep durumu CLOSED, kapanış açıklaması boş\",\n      \"name\": \"CLOSED durumuna geçişte kapanış açıklaması eksik olmamalı\",\n      \"then\": \"Bad Request hata mesajı dönmeli: 'Kapanış açıklaması zorunludur'\",\n      \"when\": \"r.note() boş ve to == \\\"CLOSED\\\"\"\n    },\n    {\n      \"given\": \"Talep durumu WAITING, kapanış açıklaması boş\",\n      \"name\": \"WAITING durumuna geçişte kapanış açıklaması kontrolü olmamalı\",\n      \"then\": \"Durum değişikliği başarılı olmalı ve hata dönmemeli\",\n      \"when\": \"to == \\\"WAITING\\\" ve r.note() boş\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, çözüm notu 1000 karakterden fazla\",\n      \"name\": \"Çözüm notu maksimum uzunluğunu aşıyorsa, sınırlandırılmış olmalı\",\n      \"then\": \"Çözüm notu NOT_MAX uzunluğuna kadar kaydedilmeli ve hata mesajı verilmemeli\",\n      \"when\": \"note.length() > NOTE_MAX ve to == \\\"RESOLVED\\\"\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, kapanış notu 1000 karakterden fazla\",\n      \"name\": \"Kapanış notu maksimum uzunluğunu aşıyorsa, sınırlandırılmış olmalı\",\n      \"then\": \"Kapanış notu NOT_MAX uzunluğuna kadar kaydedilmeli ve hata mesajı verilmemeli\",\n      \"when\": \"note.length() > NOTE_MAX ve to == \\\"CLOSED\\\"\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, durum değişikliği yapıldı\",\n      \"name\": \"Durum değişikliği sonrası tarih ve kullanıcı kaydı audit kaydında olmalı\",\n      \"then\": \"Audit kaydında 'status', 'from', 'updatedById' ve 'updatedDate' bilgileri olmalı\",\n      \"when\": \"her durum değişikliği yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu CLOSED, kapanış açıklaması verildi\",\n      \"name\": \"Talep yeniden açılamaz olmalı\",\n      \"then\": \"Talep yeniden açılamaz olmalı (kodda bu kontrol yok, bu yüzden riskli)\",\n      \"when\": \"talep kapatıldıktan sonra başka bir kullanıcı tarafından durum yeniden açılmaya çalışılıyor\"\n    }\n  ]\n}"
+}

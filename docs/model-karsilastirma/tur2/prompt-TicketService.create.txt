@@ -1,0 +1,37 @@
+[system]
+Sen bir yazılım test uzmanısın. Sana bir Java metodunun kodu, ilgili gereksinim ve test kapsamı verilecek. Görevin: metodun koddan görülen kurallarını çıkarmak, test eksikliğinin riskini Türkçe açıklamak ve test senaryoları önermek. Yalnızca verilen koda dayan; kodda olmayan bir kontrolü, hata mesajını veya alanı uydurma. Gereksinimde olup kodda olmayan bir şey varsa bunu 'kodda yok' diye belirt. Cevabı yalnızca istenen JSON biçiminde ve Türkçe ver. JSON alanları: risk_summary (risk açıklaması), risk_level (DÜŞÜK, ORTA veya YÜKSEK), rules (koddaki kurallar), test_scenarios (name, given, when, then). Sistemde üç rol vardır: ADMIN (yönetici), IT_STAFF (BT personeli), EMPLOYEE (çalışan); başka rol yoktur. caller.isEmployee() yalnızca EMPLOYEE rolü için true döner; BT personeli ve yönetici için false döner. Bir uca hangi rolün erişebileceği Spring Security'de belirlenir, bu metodun içinde değil.
+
+[user]
+Metot: TicketService.create
+Gereksinim: Destek talebi bir cihaza bağlanabilir, zorunlu değildir. Kategoriler: donanım, yazılım, ağ, diğer. Öncelik LOW/MEDIUM/HIGH/CRITICAL; çalışan öncelik belirleyemez. Çalışan talebe yalnızca kendine zimmetli cihazı bağlayabilir.
+Test kapsamı: Bu metodu çalıştıran hiçbir test yok (JaCoCo: satır 0/20, dal 0/18).
+
+Kod:
+```java
+    public TicketDetail create(AuthenticatedUser caller, TicketCreateRequest r) {
+        Integer me = actors.employeeId(caller);
+        if (caller.isEmployee() && r.priority() != null) {
+            throw ApiException.forbidden("Öncelik yalnızca BT personeli tarafından belirlenir");
+        }
+        if (r.assetId() != null) {
+            if (!assetRepository.existsById(r.assetId())) {
+                throw ApiException.badRequest("Cihaz bulunamadı: " + r.assetId());
+            }
+            if (caller.isEmployee() && !assetRepository.isActivelyAssignedTo(r.assetId(), me)) {
+                throw ApiException.forbidden("Talebe yalnızca size zimmetli bir cihazı bağlayabilirsiniz");
+            }
+        }
+        SupportTicket t = new SupportTicket();
+        t.setRequesterId(me);
+        t.setTitle(r.title().trim());
+        t.setDescription(UserService.blankToNull(r.description()));
+        t.setTicketType(r.ticketType() == null ? "INCIDENT" : r.ticketType());
+        t.setCategory(r.category() == null ? "OTHER" : r.category());
+        t.setPriority(r.priority() == null ? "MEDIUM" : r.priority());
+        t.setAssetId(r.assetId());
+        t.setUpdatedById(me);
+        tickets.saveAndFlush(t);
+        audit.record(caller.userId(), AuditAction.CREATE, ENTITY_TYPE, t.getTicketId(), null, snapshot(t));
+        return detail(t);
+    }
+```

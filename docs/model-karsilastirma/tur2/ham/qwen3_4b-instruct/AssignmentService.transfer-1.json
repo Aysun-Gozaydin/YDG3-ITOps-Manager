@@ -1,0 +1,31 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "AssignmentService.transfer",
+  "run": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 52.8,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 713,
+  "output_tokens": 1094,
+  "tokens_per_second": 21.5,
+  "json_valid": true,
+  "sha256": "9ddfb75ed6b2c783",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 19
+  },
+  "content": "{\n  \"risk_level\": \"ORTA\",\n  \"risk_summary\": \"Devir işlemi sadece Admin ve BT personeli yapabilir gereksinimi, kodda doğrudan kontrol edilmemiştir. Caller rolü kontrolü sadece isEmployee() ile yapılır, ancak Admin ve IT_STAFF rolü için erişim kontrolü yapılmamıştır. Bu durum, yanlış kullanıcıların (örneğin çalışan) devir işlemi yapmasını sağlayabilir. Ayrıca, devir işlemi tek bir transaction'da olmalı gereksinimi, kodda transaction yönetimi (özellikle JPA veya Spring Transaction) ile kontrol edilmemiştir. Bu, veri bütünlüğünü bozabilir. Ayrıca, zimmet geçişi korunur diye belirtilmiş ancak bu durumun doğrulaması yapılmamıştır. Zimmetin geçişi sırasında eski zimmetin durumunun (iade edilmiş olup olmadığı) kontrolü yapılmış olmakla birlikte, yeni zimmetin oluşturulup doğru şekilde kaydedildiğinin doğrulaması eksik olabilir.\",\n  \"rules\": [\n    \"caller.isEmployee() sadece EMPLOYEE rolü için true döner; Admin ve IT_STAFF için false döner.\",\n    \"Devir işlemi sadece Admin ve IT_STAFF rolü için yapılabilir; bu kontrol kodda yapılmamıştır.\",\n    \"Zimmetin iade edilmiş olup olmadığı kontrol edilir, ancak bu kontrol, zimmetin geçişi sırasında yeni bir zimmetin oluşturulup oluşturulmadığına dair doğrulama içermez.\",\n    \"Devir işlemi tek bir transaction'da olmalı; bu, kodda transaction yönetimi ile kontrol edilmemiştir.\",\n    \"Zimmet geçişi sırasında eski zimmetin durumunun korunması sağlanmamıştır; bu, zimmet geçişi sonrası eski zimmetin durumunun doğru şekilde güncellenmediği durumunu içerir.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Bir çalışan (EMPLOYEE) giriş yapmış ve devir işlemi istemiş.\",\n      \"name\": \"Çalışan tarafından devir işlemi yapılamaz\",\n      \"then\": \"Metod, ApiException ile 'Yetki yok' mesajı dönmelidir. caller.isEmployee() true döner ama Admin veya IT_STAFF olmaz; bu durumda devir işlemi yapılmalıdır.\",\n      \"when\": \"caller.isEmployee() true, ancak caller rolü Admin veya IT_STAFF değilse\"\n    },\n    {\n      \"given\": \"Bir zimmet zaten iade edilmiş (returnedAt() != null).\",\n      \"name\": \"İade edilmiş zimmet devir edilemez\",\n      \"then\": \"Metod, ApiException.conflict ile 'Bu zimmet zaten iade edilmiş; devredilemez' mesajı dönmelidir.\",\n      \"when\": \"old.returnedAt() != null\"\n    },\n    {\n      \"given\": \"Yeni çalışan ID'si verilen bir çalışan, veritabanında yoktur.\",\n      \"name\": \"Yeni çalışan bulunamazsa hata dönmelidir\",\n      \"then\": \"Metod, ApiException.notFound ile 'Çalışan bulunamadı' mesajı dönmelidir.\",\n      \"when\": \"employeeRepository.existsById(r.newEmployeeId()) döner false\"\n    },\n    {\n      \"given\": \"Yeni çalışan ID'si ile zimmet zaten aynı çalışanın çalıştığı durum.\",\n      \"name\": \"Zimmet zaten aynı çalışanın çalıştığı durumda hata dönmelidir\",\n      \"then\": \"Metod, ApiException.badRequest ile 'Cihaz zaten bu çalışanda' mesajı dönmelidir.\",\n      \"when\": \"old.employeeId().equals(r.newEmployeeId())\"\n    },\n    {\n      \"given\": \"Devir işlemi başarılı bir şekilde yapıldı.\",\n      \"name\": \"Devir sonrası yeni zimmetin doğru şekilde yüklenmesi\",\n      \"then\": \"load(newId) çağrısı sonucunda yeni zimidi doğru şekilde dönmelidir ve audit logunda işlem kaydedilmelidir.\",\n      \"when\": \"Devir işlemi başarılı ve newId döner\"\n    },\n    {\n      \"given\": \"Devir işlemi sırasında veritabanı hatası oluşmuş.\",\n      \"name\": \"Transaction hatası durumunda hata dönmelidir\",\n      \"then\": \"Transaction hatası oluşursa, bir hata mesajı dönmelidir (örneğin, veritabanı bağlantısı hatası).\",\n      \"when\": \"newId oluşturulurken veritabanı hatası olur\"\n    }\n  ]\n}"
+}

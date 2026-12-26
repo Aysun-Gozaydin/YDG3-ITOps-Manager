@@ -1,0 +1,31 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "TicketService.create",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096,
+    "num_predict": 2048
+  },
+  "wall_seconds": 59.4,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 734,
+  "output_tokens": 1283,
+  "tokens_per_second": 21.7,
+  "json_valid": true,
+  "sha256": "0f6aed3b46750c13",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 19
+  },
+  "content": "{\n  \"risk_level\": \"YÜKSEK\",\n  \"risk_summary\": \"Kodda rol kontrolü ve cihaz erişim kuralları mevcut olup, çalışanların sadece kendi cihazlarını bağlayabileceği gereksinimi karşılar. Ancak, destek talebinin cihaza bağlanabilir olup olmamasının zorunlu olmadığı gereksinim, kodda doğrudan kontrol edilmemiştir. Bu durum, kullanıcıların cihaz bağlamadan talep oluşturabileceğini ve bu durumda hata mesajı verilmemesini sağlar. Ayrıca, öncelik belirleme işlemi yalnızca BT personeli için engellenirken, çalışanların öncelik belirleme hakkına sahip olmaması gereksinimi kodda doğrudan kontrol edilmez. Bu, test kapsamının eksikliğiyle birlikte, güvenlik ve iş süreçlerinde önemli bir risk oluşturur. Ayrıca, cihazın aktif olarak atandığı kontrol, yalnızca çalışan için yapılır, ancak BT personeli veya yönetici için bu kontrol yoktur. Bu, BT personelinin veya yöneticinin cihazlara erişimini kontrol etmemesi ve yanlış talep oluşturması riskini artırır.\",\n  \"rules\": [\n    \"caller.isEmployee() sadece EMPLOYEE rolü için true döner; BT personeli ve yönetici için false döner.\",\n    \"Talep oluştururken cihazın varlığı kontrol edilir ve cihaz bulunamazsa hata mesajı verilir.\",\n    \"Çalışanlar sadece kendi cihazlarını bağlayabilir; diğer cihazlara erişim engellenir.\",\n    \"Öncelik belirleme yalnızca BT personeli için engellenir; çalışanlar öncelik belirleyemez.\",\n    \"Talep oluşturulurken cihazın aktif olarak atandığı kontrol, çalışan için yapılır; diğer roller için kontrol yoktur.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Bir çalışan (EMPLOYEE) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"Çalışanın kendi cihazını bağlayarak talep oluşturması\",\n      \"then\": \"Talep başarıyla oluşturulur ve cihaz erişim kontrolü geçer. Öncelik MEDIUM olarak atanır, çünkü çalışanın öncelik belirleme hakkı yoktur ama bu durumda öncelik otomatik MEDIUM olarak atanır.\",\n      \"when\": \"caller.isEmployee() true ve r.assetId() kendi cihaz ID'si\"\n    },\n    {\n      \"given\": \"Bir çalışan (EMPLOYEE) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"Çalışanın kendi cihazından farklı bir cihazı bağlamaya çalışması\",\n      \"then\": \"Hata mesajı 'Talebe yalnızca size zimmetli bir cihazı bağlayabilirsiniz' ile döner.\",\n      \"when\": \"caller.isEmployee() true ama r.assetId() başka bir cihaz ID'si\"\n    },\n    {\n      \"given\": \"Bir BT personeli (IT_STAFF) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"BT personelinin cihaz erişimini kontrol etmesi\",\n      \"then\": \"Talep oluşturulur, cihaz erişim kontrolü geçer. Öncelik belirleme izin verilir.\",\n      \"when\": \"caller.isEmployee() false, r.assetId() bir cihaz ID'si\"\n    },\n    {\n      \"given\": \"Bir yönetici (ADMIN) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"Yöneticinin cihaz erişimini kontrol etmesi\",\n      \"then\": \"Talep oluşturulur, cihaz erişim kontrolü geçer. Öncelik belirleme izin verilir.\",\n      \"when\": \"caller.isEmployee() false, r.assetId() bir cihaz ID'si\"\n    },\n    {\n      \"given\": \"Bir çalışan (EMPLOYEE) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"Cihaz ID'si geçersizse\",\n      \"then\": \"Hata mesajı 'Cihaz bulunamadı: [id]' ile döner.\",\n      \"when\": \"r.assetId() geçersiz bir ID\"\n    },\n    {\n      \"given\": \"Bir çalışan (EMPLOYEE) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"Talep oluşturulurken öncelik belirleme yapılmaz\",\n      \"then\": \"Öncelik MEDIUM olarak otomatik atanır, çünkü r.priority() null olur.\",\n      \"when\": \"r.priority() null\"\n    },\n    {\n      \"given\": \"Bir çalışan (EMPLOYEE) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"Talep oluşturulurken cihaz var ama aktif olarak atandıysa\",\n      \"then\": \"Talep başarıyla oluşturulur.\",\n      \"when\": \"r.assetId() var, assetRepository.isActivelyAssignedTo() true\"\n    },\n    {\n      \"given\": \"Bir çalışan (EMPLOYEE) tarafından bir destek talebi oluşturulur.\",\n      \"name\": \"Talep oluşturulurken cihaz var ama aktif olarak atandı değilse\",\n      \"then\": \"Hata mesajı 'Talebe yalnızca size zimmetli bir cihazı bağlayabilirsiniz' ile döner.\",\n      \"when\": \"r.assetId() var, assetRepository.isActivelyAssignedTo() false\"\n    }\n  ]\n}"
+}
