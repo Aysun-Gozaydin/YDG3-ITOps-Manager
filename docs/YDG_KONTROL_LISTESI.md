@@ -117,7 +117,8 @@ Hocanın sunumda isteyeceği iki deneme 6a ile yakalanır: bir testi silmek ve t
 Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test (24 birim, 11 entegrasyon, 4 E2E).
 
 1. AI ajanı 6a hazırlığı: ~~JaCoCo birleşik raporu~~ tamamlandı (26.12; 0.8.16, birim + entegrasyon tek raporda, `target/site/jacoco-merged/`). Kararlar ve kritik metotlar: `docs/AI_AJANI_KARARLARI.md`.
-   AI ajanı 6a: eksik testleri bulma. Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
+   AI ajanı 6a kural kısmı: ~~`ai-agent/agent.py`~~ tamamlandı (26.12; 4 kural; Kural 1 "artık çalışmayan test": silinmiş, yoruma alınmış, @Disabled; assert azalması uyarı; geçici klonda a-i senaryoları kanıtlandı). Bugün Kural 4 yüzünden kırmızı (`TicketService.create`, Aysun'un kararı).
+   Sırada: 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi (`--base` = son başarılı commit). Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
 2. 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi ve iki deneme: bir testi silmek, testsiz yeni metot eklemek.
 3. Ardından 6b (senaryo üretme ve çalıştırma) ve 6c (rapor ve log analizi), Ollama ile.
 
