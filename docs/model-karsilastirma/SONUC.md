@@ -2,7 +2,7 @@
 
 Kurallar, uydurma tanımı ve seçim ölçütü modeller çalıştırılmadan önce yazıldı: `BEKLENEN_KURALLAR.md` (commit `8971c80`). Bu dosya o ölçütü değiştirmeden uygular.
 
-**Puanlama:** İki yapay zekâ puanladı, Aysun örnekleri kontrol etti. `TicketService.create` cevaplarını iki ayrı Claude oturumu birbirinden bağımsız puanladı (aşağıda karşılaştırma var). Diğer iki metodu bu oturumdaki Claude puanladı.
+**Puanlama:** İki yapay zekâ puanladı, Aysun örnekleri kontrol etti. `TicketService.create` cevaplarını iki ayrı Claude oturumu ayrı ayrı puanladı (aşağıda karşılaştırma var; ikisi de aynı modelin oturumu olduğu için tam bağımsız sayılmaz). Diğer iki metodu bu oturumdaki Claude puanladı.
 
 **Puanlanan cevap:** Her model ve metot için 2. çalıştırma. 3. çalıştırma bununla birebir aynı (SHA-256), yani üç cevabın ikisini temsil eder. 1. çalıştırmalar puanlanmadı; ne kadar farklı oldukları "Tutarlılık" bölümünde.
 
@@ -88,7 +88,7 @@ Bu bir tahmindir. Doğrulamak için 2. tur önerildi: aynı prompt, iki modele d
 | Uydurma 4 | "Cihaz ataması kontrolü eksik" (risk özeti) | Kontrol var (`isActivelyAssignedTo`); kendi kural 5'iyle de çelişiyor |
 | Uydurma 5 | "Öncelik yetkisi BT ile sınırlı değil, kullanıcılar öncelik belirleyebilir" (risk özeti) | Çalışan için 403 var |
 
-**İki bağımsız puanlamanın karşılaştırması (`create`)**
+**İki ayrı puanlamanın karşılaştırması (`create`)**
 
 | | Diğer Claude oturumu | Bu oturum | Fark |
 |---|---|---|---|
@@ -165,4 +165,4 @@ Yani aynı kod için modelin söyledikleri, modelin yeni mi yüklendiğine göre
 
 - Ollama runner sürecinin RSS'i 0 ölçüldü. Betik, bu sürümde adı farklı olan süreci bulamadı. Bellek için geçerli değerler `ollama ps` boyutu ve macOS boş bellek yüzdesi.
 - Her metot için tek bir prompt kullanıldı. Gereksinim metinleri CLAUDE.md'den kısaltıldı.
-- Puanlamayı yapay zekâ yaptı. `create` için iki bağımsız puanlama tek bir tanım farkıyla örtüştü; diğer iki metot tek puanlamaya dayanıyor.
+- Puanlamayı yapay zekâ yaptı. `create` için iki ayrı puanlama (ikisi de Claude) tek bir tanım farkıyla örtüştü; diğer iki metot tek puanlamaya dayanıyor.
