@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "TicketService.create",
+  "run": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 62.8,
+  "done_reason": "stop",
+  "load_seconds": 19.7,
+  "prompt_tokens": 648,
+  "output_tokens": 1161,
+  "tokens_per_second": 28.5,
+  "json_valid": true,
+  "sha256": "7eed66e131d0d6d0",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 18
+  },
+  "content": "{\n  \"risk_level\": \"YÜKSEK\",\n  \"risk_summary\": \"Kodda destek talebi cihaza bağlanabilir olma gereksinimi doğrulanmamıştır. Gereksinimde 'destek talebi bir cihaza bağlanabilir, zorunlu değildir' belirtildiği için bu durum doğrulama yapılmamıştır. Ayrıca, çalışanın sadece kendine ait cihazı bağlayabilmesi gereksinimi, cihazın aktif olarak atandığı kontrolü yaparken, cihazın mevcut olup olmadığı ve atandığı durumun doğrulandığı kontrol yapılmıştır. Ancak, cihazın olup olmadığına dair bir doğrulama yapılmışsa da, cihazın atandığı durumun doğrulanması, kullanıcıya ait olup olmadığına bağlı olarak yapılmıştır. Bu durumda, cihazın mevcut olup olmadığına dair bir kontrol yapılmıştır ama cihazın atandığı durumun doğrulanması, çalışanın kendi cihazını bağlayabilmesi gereksinimine uygun olmayabilir. Ayrıca, test kapsamı tamamen boş (JaCoCo: 0/20) olduğu için, metotun her bir dalının çalışıp çalışmadığı, hataların oluşup oluşmadığı, kullanıcı girişlerinin doğru şekilde işlendiği kontrol edilmemiştir. Bu, test eksikliği ile birlikte, güvenlik ve işlevsel riski yüksek olabilir.\",\n  \"rules\": [\n    \"Kullanıcı, destek talebi oluştururken cihaza bağlanabilir olma gereksinimi doğrulanmamıştır.\",\n    \"Cihazın mevcut olup olmadığı kontrol edilir, ancak cihazın aktif olarak atandığı kontrol yapılmıştır.\",\n    \"Kullanıcı, yalnızca kendine ait cihazı bağlayabilir olması gereksinimi, cihazın atandığı durumun doğrulanmasıyla karşılanmıştır.\",\n    \"Öncelik belirleme, yalnızca BT personeli tarafından yapılabilir kontrolü yapılmıştır ama çalışanın BT personeli olup olmadığı kontrol edilmemiştir.\",\n    \"Talep oluşturulurken, cihazın olup olmadığına dair bir doğrulama yapılmıştır ama cihazın atandığı durumun doğrulanması, çalışanın kendi cihazını bağlayabilmesi gereksinimine uygun olmayabilir.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Bir kullanıcı, destek talebi oluştururken cihaz ID'si belirtilir.\",\n      \"name\": \"Cihaz ID'si belirtilmişse, cihaz mevcut olmalı\",\n      \"then\": \"Cihaz mevcut değilse, 'Cihaz bulunamadı' hata mesajı dönmelidir.\",\n      \"when\": \"assetRepository.existsById(r.assetId()) döndürmez\"\n    },\n    {\n      \"given\": \"Bir kullanıcı, destek talebi oluştururken cihaz ID'si belirtilir.\",\n      \"name\": \"Cihaz mevcut ise, kullanıcıya ait olmalı\",\n      \"then\": \"Kullanıcı, cihazın kendine ait olup olmadığı doğrulanmalı ve ait değilse 'Talebe yalnızca size zimmetli bir cihazı bağlayabilirsiniz' hata mesajı dönmelidir.\",\n      \"when\": \"assetRepository.isActivelyAssignedTo(r.asset-Id(), me) döndürmez\"\n    },\n    {\n      \"given\": \"Bir kullanıcı, destek talebi oluştururken cihaz ID'si belirtilir.\",\n      \"name\": \"Kullanıcı BT personeli değilse, öncelik belirleme engellenmeli\",\n      \"then\": \"r.priority() != null ise, 'Öncelik yalnızca BT personeli tarafından belirlenir' hata mesajı dönmelidir.\",\n      \"when\": \"caller.isEmployee() == false ve r.priority() != null\"\n    },\n    {\n      \"given\": \"Bir kullanıcı, destek talebi oluştururken cihaz ID'si belirtilmez.\",\n      \"name\": \"Cihaz ID'si belirtilmemişse, cihaz kontrolü yapılmamalı\",\n      \"then\": \"Cihaz kontrolü yapılmamalı ve talep oluşturulmalı.\",\n      \"when\": \"r.assetId() == null\"\n    },\n    {\n      \"given\": \"Bir kullanıcı, destek talebi oluştururken cihaz ID'si belirtilir.\",\n      \"name\": \"Talep oluşturulurken, tüm alanlar doldurulmalı\",\n      \"then\": \"Talep başarıyla oluşturulmalı ve tüm alanlar doğru doldurulmalı.\",\n      \"when\": \"r.title(), r.description(), r.ticketType(), r.category(), r.priority() ve r.assetId() doldurulmuş\"\n    }\n  ]\n}"
+}

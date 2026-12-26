@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "AssignmentService.transfer",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 29.8,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 627,
+  "output_tokens": 836,
+  "tokens_per_second": 28.2,
+  "json_valid": true,
+  "sha256": "73d810669f07744a",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 21
+  },
+  "content": "{\n  \"risk_level\": \"ORTA\",\n  \"risk_summary\": \"Kodda, devir işlemi sırasında bir cihazın aynı anda en fazla bir aktif zimmeti olma kontrolü eksik. Bu, iki devir işlemi aynı cihaz üzerinde gerçekleşmesi durumunda veri tutarsızlığı veya çakışma oluşturabilir. Ayrıca, devri yapabilen kullanıcıların (Admin ve BT personeli) yetkisini kontrol etmek için bir doğrulama mevcut olmaksızın, yanlış kullanıcıların devir yapmasına izin verilir. Test kapsamı (JaCoCo: dal 4/8, satır 16/19) sadece bazı dalları ve satırları kapsar ve tüm kontrol akışlarını test etmez. Bu nedenle, güvenlik ve bütünlük riskleri yüksek olabilir.\",\n  \"rules\": [\n    \"Eski zimmetin iade edilmiş olup olmadığı kontrol edilir.\",\n    \"Yeni çalışanın mevcut olup olmadığı kontrol edilir.\",\n    \"Yeni çalışan ile mevcut çalışan aynı olup olmadığı kontrol edilir.\",\n    \"Zimmet devri işlemi için yeni bir zimmet ID'si oluşturulur ve kaydedilir.\",\n    \"Audit logu oluşturulur ve işlem kaydedilir.\",\n    \"Yeni zimmet yüklenir ve döner.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Bir cihaz zaten iade edilmiş durumda.\",\n      \"name\": \"Zimmet iade edilmişse devir yapılamaz\",\n      \"then\": \"ApiException.conflict ile 'Bu zimmet zaten iade edilmiş; devredilemez' mesajı dönmelidir.\",\n      \"when\": \"transfer metodu çağrılır ve eski zimmet iade edilmişse\"\n    },\n    {\n      \"given\": \"Cihaz zaten yeni çalışan tarafından kullanılıyor.\",\n      \"name\": \"Zimmet zaten aynı çalışan tarafından kullanılıyorsa devir yapılamaz\",\n      \"then\": \"ApiException.badRequest ile 'Cihaz zaten bu çalışanda' mesajı dönmelidir.\",\n      \"when\": \"transfer metodu çağrılır ve yeni çalışan mevcut çalışanla aynı ise\"\n    },\n    {\n      \"given\": \"Yeni çalışan ID'si geçersiz (kayıt yok).\",\n      \"name\": \"Yeni çalışan bulunamazsa hata dönmelidir\",\n      \"then\": \"ApiException.notFound ile 'Çalışan bulunamadı: X' mesajı dönmelidir.\",\n      \"when\": \"transfer metodu çağrılır ve yeni çalışan ID'si geçersizse\"\n    },\n    {\n      \"given\": \"Admin ve BT personeli dışında bir kullanıcı devir işlemi yapmaya çalışır.\",\n      \"name\": \"Yalnızca Admin ve BT personeli devir yapabilir\",\n      \"then\": \"Yetki kontrolü yapılmamıştır; bu durumda hata dönmelidir.\",\n      \"when\": \"transfer metodu çağrılır ve kullanıcı yetkisizse\"\n    },\n    {\n      \"given\": \"İki farklı devir işlemi aynı cihaz için sırayla gerçekleşir.\",\n      \"name\": \"Bir cihazın aynı anda en fazla bir aktif zimmeti olmalı\",\n      \"then\": \"İkinci devir işlemi başarısız olmalı veya veri tutarsızlığı oluşmalı; bu durum kontrol edilmemektedir.\",\n      \"when\": \"İlk devir işlemi başarılı olup, ikinci devir işlemi aynı cihaz için yapıldığında\"\n    }\n  ]\n}"
+}

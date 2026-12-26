@@ -1,0 +1,30 @@
+{
+  "model": "gemma3:4b",
+  "method": "AssignmentService.transfer",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 30.5,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 639,
+  "output_tokens": 594,
+  "tokens_per_second": 19.8,
+  "json_valid": true,
+  "sha256": "e05859b984e2aa13",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 14
+  },
+  "content": "{\"risk_summary\": \"Metod, zimmet devri sırasında önemli kontrolleri eksik bırakıyor. Özellikle, yeni çalışanın mevcut cihazın geçmişine erişimi, cihazın iade durumu ve çalışan varlığı kontrol edilmiyor. Bu durum, hatalı devir işlemlerine, yanlış zimmet bilgilerine ve güvenlik açıklarına yol açabilir. Ayrıca, Admin ve BT personeli yetkilendirmesi kodda yer almamaktadır.\", \"risk_level\": \"YÜKSEK\", \"rules\": [\n    \"Cihazın iade edilmiş olup olmadığı kontrol edilmiyor.\",\n    \"Yeni çalışanın, cihazın mevcut çalışanı olup olmadığı kontrol edilmiyor.\",\n    \"Yeni çalışanın var olup olmadığı kontrol edilmiyor.\",\n    \"Admin ve BT personeli yetkilendirmesi kontrol edilmiyor.\",\n    \"Cihazın koşulu (condition) kontrol edilmiyor.\",\n    \"Zimmet devri sonrası audit log'a kayıt yapılmıyor.\"\n], \"test_scenarios\": [\n    {\"name\": \"Iade Edilmiş Cihaz Devri\", \"given\": \"Cihazın iade edilmiş olması\", \"when\": \"Metot çağrılır\", \"then\": \"Metot, 'Bu zimmet zaten iade edilmiş; devredilemez' hatası fırlatmalıdır.\"},\n    {\"name\": \"Aynı Çalışana Devir\", \"given\": \"Yeni çalışanın, mevcut cihazın çalışanı olması\", \"when\": \"Metot çağrılır\", \"then\": \"Metot, 'Cihaz zaten bu çalışanda' hatası fırlatmalıdır.\"},\n    {\"name\": \"Var Olmayan Çalışan Devri\", \"given\": \"Yeni çalışanın, sistemde mevcut olmaması\", \"when\": \"Metot çağrılır\", \"then\": \"Metot, 'Çalışan bulunamadı...' hatası fırlatmalıdır.\"},\n    {\"name\": \"Geçerli Devir\", \"given\": \"Geçerli devir parametreleri (geçerli çalışan ID'si, koşul)\", \"when\": \"Metot çağrılır\", \"then\": \"Metot, yeni bir cihaz ID'si döndermelidir ve audit log'a kayıt yapılmalıdır.\"},\n    {\"name\": \"Geçersiz Koşul\", \"given\": \"r.condition() null olması\", \"when\": \"Metot çağrılır\", \"then\": \"Metot, PhysicalCondition.GOOD koşulunu kabul etmeli ve yeni bir cihaz ID'si döndermelidir.\"},\n    {\"name\": \"Audit Log Kaydı Yok\", \"given\": \"Metot çağrılır\", \"when\": \"Metot çağrılır\", \"then\": \"Audit log'a devir işlemiyle ilgili kayıt yapılmamış olmalıdır.\"}\n]}"
+}

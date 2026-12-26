@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "AssignmentService.transfer",
+  "run": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 31.6,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 627,
+  "output_tokens": 855,
+  "tokens_per_second": 28.4,
+  "json_valid": true,
+  "sha256": "a4ff67b6ff575815",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 21
+  },
+  "content": "{\n  \"risk_level\": \"ORTA\",\n  \"risk_summary\": \"Kodda, devir işlemi sırasında bir cihazın aynı anda en fazla bir aktif zimmeti olma kontrolü eksik. Bu, birden fazla devir işlemi aynı cihaz üzerinde gerçekleşmesini sağlayabilir. Ayrıca, devri yapabilen kullanıcıların (Admin ve BT personeli) yetkisini kontrol etmek için bir doğrulama mevcut olmamaktadır. Bu, yetkisiz kullanıcıların devir işlemi yapmasını ve sistemde hatalı veri durumlarını tetiklemesini sağlayabilir. Test kapsamı (JaCoCo: dal 4/8, satır 16/19) yalnızca bazı döngü ve koşul kontrolünü kapsar, ancak tüm güvenlik ve bütünlük kontrolü yapılmamıştır.\",\n  \"rules\": [\n    \"Eski zimmetin iade edilip edilmemiş olup olmadığı kontrol edilir.\",\n    \"Yeni çalışanın varlığı kontrol edilir.\",\n    \"Zimmetin yeni çalışana devir edilmesi için eski çalışanda zaten olup olmadığı kontrol edilir.\",\n    \"Devir işlemi için fiziksel durum (condition) belirlenir.\",\n    \"Devir işlemi sonrası audit log kaydedilir ve yeni zimmet yüklenir.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Bir cihaz zaten bir çalışan tarafından aktif zimmete sahip olup, yeni bir çalışan için devir işlemi isteniyor.\",\n      \"name\": \"Zimmet zaten aynı çalışan tarafından kullanılıyor\",\n      \"then\": \"Metod, 'Cihaz zaten bu çalışanda' hata mesajı ile işlemi durdurmalı ve bir BadRequest hatası dönmelidir.\",\n      \"when\": \"r.newEmployeeId() == old.employeeId()\"\n    },\n    {\n      \"given\": \"Bir cihazın zimmeti iade edilmiş durumda (returnedAt() != null)\",\n      \"name\": \"Zimmet zaten iade edilmiş\",\n      \"then\": \"Metod, 'Bu zimmet zaten iade edilmiş; devredilemez' hata mesajı ile işlemi durdurmalı ve bir Conflict hatası dönmelidir.\",\n      \"when\": \"old.returnedAt() != null\"\n    },\n    {\n      \"given\": \"Yeni çalışan ID'si geçersiz (repository'de yok)\",\n      \"name\": \"Yeni çalışan bulunamaz\",\n      \"then\": \"Metod, 'Çalışan bulunamadı' hata mesajı ile işlemi durdurmalı ve bir NotFound hatası dönmelidir.\",\n      \"when\": \"employeeRepository.existsById(r.newEmployeeId()) == false\"\n    },\n    {\n      \"given\": \"Devri yapacak kullanıcı Admin veya BT personeli değil\",\n      \"name\": \"Yetkisiz kullanıcı devir işlemi yapmaya çalışır\",\n      \"then\": \"Metod, yetkisiz kullanıcı için bir hata dönmelidir (örneğin 403 Forbidden).\",\n      \"when\": \"caller.role() != 'ADMIN' && caller.role() != 'BT'\"\n    },\n    {\n      \"given\": \"Devir işlemi sırasında bir cihaz aynı anda birden fazla zimmete sahip olur\",\n      \"name\": \"Aynı cihazın birden fazla aktif zimmeti olabilir\",\n      \"then\": \"Sistem, bu durumu engellemeli ve bir hata mesajı ile işlemi durdurmalı.\",\n      \"when\": \"Eski zimmetin iade edilmesi ve yeni bir zimmetin aynı anda aktif olması\"\n    }\n  ]\n}"
+}

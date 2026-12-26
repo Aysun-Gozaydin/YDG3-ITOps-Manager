@@ -1,0 +1,30 @@
+{
+  "model": "gemma3:4b",
+  "method": "AssignmentService.transfer",
+  "run": 1,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 32.5,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 639,
+  "output_tokens": 646,
+  "tokens_per_second": 21.1,
+  "json_valid": true,
+  "sha256": "51fe329e29604eb2",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 15
+  },
+  "content": "{\"risk_summary\": \"Metod, zimmet devri sırasında önemli kontrolleri eksik bırakıyor. Özellikle, yeni çalışanın mevcut cihazın geçmişine erişimi, cihazın iade durumu ve çalışan varlığı kontrol edilmiyor. Bu durum, hatalı devir işlemlerine, yanlış zimmet bilgilerine ve güvenlik açıklarına yol açabilir. Ayrıca, sadece JaCoCo ile kısmen test edildiği belirtiliyor, bu da kapsamın yetersiz olduğunu gösteriyor.\", \"risk_level\": \"YÜKSEK\", \"rules\": [ \"Zimmet iade durumunu kontrol etmiyor.\", \"Yeni çalışanın mevcut cihazın geçmişine erişimini kontrol etmiyor.\", \"Cihazın aynı anda birden fazla aktif zimmete sahip olup olmadığını kontrol etmiyor.\", \"Yeni çalışanın varlığını (employeeRepository.existsById) kontrol etmiyor.\", \"Admin ve BT personeli dışında devir işlemlerini kontrol etmiyor (caller kontrolü eksik).\"], \"test_scenarios\": [ {\"name\": \"Zimmet İade Durumu Kontrolü Yok\", \"given\": \"Zimmetin iade edilmiş bir durumu var.\", \"when\": \"transfer metoduna çağrılır.\", \"then\": \"Metot, ApiException.conflict hatası atılmalıdır.\"}, {\"name\": \"Yeni Çalışanın Geçmişine Erişim Kontrolü Yok\", \"given\": \"Yeni çalışanın employeeRepository'de mevcut olmadığı durum.\", \"when\": \"transfer metoduna çağrılır.\", \"then\": \"Metot, ApiException.notFound hatası atılmalıdır.\"}, {\"name\": \"Çalışan Varlığı Kontrolü Yok\", \"given\": \"Yeni çalışanın employeeRepository'de mevcut olmadığı durum.\", \"when\": \"transfer metoduna çağrılır.\", \"then\": \"Metot, ApiException.notFound hatası atılmalıdır.\"}, {\"name\": \"Admin veya BT Personeli Olmayan Kullanıcıyla Devir\", \"given\": \"Caller, Admin veya BT personeli olmayan bir kullanıcı.\", \"when\": \"transfer metoduna çağrılır.\", \"then\": \"Metot, ApiException.unauthorized hatası atılmalıdır (kodda yok).\"}, {\"name\": \"Zamanlama Yarışı (Race Condition) - Aynı anda birden fazla devir işlemi\", \"given\": \"Birden fazla thread'in aynı anda transfer metoduna çağrılması.\", \"when\": \"transfer metoduna çağrılır.\", \"then\": \"Metot, beklenmedik bir sonuç döndürebilir veya hata verebilir (kodda yok).\"}, {\"name\": \"Boş Fiziksel Koşul (Null Fiziksel Koşul)\", \"given\": \"r.condition() null ise.\", \"when\": \"transfer metoduna çağrılır.\", \"then\": \"Metot, PhysicalCondition.GOOD olarak condition'ı kabul etmelidir.\"}, {\"name\": \"Geçersiz Çalışan ID'si\", \"given\": \"r.newEmployeeId() geçerli bir çalışan ID'si değil.\", \"when\": \"transfer metoduna çağrılır.\", \"then\": \"Metot, ApiException.notFound hatası atılmalıdır.\"}]}"
+}

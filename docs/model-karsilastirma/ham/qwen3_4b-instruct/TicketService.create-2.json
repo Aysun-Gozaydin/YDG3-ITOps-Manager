@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "TicketService.create",
+  "run": 2,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 38.0,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 648,
+  "output_tokens": 975,
+  "tokens_per_second": 25.8,
+  "json_valid": true,
+  "sha256": "36b71f26ef0085f1",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 19
+  },
+  "content": "{\n  \"risk_level\": \"YÜKSEK\",\n  \"risk_summary\": \"Kodda destek talebi cihaza bağlanabilir olma gereksinimi doğrulanmamıştır. Gereksinimde 'destek talebi bir cihaza bağlanabilir, zorunlu değildir' belirtildiği için bu durum doğrulama yapılmamıştır. Ayrıca, çalışanın sadece kendine ait cihazı bağlayabilmesi gereksinimi, cihazın aktif olarak atandığı kontrolü yaparken, cihazın mevcut olup olmadığı ve atandığı kullanıcı ile çalışan ID'sinin eşleşip eşleşmediği kontrolü yapılmış olup, cihazın mevcut olup olmadığına dair doğrulama yapılmıştır. Ancak, cihazın olup olmadığına dair kontrol, assetId null olursa atlanır ve bu durumda cihaz bağlanma gereksinimi doğrulanmaz. Bu, bir kullanıcıya cihaz bağlamadan bir talep oluşturması durumunda hata vermeden geçmesini sağlar. Ayrıca, öncelik belirleme kuralları, BT personeli için sınırlı olup, diğer personeller için açık olabilir. Bu, öncelik belirleme gereksinimini karşılamaz. Test kapsamı tamamen boş olduğundan, bu davranışların test edilmediği ve riskli olduğu bilinir.\",\n  \"rules\": [\n    \"Cihazın mevcut olup olmadığı kontrol edilir, ancak cihazın bağlanma gereksinimi doğrulanmaz.\",\n    \"Destek talebi cihaza bağlanabilir olma gereksinimi doğrulanmaz.\",\n    \"Öncelik belirleme, yalnızca BT personeli için sınırlı olup, diğer personeller için açık olabilir.\",\n    \"Çalışanın sadece kendine ait cihazı bağlayabilmesi kontrolü yapılmıştır, ancak bu kontrol, assetId null ise geçerli olmaz.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Bir kullanıcı, cihaz bağlamadan bir destek talebi oluşturur.\",\n      \"name\": \"Destek talebi cihaza bağlanmadan oluşturulması\",\n      \"then\": \"Metod, cihaz bağlanma gereksinimini doğrulamaz ve talebi kabul eder. Bu, gereksinimde 'zorunlu değildir' ifadesiyle uyumlu olup, riskli bir davranıştır.\",\n      \"when\": \"r.assetId() == null\"\n    },\n    {\n      \"given\": \"Bir BT personeli, cihazın kendisine atandığından emin olmaksızın bir talep oluşturur.\",\n      \"name\": \"BT personeli tarafından cihazın aktif olarak atandığı kontrolü\",\n      \"then\": \"Metod, cihazın aktif olarak atandığı kontrolü yapmaz ve talebi kabul eder. Bu, güvenlik açısından risklidir.\",\n      \"when\": \"caller.isEmployee() == true && assetRepository.isActivelyAssignedTo(r.assetId(), me) == false\"\n    },\n    {\n      \"given\": \"Bir kullanıcı, cihazın mevcut olmayan bir ID ile talep oluşturur.\",\n      \"name\": \"Mevcut olmayan cihaz ID ile talep oluşturulması\",\n      \"then\": \"Metod, cihaz bulunamadı hatası verir. Bu, doğru davranıştır. Ancak bu durum, assetId null olursa geçerli olmaz.\",\n      \"when\": \"r.assetId() != null && !assetRepository.existsById(r.assetId())\"\n    },\n    {\n      \"given\": \"Bir kullanıcı, öncelik değerini belirtmez.\",\n      \"name\": \"Öncelik belirleme gereksinimi doğrulaması\",\n      \"then\": \"Metod, öncelik belirleme gereksinimini doğrulamaz. Bu, gereksinimde 'öncelik yalnızca BT personeli tarafından belirlenir' ifadesiyle çelişir.\",\n      \"when\": \"r.priority() == null\"\n    }\n  ]\n}"
+}

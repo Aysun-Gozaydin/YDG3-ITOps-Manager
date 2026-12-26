@@ -1,0 +1,30 @@
+{
+  "model": "gemma3:4b",
+  "method": "TicketService.create",
+  "run": 2,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 36.8,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 682,
+  "output_tokens": 903,
+  "tokens_per_second": 24.7,
+  "json_valid": true,
+  "sha256": "5edca155e4cf0dc4",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 17
+  },
+  "content": "{\"risk_summary\": \"Metod, kullanıcıların öncelik belirlemesine izin vermesi, cihaz ataması kontrolünün eksikliği ve `assetId`'nin bulunamaması durumunda oluşan hataların düzgün ele alınmaması nedeniyle risk oluşturmaktadır. Özellikle, öncelik belirleme yetkisinin BT personeliyle sınırlı olmaması ve cihaz ataması kontrolünün eksikliği, hatalı taleplerin oluşturulmasına ve sistemin dengesizliğine yol açabilir. `assetId`'nin bulunamaması durumunda oluşan `badRequest` hatası, kullanıcı deneyimini olumsuz etkileyebilir.\", \"risk_level\": \"ORTA\", \"rules\": [\n    \"Kullanıcı BT personeli ise öncelik belirlenmesine izin verilmez.\",\n    \"`assetId` geçerli bir cihaz ID'si ise, kullanıcı BT personeli ise bu cihazın kullanıcının zimmet ettiği cihaz olup olmadığı kontrol edilir.\",\n    \"`assetId` geçersiz ise `badRequest` hatası atılır.\",\n    \"Talebin oluşturulması sırasında `assetId` belirtilmezse, bu durum kontrol edilmez.\",\n    \"Talebin oluşturulması sırasında `assetId` belirtilirse, `assetId` geçerli bir cihaz ID'si ise, `assetId`'nin kullanıcının zimmet ettiği cihaz olup olmadığı kontrol edilir.\"\n], \"test_scenarios\": [\n    {\"name\": \"BT Personeli Tarafından Öncelik Belirleme\", \"given\": \"Bir BT personeli kullanıcısı (caller) ve MEDIUM öncelikli bir TicketCreateRequest\", \"when\": \"create() metodu çağrılır\", \"then\": \"ApiException.forbidden hatası atılmalıdır.\"},\n    {\"name\": \"BT Personeli Tarafından Öncelik Belirleme - Yanlış Öncelik\", \"given\": \"Bir BT personeli kullanıcısı (caller) ve null öncelikli bir TicketCreateRequest\", \"when\": \"create() metodu çağrılır\", \"then\": \"ApiException.forbidden hatası atılmalıdır.\"},\n    {\"name\": \"Geçersiz Cihaz ID'si\", \"given\": \"Bir kullanıcı (caller) ve geçerli bir TicketCreateRequest\", \"when\": \"create() metodu çağrılır\", \"then\": \"ApiException.badRequest hatası atılmalıdır ve hata mesajı 'Cihaz bulunamadı: [geçersiz cihaz ID]' şeklinde olmalıdır.\"},\n    {\"name\": \"Zimmet Edilmiş Cihaz ID'si\", \"given\": \"Bir kullanıcı (caller) ve zimmet edilmiş bir cihaz ID'si olan bir TicketCreateRequest\", \"when\": \"create() metodu çağrılır\", \"then\": \"Talebin doğru şekilde oluşturulması ve kaydedilmesi beklenmelidir.\"},\n    {\"name\": \"Zimmet Edilmemiş Cihaz ID'si\", \"given\": \"Bir kullanıcı (caller) ve zimmet edilmemiş bir cihaz ID'si olan bir TicketCreateRequest\", \"when\": \"create() metodu çağrılır\", \"then\": \"ApiException.forbidden hatası atılmalıdır ve hata mesajı 'Talebe yalnızca size zimmetli bir cihazı bağlayabilirsiniz' şeklinde olmalıdır.\"},\n    {\"name\": \"AssetId Belirtilmeden Ticket Oluşturma\", \"given\": \"Bir kullanıcı (caller) ve geçerli bir TicketCreateRequest\", \"when\": \"create() metodu çağrılır\", \"then\": \"Talebin oluşturulması beklenmelidir ve `assetId` alanı null olmalıdır.\"},\n    {\"name\": \"TicketType Belirtilmemiş\", \"given\": \"Bir kullanıcı (caller) ve geçerli bir TicketCreateRequest, ticketType alanı null\", \"when\": \"create() metodu çağrılır\", \"then\": \"Talebin oluşturulması beklenmelidir ve ticketType alanı 'INCIDENT' olarak ayarlanmalıdır.\"},\n    {\"name\": \"Category Belirtilmemiş\", \"given\": \"Bir kullanıcı (caller) ve geçerli bir TicketCreateRequest, category alanı null\", \"when\": \"create() metodu çağrılır\", \"then\": \"Talebin oluşturulması beklenmelidir ve category alanı 'OTHER' olarak ayarlanmalıdır.\"}\n]}"
+}

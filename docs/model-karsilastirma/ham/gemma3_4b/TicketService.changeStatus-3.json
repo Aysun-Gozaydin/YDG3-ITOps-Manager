@@ -1,0 +1,30 @@
+{
+  "model": "gemma3:4b",
+  "method": "TicketService.changeStatus",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 41.6,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 730,
+  "output_tokens": 937,
+  "tokens_per_second": 22.7,
+  "json_valid": true,
+  "sha256": "f096c7f3ed25098f",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "gemma3:4b",
+        "size_mb": 2150,
+        "vram_mb": 2150
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 17
+  },
+  "content": "{\"risk_summary\": \"Metod, talep durumu değişikliklerini yönetirken, \\\"RESOLVED\\\" veya \\\"CLOSED\\\" durumuna geçişlerde çözüm/kapanış açıklaması eksikliğinde hata fırlatıyor. Ayrıca, \\\"IN_PROGRESS\\\" durumuna geçiş için IT_STAFF rolüne sahip kullanıcı kontrolü yapılıyor. Ancak, talep durumunu yeniden açma (OPEN'e geçirme) kontrolü bulunmuyor. Bu durum, kullanıcıların talep durumunu yanlış değiştirmesine ve sistemin tutarsız hale gelmesine neden olabilir.\", \"risk_level\": \"ORTA\", \"rules\": [\n        \"Talep durumu OPEN/IN_PROGRESS/WAITING/RESOLVED/CLOSED arasında olmalıdır.\",\n        \"\\\"RESOLVED\\\" veya \\\"CLOSED\\\" durumuna geçişlerde çözüm/kapanış açıklaması zorunludur.\",\n        \"Talep yeniden açılamaz (OPEN'e geçirilmez).\",\n        \"Kullanıcı kimliği (employeeId) ve durum değişikliği tarih bilgisi kaydedilir.\",\n        \"IT_STAFF rolüne sahip kullanıcılar, \\\"IN_PROGRESS\\\" durumuna geçiş yapabilir.\",\n        \"Çözüm notu, NOTE_MAX uzunluğuna göre kısaltılır.\"\n    ], \"test_scenarios\": [\n        {\"name\": \"Geçersiz Durum Değişikliği\", \"given\": \"Bir talep (ticketId=123) 'IN_PROGRESS' durumunda ve r.status() 'RESOLVED' olarak ayarlanır.\", \"when\": \"changeStatus() metodu çağrılır.\", \"then\": \"ApiException.badRequest hatası fırlatılır ve 'Çözüm açıklaması zorunludur' mesajı içerir.\"},\n        {\"name\": \"Geçerli Durum Değişikliği - Çözüm Açıklaması ile\", \"given\": \"Bir talep (ticketId=123) 'IN_PROGRESS' durumunda ve r.status() 'RESOLVED' olarak ayarlanır ve r.note() 'Çözüm tamamlandı' olarak ayarlanır.\", \"when\": \"changeStatus() metodu çağrılır.\", \"then\": \"Talep durumu 'RESOLVED' olarak güncellenir, çözüm notu (note) talep detayına eklenir ve kullanıcı kimliği ve tarih bilgisi kaydedilir.\"},\n        {\"name\": \"Geçerli Durum Değişikliği - Kapanış Açıklaması ile\", \"given\": \"Bir talep (ticketId=123) 'IN_PROGRESS' durumunda ve r.status() 'CLOSED' olarak ayarlanır ve r.note() 'Kapanış açıklaması' olarak ayarlanır.\", \"when\": \"changeStatus() metodu çağrılır.\", \"then\": \"Talep durumu 'CLOSED' olarak güncellenir, kapanış notu (note) talep detayına eklenir ve kullanıcı kimliği ve tarih bilgisi kaydedilir.\"},\n        {\"name\": \"Aynı Durum\", \"given\": \"Bir talep (ticketId=123) 'RESOLVED' durumunda ve r.status() 'RESOLVED' olarak ayarlanır.\", \"when\": \"changeStatus() metodu çağrılır.\", \"then\": \"Talep durumu 'RESOLVED' olarak kalır ve talep detayına döndürülür.\"},\n        {\"name\": \"IT_STAFF Rolü ile IN_PROGRESS\", \"given\": \"Bir talep (ticketId=123) 'RESOLVED' durumunda ve caller.role() IT_STAFF olarak ayarlanır ve r.status() 'IN_PROGRESS' olarak ayarlanır.\", \"when\": \"changeStatus() metodu çağrılır.\", \"then\": \"Talep durumu 'IN_PROGRESS' olarak güncellenir ve kullanıcı kimliği talep için atanır.\"},\n        {\"name\": \"IT_STAFF Rolü ile IN_PROGRESS - Atama Yok\", \"given\": \"Bir talep (ticketId=123) 'RESOLVED' durumunda ve caller.role() 'AGENT' olarak ayarlanır ve r.status() 'IN_PROGRESS' olarak ayarlanır.\", \"when\": \"changeStatus() metodu çağrılır.\", \"then\": \"Talep durumu 'IN_PROGRESS' olarak kalır ve kullanıcı kimliği talep için atanmaz.\"}\n    ]}"
+}

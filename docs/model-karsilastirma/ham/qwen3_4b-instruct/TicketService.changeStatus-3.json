@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:4b-instruct",
+  "method": "TicketService.changeStatus",
+  "run": 3,
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_ctx": 4096
+  },
+  "wall_seconds": 40.6,
+  "done_reason": "stop",
+  "load_seconds": 0.0,
+  "prompt_tokens": 689,
+  "output_tokens": 1144,
+  "tokens_per_second": 28.4,
+  "json_valid": true,
+  "sha256": "fd4df0372de06c81",
+  "memory": {
+    "ollama_ps": [
+      {
+        "name": "qwen3:4b-instruct",
+        "size_mb": 2765,
+        "vram_mb": 2765
+      }
+    ],
+    "runner_rss_mb": 0,
+    "system_free_percent": 21
+  },
+  "content": "{\n  \"risk_level\": \"ORTA\",\n  \"risk_summary\": \"Kodda durum geçişlerinin doğruluğu ve geçerlilik kontrolü yetersizdir. Örneğin, 'WAITING' durumundan 'OPEN''a geçiş yapıldığında, talep yeniden açılamaz gereksinimi sağlanmamıştır. Ayrıca, durum geçişlerinin geçerli olup olmadığına dair doğrulama eksik, bu da geçersiz durum geçişlerine izin verebilir. Ayrıca, 'CLOSED' durumuna geçişte çözüm/kapanış açıklaması kontrolü var, ancak 'RESOLVED' durumuna geçişte çözüm açıklaması kontrolü yapılmış olup, 'CLOSED' durumunda kapanış açıklaması kontrolü yapılmıştır. Ancak, 'WAITING' veya 'OPEN' durumlarından 'RESOLVED' veya 'CLOSED' geçişi yapıldığında, geçişin geçerli olup olmadığına dair bir kontrol yoktur. Bu, sistemde geçersiz durum geçişlerine izin verebilir. Ayrıca, 'IN_PROGRESS' durumuna geçiş sadece IT_STAFF tarafından yapılabilir, ancak bu kontrol sadece bir koşul olarak verilmiştir ve kullanıcı rolü doğrulaması yapılmış olabilir. Ancak, bu kontrolün tüm durumlar için geçerli olup olmadığına dair bilgi yoktur. Bu, güvenlik ve bütünlük açısından risk oluşturur.\",\n  \"rules\": [\n    \"Talep durumları OPEN/IN_PROGRESS/WAITING/RESOLVED/CLOSED olmalıdır.\",\n    \"Her durum değişikliğinde tarih ve kullanıcı kaydedilmelidir.\",\n    \"Kapatırken çözüm/kapanış açıklaması zorunludur.\",\n    \"Talep yeniden açılamaz.\"\n  ],\n  \"test_scenarios\": [\n    {\n      \"given\": \"Talep durumu OPEN, kullanıcı IT_STAFF rolüne sahiptir.\",\n      \"name\": \"OPEN durumundan IN_PROGRESS'a geçiş\",\n      \"then\": \"Geçiş başarılı olmalı, görevli kullanıcıya atanmalı ve tarih ve kullanıcı kaydedilmelidir.\",\n      \"when\": \"IN_PROGRESS durumuna geçiş yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu WAITING, kullanıcı IT_STAFF rolüne sahiptir.\",\n      \"name\": \"WAITING durumundan RESOLVED'a geçiş\",\n      \"then\": \"Geçiş başarılı olmalı, çözüm açıklaması zorunludur ve geçiş sonrası durum RESOLVED olmalı.\",\n      \"when\": \"RESOLVED durumuna geçiş yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu RESOLVED, kullanıcı IT_STAFF rolüne sahiptir.\",\n      \"name\": \"RESOLVED durumundan CLOSED'a geçiş\",\n      \"then\": \"Geçiş başarılı olmalı, kapanış açıklaması zorunludur ve durum CLOSED olmalı.\",\n      \"when\": \"CLOSED durumuna geçiş yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, kullanıcı normal kullanıcıdır.\",\n      \"name\": \"NORMAL kullanıcı tarafından durum değişikliği\",\n      \"then\": \"Geçiş yapılamalı ve hata mesajı dönmelidir.\",\n      \"when\": \"IN_PROGRESS durumuna geçiş yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu IN_PROGRESS, görevli atanmamıştır.\",\n      \"name\": \"IN_PROGRESS durumundan başka bir duruma geçiş\",\n      \"then\": \"Geçiş yapılamalı veya hata mesajı dönmelidir.\",\n      \"when\": \"IN_PROGRESS durumundan WAITING'a geçiş yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, çözüm açıklaması boş bırakılmıştır.\",\n      \"name\": \"RESOLVED durumuna geçiş sırasında çözüm açıklaması eksik\",\n      \"then\": \"Bad request hatası dönmelidir.\",\n      \"when\": \"RESOLVED durumuna geçiş yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu OPEN, kapanış açıklaması boş bırakılmıştır.\",\n      \"name\": \"CLOSED durumuna geçiş sırasında kapanış açıklaması eksik\",\n      \"then\": \"Bad request hatası dönmelidir.\",\n      \"when\": \"CLOSED durumuna geçiş yapıldığında\"\n    },\n    {\n      \"given\": \"Talep durumu WAITING, kullanıcı IT_STAFF rolüne sahiptir.\",\n      \"name\": \"WAITING durumundan OPEN'a geçiş\",\n      \"then\": \"Talep yeniden açılamaz olmalı, hata mesajı dönmelidir.\",\n      \"when\": \"OPEN durumuna geçiş yapıldığında\"\n    }\n  ]\n}"
+}
