@@ -75,7 +75,7 @@ abstract class E2ETestBase {
         pauseForViewer();
         type(PASSWORD_INPUT, password);
         pauseForViewer();
-        driver.findElement(SUBMIT).click();
+        wait.until(ExpectedConditions.elementToBeClickable(SUBMIT)).click();
         pauseForViewer();
     }
 
@@ -92,9 +92,12 @@ abstract class E2ETestBase {
         wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT));
     }
 
-    /** Yazıyı kutuya yazar; yavaş modda harf harf. */
+    /**
+     * Kutu görünür olunca yazıyı yazar; yavaş modda harf harf. Sayfalar lazy yüklendiği için kutu
+     * tıklamadan hemen sonra henüz olmayabilir; click() gibi burada da WebDriverWait ile beklenir.
+     */
     void type(By field, String text) {
-        WebElement element = driver.findElement(field);
+        WebElement element = wait.until(ExpectedConditions.visibilityOfElementLocated(field));
         if (SLOW_MS == 0) {
             element.sendKeys(text);
             return;
