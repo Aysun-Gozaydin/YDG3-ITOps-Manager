@@ -84,3 +84,17 @@ Kayıt biçimi:
 > Jenkinsfile'a Integration Test'ten sonra "E2E Test" aşamasını ekle. `E2E_PASSWORD` Jenkins Credentials'taki `ydg-e2e-password`'dan gelsin, yavaş mod tanımlanmasın. Test kalsa da junit raporu `target/e2e-reports`'tan yayımlansın; test kalırsa ekran görüntüleri artifact olarak saklansın, görüntü yoksa bu adım hata vermesin. Komutu Jenkins'tekine benzer boş bir ortamda yerelde dene.
 
 **Sonuç:** Aşama eklendi (`junit` her durumda; `archiveArtifacts` yalnızca `unsuccessful` durumda, `allowEmptyArchive: true`). Temiz klonda `env -i` ile iki deneme yapıldı: geçen durumda 4/4 ve çıkış kodu 0; bilerek bozulan adreste (`APP_URL=http://web:9`) çıkış kodu 1, 3 rapor ve 4 ekran görüntüsü oluştu. Jenkins'te 6 aşama yeşil geçti, Test Result'ta 39 test: 24 birim, 11 entegrasyon, 4 E2E.
+
+---
+
+## 6. Ara sıra kalan E2E testini düzeltme (27.12.2026)
+
+**Önceki durum:** Jenkins #24'te `TicketE2ETest.k1` `NoSuchElementException` ile kaldı (`E2ETestBase.type:97`, `ticket-search`), bu yüzden AI Agent Test aşaması atlandı. `click()` öğeyi bekliyordu, `type()` beklemeden `findElement` yapıyordu.
+
+**Amaç:** Nedeni doğrulamak ve testi sürenin şansına bırakmadan düzeltmek.
+
+**Prompt:**
+
+> Önce #24'ün ekran görüntüsüne bak ve nedenin bu olduğunu doğrula; farklı bir neden görürsen düzeltmeden söyle. Doğruysa `type()` de öğe görünür olana kadar WebDriverWait ile beklesin. Thread.sleep, otomatik tekrar deneme ya da süreyi uzatma ekleme. Diğer E2E testlerinde aynı türden beklemesiz arama var mı, kontrol et. Hatayı bilerek üret: eski `type()` kalsın, yeni geçsin; deneme kodu projede kalmasın. Sonra E2E testlerini art arda 10 kez çalıştır.
+
+**Sonuç:** Hatadan sonra çekilen ekran görüntüsünde arama kutusu sayfada görünüyordu: öğe vardı, yalnızca geç gelmişti (sayfalar lazy yükleniyor). `type()` artık `visibilityOfElementLocated` ile bekliyor; `login()`'deki aynı türden beklemesiz `findElement(SUBMIT)` da `elementToBeClickable` ile bekliyor. Geçici klondaki denemede kutu JavaScript ile 2 sn geç getirildi: eski `type()` aynı hatayla kaldı (`E2ETestBase.type:97 » NoSuchElement`), yenisi geçti. Ana projede E2E testleri art arda 10 kez çalıştı: 10/10 geçti (her turda 4 test).
