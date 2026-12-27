@@ -69,7 +69,7 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 |---|---|---|
 | 1 | Zimmet, iade, devir | `AssignmentApiTest` (K1 zimmet, K2 çift zimmet, K3 iade, K4 devir), `AssignmentE2ETest` (BT tarayıcıdan zimmetler, çalışan cihazı kendi listesinde görür) |
 | 1 | Yetki: çalışan başkasının cihazını göremez, zimmet yapamaz | `AccessApiTest` (K1 kendi cihazı 200, K2 başkasının cihazı 403, K3 zimmet denemesi 403) |
-| 2 | Destek talebi | `TicketApiTest`, `TicketE2ETest` (çalışan tarayıcıdan talep açar, BT açıklamayla kapatır, çalışan kapandığını ve açıklamayı görür) |
+| 2 | Destek talebi | `TicketApiTest`, `TicketCreateApiTest` (çalışan öncelik veremez, yalnızca kendi cihazını bağlar; BT öncelik verir, cihaz zorunlu değil), `TicketE2ETest` (çalışan tarayıcıdan talep açar, BT açıklamayla kapatır, çalışan kapandığını ve açıklamayı görür) |
 | 2 | Giriş ve hesap güvenliği | `LoginApiTest`, `LoginE2ETest`, `LoginLockTest`, `PasswordPolicyTest` |
 | 3 | Garanti ve departman | `AssetWarrantyTest`, `DepartmentStatusTest` |
 
@@ -120,8 +120,9 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
    AI ajanı 6a kural kısmı: ~~`ai-agent/agent.py`~~ tamamlandı (26.12; 4 kural; Kural 1 "artık çalışmayan test": silinmiş, yoruma alınmış, @Disabled; assert azalması uyarı; geçici klonda a-i senaryoları kanıtlandı). Bugün Kural 4 yüzünden kırmızı (`TicketService.create`, Aysun'un kararı).
    AI ajanı 6a model seçimi: ~~`qwen3:4b-instruct` ve `gemma3:4b` karşılaştırması~~ tamamlandı (26.12; iki tur, önceden yazılan ölçüt; seçilen `qwen3:4b-instruct`, 1. tur promptu, rol açıklaması yok; iki model de zayıf). Ayrıntı: `docs/model-karsilastirma/SONUC.md`, `tur2/SONUC.md`.
    AI ajanı 6a model bağlantısı: ~~`ai-agent/advisor.py`~~ tamamlandı (27.12; yalnızca kural sorunları ve azalan assert için; 3 çağrı, 180 sn, 2048 token; Markdown rapor; geçici klonda normal, Ollama kapalı, zaman aşımı, bozuk JSON denendi, çıkış kodu dördünde de kurallara göre).
-   AI ajanı 6a Jenkins aşaması: "AI Agent Test" Jenkinsfile'a eklendi (27.12; Jenkins'tekine benzer `.env`'siz ortamda yerelde denendi). Jenkins'te ilk çalışmada Kural 4 (`TicketService.create`) ile kırmızı olması bekleniyor; Aysun Jenkins'te görünce tamamlandı sayılır. Kabul listesi (`ai-agent/accepted_removals.json`) eklendi.
-   Sırada: Jenkins'te ilk çalışmanın kontrolü; ardından iki deneme (bir testi silmek, testsiz yeni metot eklemek). Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
+   AI ajanı 6a Jenkins aşaması: "AI Agent Test" Jenkinsfile'a eklendi (27.12; Jenkins'tekine benzer `.env`'siz ortamda yerelde denendi). **Jenkins'te görüldü (#25, 27.12):** aşama beklendiği gibi yalnızca Kural 4 (`TicketService.create`) ile kaldı. (#24'te E2E'deki beklemesiz `type()` yüzünden atlanmıştı; düzeltildi.) Kabul listesi (`ai-agent/accepted_removals.json`) eklendi.
+   `TicketCreateApiTest` (27.12): 4 test (K1-K4) geçti; geçici klonda öncelik kontrolü kaldırılınca K2, cihaz kontrolü kaldırılınca K3 kaldı. `mvn clean verify`: 24 birim, 15 entegrasyon. `--update-baseline`: yalnızca `TicketService.create` 0/18 → 14/18, düşen yok. Ajan yerelde 4 kuralı geçti.
+   Sırada: Jenkins'te AI Agent Test'in yeşil görülmesi; ardından iki deneme (bir testi silmek, testsiz yeni metot eklemek). Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
 2. 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi ve iki deneme: bir testi silmek, testsiz yeni metot eklemek.
 3. Ardından 6b (senaryo üretme ve çalıştırma) ve 6c (rapor ve log analizi), Ollama ile.
 

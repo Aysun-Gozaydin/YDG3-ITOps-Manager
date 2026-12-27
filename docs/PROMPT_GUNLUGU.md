@@ -98,3 +98,25 @@ Kayıt biçimi:
 > Önce #24'ün ekran görüntüsüne bak ve nedenin bu olduğunu doğrula; farklı bir neden görürsen düzeltmeden söyle. Doğruysa `type()` de öğe görünür olana kadar WebDriverWait ile beklesin. Thread.sleep, otomatik tekrar deneme ya da süreyi uzatma ekleme. Diğer E2E testlerinde aynı türden beklemesiz arama var mı, kontrol et. Hatayı bilerek üret: eski `type()` kalsın, yeni geçsin; deneme kodu projede kalmasın. Sonra E2E testlerini art arda 10 kez çalıştır.
 
 **Sonuç:** Hatadan sonra çekilen ekran görüntüsünde arama kutusu sayfada görünüyordu: öğe vardı, yalnızca geç gelmişti (sayfalar lazy yükleniyor). `type()` artık `visibilityOfElementLocated` ile bekliyor; `login()`'deki aynı türden beklemesiz `findElement(SUBMIT)` da `elementToBeClickable` ile bekliyor. Geçici klondaki denemede kutu JavaScript ile 2 sn geç getirildi: eski `type()` aynı hatayla kaldı (`E2ETestBase.type:97 » NoSuchElement`), yenisi geçti. Ana projede E2E testleri art arda 10 kez çalıştı: 10/10 geçti (her turda 4 test).
+
+---
+
+## 7. AI ajanının yakaladığı eksik testi yazma (27.12.2026)
+
+**Önceki durum:** Jenkins #25'te AI Agent Test yalnızca Kural 4 ile kaldı: `TicketService.create` hiç test edilmemişti (satır 0/20, dal 0/18). Rapor: `docs/ajan-raporlari/build-25.md`.
+
+**Amaç:** Eksik testi gereksinimden yazmak; modelin önerilerini kodla ve gereksinimle doğrulayıp yalnızca doğru olanları kullanmak.
+
+**Prompt:**
+
+> Yeni sınıf TicketCreateApiTest, karar tablosuyla 4 test: K1 çalışan, öncelik yok, kendi cihazı → 201, DB'de talep eden kendisi, cihaz bağlı, öncelik MEDIUM; K2 çalışan, öncelik HIGH → 403 ve öncelik mesajı, talep oluşmaz; K3 çalışan, başkasına zimmetli cihaz → 403 ve cihaz mesajı, talep oluşmaz; K4 BT, öncelik HIGH, cihazsız → 201, DB'de HIGH ve asset_id boş. Beklenen sonuçlar gereksinimden gelsin; MEDIUM'un yazılı kaynağını bul. Ret testlerinde mesajı da kontrol et. Dal sayısını yükseltmek için ek test yazma. Geçici klonda öncelik ve cihaz kontrollerini sırayla kaldır.
+
+**AI'ın 5 senaryosu (#25) ve ne yapıldığı** (kodla kontrol edildi):
+
+1. *Cihaz yoksa "Cihaz bulunamadı"*: koda göre doğru (400). Ayrıca test edilmedi: gereksinim bu durumda ne olacağını söylemiyor; beklenen değer yalnızca koddan gelirdi.
+2. *Cihaz kullanıcıya ait değilse "Talebe yalnızca size zimmetli…"*: doğru, ama yalnızca çalışan için; senaryo rolü belirtmiyor, BT için yanlış olurdu. Gereksinimle doğrulandı, rol eklenerek K3'te kullanıldı.
+3. *`isEmployee() == false` ve öncelik verilmişse hata*: koşul ters; kod `isEmployee()` true iken reddeder. Kullanılmadı; doğru koşulu K2 sınıyor.
+4. *Cihaz belirtilmezse cihaz kontrolü yapılmaz, talep oluşur*: doğru. K4'teki cihazsız talepte kullanıldı.
+5. *Bütün alanlar doluysa talep oluşur ve alanlar doğru doldurulur*: belirsiz (kullanıcı çalışansa öncelik dolu olunca 403 olur; beklenen değer yok). Ayrıca test edilmedi; oluşma ve gereksinimdeki alanlar K1 ve K4'te kontrol ediliyor.
+
+**Sonuç:** 4/4 geçti; ret testlerinde Service'in mesajları kontrol edildi (Spring Security'nin 403 mesajı farklı). MEDIUM'un gereksinim belgesinde yazılı kaynağı yok; testte kaynak olarak veritabanı tasarımı (`database/01_schema.sql`, `DEFAULT 'MEDIUM'`) yazıldı (Aysun'un kararı). Geçici klonda öncelik kontrolü kaldırılınca K2, cihaz kontrolü kaldırılınca K3 kaldı (`expected: <403> but was: <201>`). `mvn clean verify`: 24 birim, 15 entegrasyon. `--update-baseline`: yalnızca `TicketService.create` 0/18 → 14/18, düşen değer yok. Ajan yerelde 4 kuralı da geçti.
