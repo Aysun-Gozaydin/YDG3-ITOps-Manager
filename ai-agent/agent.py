@@ -2,7 +2,8 @@
 """AI test ajanı, 6a: kural denetimi (yalnızca Python standart kütüphanesi).
 
 Girdiler: birleşik JaCoCo raporu, git farkı (<base>..HEAD), kritik metotlar ve kayıtlı dal kapsamları (JSON).
-Aşamayı durduran kararı bu kurallar verir; model (Ollama) yalnızca açıklar ve öneri yapar (sonraki parça).
+Aşamayı durduran kararı bu kurallar verir. Model (Ollama, advisor.py) yalnızca kuralların bulduğu sorunlar ve
+azalan assert uyarıları için riski açıklar ve test senaryosu önerir; çıkış kodunu hiçbir durumda değiştirmez.
 
   Kural 1: Artık çalışmayan test varsa (silinmiş, yoruma alınmış veya @Disabled; E2E dahil) aşama kalır.
            Bir test dosyasındaki assert sayısı azaldıysa yalnızca uyarı verilir.
@@ -11,7 +12,8 @@ Aşamayı durduran kararı bu kurallar verir; model (Ollama) yalnızca açıklar
   Kural 4: Kritik bir metot hiç test edilmemişse (veya raporda yoksa) aşama kalır.
 
 Kullanım:
-  python3 ai-agent/agent.py --base <commit>     denetim; dosyaya yazmaz
+  python3 ai-agent/agent.py --base <commit>     denetim + AI önerisi; Markdown rapor: --out (varsayılan aşağıda)
+  python3 ai-agent/agent.py --base <commit> --no-ai   yalnızca kurallar
   python3 ai-agent/agent.py --update-baseline   kayıtlı değerleri rapordan günceller (yalnızca elle)
 Çıkış kodu: 0 sorun yok, 1 sorun var, 2 ajan çalışamadı (rapor yok, commit yok, JSON bozuk).
 """
@@ -21,11 +23,18 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from collections import namedtuple
+from datetime import datetime
 from pathlib import Path
+
+sys.dont_write_bytecode = True   # ai-agent/__pycache__ oluşmasın (Jenkins çalışma alanı dahil)
+import advisor  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REPORT = "backend/target/site/jacoco-merged/jacoco.xml"
 DEFAULT_CONFIG = "ai-agent/critical_methods.json"
+DEFAULT_OUT = "backend/target/ai-agent-rapor.md"
+MAIN_DIR = "backend/src/main/java/"
 TEST_DIR = "backend/src/test/"
 SERVICE_DIR = "backend/src/main/java/com/itops/manager/service/"
 
@@ -39,6 +48,10 @@ ASSERT_CALL = re.compile(r"\bassert\w*\s*\(")
 
 class AgentError(Exception):
     """Ajanın çalışamadığı durum (çıkış kodu 2)."""
+
+
+# text: konsola ve rapora yazılan cümle; subject: modele gönderilecek kaynak (yoksa None)
+Problem = namedtuple("Problem", "text subject")
 
 
 # ---------- Girdiler ----------
@@ -125,7 +138,8 @@ def rule1_tests_no_longer_run(changes, base):
             continue
         running_before = [name for name, runs in test_methods(file_at(base, path)).items() if runs]
         if status == "D":
-            problems.append(f"Test dosyası silinmiş: {path} ({len(running_before)} test)")
+            problems.append(Problem(f"Test dosyası silinmiş: {path} ({len(running_before)} test)",
+                                    {"kind": "test", "path": path, "name": None, "why": "dosya silinmiş"}))
             continue
         source = file_at("HEAD", path)
         now, written = test_methods(source), set(TEST_METHOD.findall(source))
@@ -136,18 +150,20 @@ def rule1_tests_no_longer_run(changes, base):
                 why = "@Disabled ile kapatılmış"
             else:
                 continue
-            problems.append(f"Test artık çalışmıyor ({why}): {class_of(path)}.{name}")
+            problems.append(Problem(f"Test artık çalışmıyor ({why}): {class_of(path)}.{name}",
+                                    {"kind": "test", "path": path, "name": name, "why": why}))
     return problems
 
 
 def warnings_fewer_asserts(changes, base):
-    """Test dosyasında assert sayısı azaldıysa uyarı (aşamayı durdurmaz; sonraki parçada AI yorumlar)."""
+    """Test dosyasında assert sayısı azaldıysa uyarı (aşamayı durdurmaz; AI yorumlar)."""
     warnings = []
     for status, path in changes:
         if path.startswith(TEST_DIR) and path.endswith("Test.java") and status == "M":
             before, after = (len(ASSERT_CALL.findall(strip_comments(file_at(c, path)))) for c in (base, "HEAD"))
             if after < before:
-                warnings.append(f"{class_of(path)}: assert sayısı azaldı ({before} -> {after})")
+                warnings.append(Problem(f"{class_of(path)}: assert sayısı azaldı ({before} -> {after})",
+                                        {"kind": "asserts", "path": path, "before": before, "after": after}))
     return warnings
 
 
@@ -161,9 +177,11 @@ def rule2_untested_new_service_methods(changes, base, coverage):
         for name in sorted(set(PUBLIC_METHOD.findall(strip_comments(file_at("HEAD", path)))) - old):
             key = f"{class_of(path)}.{name}"
             if key not in coverage:
-                problems.append(f"Yeni metot raporda yok (rapor güncel değil mi?): {key}")
+                problems.append(Problem(f"Yeni metot raporda yok (rapor güncel değil mi?): {key}",
+                                        {"kind": "method", "key": key, "path": path}))
             elif coverage[key]["line"][1] == 0:
-                problems.append(f"Yeni service metodu hiç test edilmemiş: {key}")
+                problems.append(Problem(f"Yeni service metodu hiç test edilmemiş: {key}",
+                                        {"kind": "method", "key": key, "path": path}))
     return problems
 
 
@@ -176,8 +194,8 @@ def rule3_critical_coverage_dropped(coverage, critical):
         missed, covered = coverage[key]["branch"]
         total = missed + covered
         if covered * saved["total"] < saved["covered"] * total:
-            problems.append(f"{key} dal kapsamı düştü: kayıtlı {saved['covered']}/{saved['total']}, "
-                            f"şimdi {covered}/{total}")
+            problems.append(Problem(f"{key} dal kapsamı düştü: kayıtlı {saved['covered']}/{saved['total']}, "
+                                    f"şimdi {covered}/{total}", {"kind": "method", "key": key}))
     return problems
 
 
@@ -186,10 +204,11 @@ def rule4_critical_untested(coverage, critical):
     problems = []
     for key in critical:
         if key not in coverage:
-            problems.append(f"Kritik metot raporda yok (adı değişmiş veya silinmiş olabilir): {key}")
+            problems.append(Problem(f"Kritik metot raporda yok (adı değişmiş veya silinmiş olabilir): {key}", None))
         elif coverage[key]["line"][1] == 0:
             line, branch = coverage[key]["line"], coverage[key]["branch"]
-            problems.append(f"{key} hiç test edilmemiş (satır 0/{sum(line)}, dal 0/{sum(branch)})")
+            problems.append(Problem(f"{key} hiç test edilmemiş (satır 0/{sum(line)}, dal 0/{sum(branch)})",
+                                    {"kind": "method", "key": key}))
     return problems
 
 
@@ -197,6 +216,106 @@ def warnings_untested_service_methods(coverage, critical):
     """Kritik olmayan, hiç çalışmamış service metotları: yalnızca uyarı."""
     return sorted(key for key, c in coverage.items()
                   if c["package"].endswith("/service") and c["line"][1] == 0 and key not in critical)
+
+
+# ---------- AI'ye gönderilecek maddeler ----------
+
+def method_code(source, name):
+    """Metodun kaynağı: imza satırından kapanan süslü paranteze kadar (aşırı yüklemede ilki). Bulunamazsa None."""
+    m = re.search(rf"^[ \t]*(?:(?:public|protected|private|static|final|synchronized)\s+)*[\w<>\[\],.? ]+?\s+{name}"
+                  rf"\s*\([^;{{]*\)\s*(?:throws[^{{;]*)?\{{", source, re.M)
+    if not m:
+        return None
+    depth = 0
+    for i in range(m.end() - 1, len(source)):
+        depth += {"{": 1, "}": -1}.get(source[i], 0)
+        if depth == 0:
+            return source[m.start():i + 1]
+    return None
+
+
+def coverage_text(c):
+    """1. turdaki biçim: 'Bu metodu çalıştıran hiçbir test yok (...)' veya 'Kısmen test ediliyor (...)'."""
+    (lm, lc), (bm, bc) = c["line"], c["branch"]
+    if lc == 0:
+        return f"Bu metodu çalıştıran hiçbir test yok (JaCoCo: satır 0/{lm + lc}, dal 0/{bm + bc})."
+    word = "Tamamen" if lm == 0 and bm == 0 else "Kısmen"
+    return f"{word} test ediliyor (JaCoCo: dal {bc}/{bm + bc}, satır {lc}/{lm + lc})."
+
+
+def ai_item(problem, coverage, critical, base):
+    """Sorunu modele gidecek maddeye çevirir. Kaynak bulunamazsa nedeni döner (madde yerine metin)."""
+    sub = problem.subject
+    if sub is None:
+        return "metodun kaynağı bulunamadı"
+    if sub["kind"] == "method":
+        key = sub["key"]
+        class_name, name = key.split(".", 1)
+        path = sub.get("path") or f"{MAIN_DIR}{coverage[key]['package']}/{class_name}.java"
+        code = method_code(file_at("HEAD", path), name)   # 1. turdaki gibi yorumlarıyla
+        if code is None:
+            return f"{name} metodunun kaynağı {path} içinde bulunamadı"
+        saved = critical.get(key, {})
+        cov = coverage_text(coverage[key]) if key in coverage else "JaCoCo raporunda yok."
+        if key in coverage and saved.get("total") and \
+                list(reversed(coverage[key]["branch"])) != [saved["covered"], saved["total"] - saved["covered"]]:
+            cov += f" Kayıtlı dal kapsamı {saved['covered']}/{saved['total']} idi."   # Kural 3: düşüş
+        return {"name": key, "requirement": saved.get("requirement", "Kayıtlı gereksinim yok (yeni metot)."),
+                "coverage": cov, "code": code}
+    if sub["kind"] == "test":
+        source = strip_comments(file_at(base, sub["path"]))
+        code = method_code(source, sub["name"]) if sub["name"] else source
+        title = f"{class_of(sub['path'])}.{sub['name']}" if sub["name"] else class_of(sub["path"])
+        return {"name": f"{title} (test)", "coverage": "Bu test artık çalışmıyor; koruduğu davranış testsiz kalabilir.",
+                "requirement": f"Test {sub['why']}. Kod, testin önceki ({base[:10]}) hâlidir.",
+                "code_title": "Testin önceki kodu", "code": code or source}
+    diff = git("diff", base, "HEAD", "--", sub["path"])
+    return {"name": f"{class_of(sub['path'])} (test dosyası)", "lang": "diff", "code_title": "Değişiklik (git diff)",
+            "requirement": f"Test dosyasındaki assert sayısı {sub['before']} -> {sub['after']} azaldı.",
+            "coverage": "Testler hâlâ çalışıyor, ama daha az şey kontrol ediyor olabilir.", "code": diff}
+
+
+# ---------- Markdown rapor ----------
+
+def cell(text):
+    return str(text).replace("|", "\\|").replace("\n", "<br>")
+
+
+def write_report(out, header, rule_lines, warning_lines, ai):
+    lines = ["# AI Test Ajanı Raporu", "", *header, "", "## Kural sonuçları", "",
+             "Aşamanın kararını yalnızca bu bölüm verir.", "", "| Kural | Sonuç | Ayrıntı |", "|---|---|---|"]
+    lines += [f"| {name} | {'GEÇTİ' if ok else '**KALDI**'} | {cell(text)} |" for name, ok, text in rule_lines]
+    if warning_lines:
+        lines += ["", "**Uyarılar (aşamayı durdurmaz)**", ""] + [w if w.startswith("  - ") else f"- {w}" for w in warning_lines]
+    lines += ["", "## AI önerisi, doğrulanmadı", "",
+              f"> Model `{advisor.MODEL}`, sıcaklık 0, seed 42, `num_ctx` {advisor.NUM_CTX}. Bu bölüm pipeline kararını "
+              "etkilemez. Model yanlış veya uydurma bilgi verebilir; her öneri kodla karşılaştırılmadan kullanılmamalı.", ""]
+    if ai is None:
+        lines.append("Model çağrılmadı: `--no-ai` verildi.")
+    elif not ai["results"]:
+        lines.append("Model çağrılmadı: yorumlanacak sorun yok.")
+    else:
+        if ai["stopped"]:
+            lines += [f"**AI yorumu alınamadı:** {ai['stopped']}", ""]
+        for n, (title, data, reason, info) in enumerate(ai["results"], 1):
+            lines += [f"### {n}. {title}", ""]
+            if info.get("prompt_cut"):
+                lines += [f"*Prompt kısaltıldı: {info['prompt_cut']}.*", ""]
+            if data is None:
+                lines += [f"AI yorumu alınamadı: {reason}.", ""]
+                continue
+            lines += [f"**Risk:** {data['risk_level']} ({info['seconds']} sn, {info['output_tokens']} token)", "",
+                      data["risk_summary"], "", "**Modelin koddan çıkardığı kurallar**", ""]
+            lines += [f"- {r}" for r in data["rules"]] or ["- (yok)"]
+            lines += ["", "**Önerilen test senaryoları**", "", "| Senaryo | Verilen | Ne zaman | Beklenen |",
+                      "|---|---|---|---|"]
+            lines += [f"| {cell(t.get('name', ''))} | {cell(t.get('given', ''))} | {cell(t.get('when', ''))} | "
+                      f"{cell(t.get('then', ''))} |" for t in data["test_scenarios"]]
+            lines.append("")
+        lines += ["", ai["unload"]]
+    path = ROOT / out
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 # ---------- Komutlar ----------
@@ -214,7 +333,7 @@ def update_baseline(report, config):
     print(f"Kayıtlı değerler güncellendi: {config}")
 
 
-def check(base, report, config):
+def check(base, report, config, out, ai_options):
     coverage = load_coverage(report)
     critical = load_config(config)["critical"]
     changes = changed_files(base)
@@ -228,30 +347,75 @@ def check(base, report, config):
         ("Kural 3", "Kritik metotların dal kapsamı düşmedi.", rule3_critical_coverage_dropped(coverage, critical)),
         ("Kural 4", "Kritik metotların hepsi test ediliyor.", rule4_critical_untested(coverage, critical)),
     ]
-    total = 0
+    rule_lines = []
     for name, ok_message, problems in rules:
         if not problems:
             print(f"[GEÇTİ] {name}: {ok_message}")
+            rule_lines.append((name, True, ok_message))
         for problem in problems:
-            print(f"[KALDI] {name}: {problem}")
-        total += len(problems)
+            print(f"[KALDI] {name}: {problem.text}")
+            rule_lines.append((name, False, problem.text))
+    found = [p for _, _, problems in rules for p in problems]
+    # Çıkış kodu burada, model çağrılmadan önce kesinleşir.
+    exit_code = 1 if found else 0
 
-    for warning in warnings_fewer_asserts(changes, base):
-        print(f"Uyarı (aşamayı durdurmaz): {warning}")
+    warning_lines = []
+    fewer_asserts = warnings_fewer_asserts(changes, base)
+    for warning in fewer_asserts:
+        print(f"Uyarı (aşamayı durdurmaz): {warning.text}")
+        warning_lines.append(warning.text)
     warnings = warnings_untested_service_methods(coverage, critical)
     if warnings:
         print(f"Uyarı (aşamayı durdurmaz): kritik olmayan {len(warnings)} service metodu hiç test edilmemiş:")
+        warning_lines.append(f"Kritik olmayan {len(warnings)} service metodu hiç test edilmemiş:")
         by_class = {}
         for key in warnings:
             class_name, method = key.split(".", 1)
             by_class.setdefault(class_name, []).append(method)
         for class_name, methods in by_class.items():
             print(f"  {class_name} ({len(methods)}): {', '.join(methods)}")
-    if total:
-        print(f"Sonuç: {total} sorun, aşama başarısız (çıkış kodu 1).")
-        return 1
-    print("Sonuç: sorun yok (çıkış kodu 0).")
-    return 0
+            warning_lines.append(f"  - {class_name} ({len(methods)}): {', '.join(methods)}")
+    result = (f"Sonuç: {len(found)} sorun, aşama başarısız (çıkış kodu 1)." if found
+              else "Sonuç: sorun yok (çıkış kodu 0).")
+
+    ai = None
+    if ai_options is not None:
+        ai = ai_section(found + fewer_asserts, coverage, critical, base, ai_options)
+        print(f"AI önerisi: {ai['summary']}")
+    header = [f"- Tarih: {datetime.now():%d.%m.%Y %H:%M}",
+              f"- Karşılaştırma: `{base[:10]}..HEAD` ({commits} commit, {len(changes)} dosya)",
+              f"- **{result}**"]
+    try:
+        write_report(out, header, rule_lines, warning_lines, ai)
+        print(f"Rapor: {out}")
+    except OSError as e:                     # rapor yazılamasa da karar kurallarındır
+        print(f"Uyarı: rapor yazılamadı ({e})")
+    print(result)
+    return exit_code
+
+
+def ai_section(selected, coverage, critical, base, options):
+    """Modelin bölümü. Hiçbir hata dışarı çıkmaz; sonuç yalnızca rapora gider."""
+    try:
+        items, results = [], []
+        for problem in selected:
+            item = ai_item(problem, coverage, critical, base)
+            if isinstance(item, str):
+                results.append((problem.text, None, item, {}))
+            else:
+                items.append((problem.text, item))
+        asked = advisor.advise([i for _, i in items], **options)
+        results += [(title, data, reason, info) for (title, _), (_, data, reason, info) in zip(items, asked["results"])]
+        ai = {"results": results, "stopped": asked["stopped"], "unload": asked["unload"]}
+    except Exception as e:
+        ai = {"results": [(p.text, None, f"beklenmeyen hata: {type(e).__name__}: {e}", {}) for p in selected],
+              "stopped": f"beklenmeyen hata: {type(e).__name__}: {e}", "unload": "Model durumu bilinmiyor."}
+    done = sum(1 for _, data, _, _ in ai["results"] if data is not None)
+    ai["summary"] = (f"yorumlanacak sorun yok, model çağrılmadı." if not ai["results"] else
+                     f"{done}/{len(ai['results'])} madde yorumlandı" +
+                     ("" if done == len(ai["results"]) else f"; AI yorumu alınamadı: "
+                      + (ai["stopped"] or next(r for _, d, r, _ in ai["results"] if d is None))) + ". " + ai["unload"])
+    return ai
 
 
 def main():
@@ -260,6 +424,12 @@ def main():
     parser.add_argument("--report", default=DEFAULT_REPORT, help="birleşik JaCoCo XML raporu")
     parser.add_argument("--config", default=DEFAULT_CONFIG, help="kritik metotlar ve kayıtlı dal kapsamları")
     parser.add_argument("--update-baseline", action="store_true", help="kayıtlı değerleri rapordan güncelle")
+    parser.add_argument("--out", default=DEFAULT_OUT, help="Markdown rapor dosyası")
+    parser.add_argument("--no-ai", action="store_true", help="modeli çağırma, yalnızca kurallar")
+    parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
+    parser.add_argument("--ai-max-calls", type=int, default=3, help="en fazla model çağrısı")
+    parser.add_argument("--ai-timeout", type=int, default=180, help="her çağrı için zaman aşımı (sn)")
+    parser.add_argument("--ai-max-tokens", type=int, default=advisor.ANSWER_TOKENS, help="cevap için en fazla token")
     args = parser.parse_args()
     try:
         if args.update_baseline:
@@ -267,7 +437,9 @@ def main():
             return 0
         if not args.base:
             parser.error("--base gerekli (ör. --base HEAD~1)")
-        return check(args.base, args.report, args.config)
+        ai_options = None if args.no_ai else {"url": args.ollama_url, "timeout": args.ai_timeout,
+                                              "max_calls": args.ai_max_calls, "max_tokens": args.ai_max_tokens}
+        return check(args.base, args.report, args.config, args.out, ai_options)
     except AgentError as e:
         print(f"HATA: {e}", file=sys.stderr)
         return 2

@@ -1,53 +1,63 @@
 {
-  "_aciklama": "Kritik metotlar ve kayıtlı dal kapsamları. Değerleri yalnızca 'python3 ai-agent/agent.py --update-baseline' değiştirir; ajan kendiliğinden yazmaz.",
+  "_aciklama": "Kritik metotlar ve kayıtlı dal kapsamları. Değerleri yalnızca 'python3 ai-agent/agent.py --update-baseline' değiştirir; ajan kendiliğinden yazmaz. 'requirement' modele giden prompttaki gereksinim satırıdır (CLAUDE.md'den); --update-baseline ona dokunmaz.",
   "critical": {
     "AssignmentService.assign": {
       "reason": "Zimmet",
+      "requirement": "Zimmet geçmişi koruyan olay modelidir. Teslimde çalışan, cihaz, tarih, fiziksel durum, açıklama, teslim eden ve teslim alan kaydedilir. Zimmet, iade ve devir tek transaction'dır. Bir cihazın aynı anda en fazla bir aktif zimmeti olur.",
       "covered": 3,
       "total": 6
     },
     "AssignmentService.returnAsset": {
       "reason": "İade",
+      "requirement": "İadede tarih, iade eden, iadeyi yapan Admin/BT, fiziksel durum ve hasar açıklaması kaydedilir. İade yetkisi yalnızca Admin ve BT personelindedir. İade tamamlanınca cihaz otomatik AVAILABLE olur; yetkili isterse ayrıca FAULTY yapar. Zimmet, iade ve devir tek transaction'dır.",
       "covered": 1,
       "total": 4
     },
     "AssignmentService.transfer": {
       "reason": "Devir",
+      "requirement": "Devirde cihaz eski çalışandan yeni çalışana geçer; zimmet geçmişi korunur. Zimmet, iade ve devir tek transaction'dır. Bir cihazın aynı anda en fazla bir aktif zimmeti olur. Devri yalnızca Admin ve BT personeli yapabilir.",
       "covered": 4,
       "total": 8
     },
     "AssetService.get": {
       "reason": "Yetki: çalışan başkasının cihazını göremez",
+      "requirement": "Çalışan başkasının cihazını göremez. Çalışan fiyat, maliyet ve satın alma bilgisini görmez. Admin ve BT personeli kurum genelindeki cihazları yönetir.",
       "covered": 3,
       "total": 4
     },
     "TicketService.create": {
       "reason": "Çalışan öncelik belirleyemez",
+      "requirement": "Destek talebi bir cihaza bağlanabilir, zorunlu değildir. Kategoriler: donanım, yazılım, ağ, diğer. Öncelik LOW/MEDIUM/HIGH/CRITICAL; çalışan öncelik belirleyemez. Çalışan talebe yalnızca kendine zimmetli cihazı bağlayabilir.",
       "covered": 0,
       "total": 18
     },
     "TicketService.changeStatus": {
       "reason": "Kapanış açıklaması zorunlu",
+      "requirement": "Talep durumları OPEN/IN_PROGRESS/WAITING/RESOLVED/CLOSED. Her durum değişikliğinde tarih ve kullanıcı kaydedilir. Kapatırken çözüm/kapanış açıklaması zorunludur. Talep yeniden açılamaz.",
       "covered": 11,
       "total": 24
     },
     "AuthService.login": {
       "reason": "Giriş ve geçici kilit",
+      "requirement": "Giriş adı çalışanın e-postasıdır ve küçük harfe çevrilir. 5 hatalı denemede hesap 15 dakika kilitlenir. Pasif kullanıcı giremez; Admin onaylamadan hesap aktif olmaz. Bütün giriş hatalarında aynı genel mesaj verilir.",
       "covered": 12,
       "total": 16
     },
     "PasswordPolicy.validate": {
       "reason": "Parola kuralı",
+      "requirement": "Parola en az 8 karakter, en fazla 72 bayt olmalıdır ve yalnızca boşluktan oluşamaz.",
       "covered": 8,
       "total": 8
     },
     "AssetValidation.validateWarranty": {
       "reason": "Garanti tarihleri",
+      "requirement": "Garanti başlangıç ve bitiş tarihi ya birlikte girilir ya da ikisi de boş bırakılır. Bitiş tarihi başlangıç tarihinden önce olamaz.",
       "covered": 10,
       "total": 10
     },
     "DepartmentService.changeStatus": {
       "reason": "Aktif çalışanı olan departman pasife alınamaz",
+      "requirement": "Departman fiziksel olarak silinmez, pasifleştirilir. Aktif çalışanı olan departman pasife alınamaz.",
       "covered": 5,
       "total": 6
     }
