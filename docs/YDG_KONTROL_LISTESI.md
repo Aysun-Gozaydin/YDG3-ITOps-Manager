@@ -124,7 +124,9 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
 2. 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi ve iki deneme: bir testi silmek, testsiz yeni metot eklemek.
 3. Ardından 6b (senaryo üretme ve çalıştırma) ve 6c (rapor ve log analizi), Ollama ile.
 
-## Yol haritası (22 Aralık - 5 Ocak)
+## Yol haritası (22 Aralık - 1 Ocak; 2-5 Ocak yedek)
+
+Hedef bitiş 1 Ocak (Aysun, 27.12). Tamamlanan adımların tarihleri değiştirilmedi.
 
 | Adım | İş | Hedef tarih | Durum |
 |---|---|---|---|
@@ -136,9 +138,14 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
 | 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | Tamamlandı |
 | 4d | Hata denemesi: bozuk kodda pipeline'ın durduğunun kanıtlanması | 25 Aralık | Tamamlandı |
 | 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | Tamamlandı |
-| 6 | AI test ajanı: 6a eksik testler, 6b senaryolar, 6c rapor ve log analizi | 1-2 Ocak | |
-| 7 | Deploy, sağlık kontrolü, ngrok ile webhook | 3 Ocak | |
-| 8 | README, sunum notları, sunum provası | 4-5 Ocak | |
+| 6a | AI test ajanı: eksik testler (kurallar, model, Jenkinsfile'da "AI Agent Test") | 27 Aralık | Sürüyor |
+| 6b | AI test ajanı: senaryo üretme ve çalıştırma | 28 Aralık | |
+| 6c | AI test ajanı: rapor ve log analizi | 29 Aralık | |
+| 7 | Deploy, sağlık kontrolü, ngrok ile webhook | 29 Aralık | |
+| 8a | Boş gün ya da README | 30 Aralık | |
+| 8b | Belgeler ve duyurudaki 26 maddenin kontrolü | 31 Aralık | |
+| 8c | Sunum provası | 1 Ocak | |
+| – | Yedek | 2-5 Ocak | |
 
 ## Adım 1 test tasarımı: parola kuralı
 
