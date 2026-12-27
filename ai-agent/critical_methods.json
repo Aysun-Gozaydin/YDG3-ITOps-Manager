@@ -41,8 +41,10 @@
     "TicketService.create": {
       "reason": "Çalışan öncelik belirleyemez",
       "requirement": "Destek talebi bir cihaza bağlanabilir, zorunlu değildir. Kategoriler: donanım, yazılım, ağ, diğer. Öncelik LOW/MEDIUM/HIGH/CRITICAL; çalışan öncelik belirleyemez. Çalışan talebe yalnızca kendine zimmetli cihazı bağlayabilir.",
-      "tests": [],
-      "covered": 0,
+      "tests": [
+        "TicketCreateApiTest"
+      ],
+      "covered": 14,
       "total": 18
     },
     "TicketService.changeStatus": {
