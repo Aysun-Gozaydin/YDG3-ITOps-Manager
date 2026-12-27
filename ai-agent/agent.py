@@ -262,17 +262,26 @@ def ai_item(problem, coverage, critical, base):
             cov += f" Kayıtlı dal kapsamı {saved['covered']}/{saved['total']} idi."   # Kural 3: düşüş
         return {"name": key, "requirement": saved.get("requirement", "Kayıtlı gereksinim yok (yeni metot)."),
                 "coverage": cov, "code": code}
+    requirement = tested_requirements(class_of(sub["path"]), critical)
     if sub["kind"] == "test":
         source = strip_comments(file_at(base, sub["path"]))
         code = method_code(source, sub["name"]) if sub["name"] else source
         title = f"{class_of(sub['path'])}.{sub['name']}" if sub["name"] else class_of(sub["path"])
-        return {"name": f"{title} (test)", "coverage": "Bu test artık çalışmıyor; koruduğu davranış testsiz kalabilir.",
-                "requirement": f"Test {sub['why']}. Kod, testin önceki ({base[:10]}) hâlidir.",
+        return {"name": f"{title} (test)", "requirement": requirement,
+                "coverage": f"Bu test {sub['why']}; artık çalışmıyor. Kod, testin önceki ({base[:10]}) hâlidir.",
                 "code_title": "Testin önceki kodu", "code": code or source}
     diff = git("diff", base, "HEAD", "--", sub["path"])
     return {"name": f"{class_of(sub['path'])} (test dosyası)", "lang": "diff", "code_title": "Değişiklik (git diff)",
-            "requirement": f"Test dosyasındaki assert sayısı {sub['before']} -> {sub['after']} azaldı.",
-            "coverage": "Testler hâlâ çalışıyor, ama daha az şey kontrol ediyor olabilir.", "code": diff}
+            "requirement": requirement,
+            "coverage": f"Test dosyasındaki assert sayısı {sub['before']} -> {sub['after']} azaldı; testler çalışıyor, "
+                        "ama daha az şey kontrol ediyor olabilir.", "code": diff}
+
+
+def tested_requirements(test_class, critical):
+    """Test sınıfının bağlı olduğu kritik metotların gereksinimleri ('tests' alanı); eşleşme yoksa 'kayıtlı değil'."""
+    found = [f"{key}: {c['requirement']}" for key, c in critical.items()
+             if test_class in c.get("tests", []) and c.get("requirement")]
+    return " ".join(found) if found else f"Kayıtlı gereksinim yok ({test_class} hiçbir kritik metoda bağlı değil)."
 
 
 # ---------- Markdown rapor ----------

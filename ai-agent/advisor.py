@@ -20,7 +20,7 @@ MODEL = "qwen3:4b-instruct"
 NUM_CTX = 4096
 ANSWER_TOKENS = 2048                       # cevap için ayrılan yer
 PROMPT_TOKENS = NUM_CTX - ANSWER_TOKENS    # prompt için kalan yer
-# 1. turda prompt'ta karakter başına 3,56-3,65 token ölçüldü. Kod ve diff daha yoğun olabileceği için 3 alındı;
+# 1. turda prompt'ta token başına 3,56-3,65 karakter ölçüldü. Kod ve diff token başına daha az karakter tutabileceği için 3 alındı;
 # sistem mesajı ve sohbet şablonu için 300 token ayrıldı. Kullanıcı mesajı bu sınırı geçmez.
 USER_MAX_CHARS = (PROMPT_TOKENS - 300) * 3
 
