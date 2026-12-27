@@ -1,4 +1,4 @@
-// YDG CI hattı: Checkout → Build → Unit Test → Run → Integration Test → E2E Test.
+// YDG CI hattı: Checkout → Build → Unit Test → Run → Integration Test → E2E Test → AI Agent Test.
 // Bir aşama başarısız olursa sonraki aşamalar çalışmaz.
 pipeline {
     agent any
@@ -23,7 +23,12 @@ pipeline {
     stages {
         stage('Checkout') {
             steps {
-                checkout scm
+                script {
+                    // skipDefaultCheckout açıkken GIT_* değişkenleri kendiliğinden dolmaz; checkout'un döndürdüğü
+                    // haritadan alınır. AI ajanı bu commit'ten bu yana olan değişiklikleri denetler.
+                    def scmVars = checkout scm
+                    env.AI_BASE = scmVars.GIT_PREVIOUS_SUCCESSFUL_COMMIT ?: ''
+                }
             }
         }
 
@@ -116,6 +121,46 @@ pipeline {
                 // Test kalırsa ekran görüntüleri build'e eklensin; görüntü yoksa hata vermesin.
                 unsuccessful {
                     archiveArtifacts artifacts: 'backend/target/e2e-screenshots/*.png', allowEmptyArchive: true
+                }
+            }
+        }
+
+        stage('AI Agent Test') {
+            // Kararı kurallar verir (ai-agent/agent.py); model yalnızca rapora açıklama ve öneri yazar.
+            // Ollama kapalıysa veya cevap vermezse kurallar yine karar verir.
+            // Ajanın en kötü süresi 3 çağrı x 180 sn; sınır rapor üretimi ve model yüklemesi için pay bırakır.
+            options { timeout(time: 15, unit: 'MINUTES') }
+            steps {
+                dir('backend') {
+                    // Birleşik rapor birim ve entegrasyon kapsamının ikisini de içermeli; biri eksikse aşama kalır.
+                    sh 'test -s target/jacoco-unit.exec && test -s target/jacoco-it.exec'
+                    sh 'mvn -B jacoco:merge@merge-results jacoco:report@merged-report'
+                }
+                // 8 GB bellek: model yüklenmeden önce Selenium tarayıcısı durur (E2E bitti).
+                // Konteyner etiketle bulunur: yalnızca ydg-itops projesinin browser servisi; compose parola istemez.
+                sh '''
+                    id=$(docker ps -q --filter label=com.docker.compose.project=ydg-itops --filter label=com.docker.compose.service=browser)
+                    if [ -n "$id" ]; then docker stop "$id" || echo "browser durdurulamadı; aşama devam ediyor"; else echo "browser çalışmıyor; durdurulacak konteyner yok"; fi
+                '''
+                sh '''
+                    if [ -n "$AI_BASE" ]; then
+                        BASE="$AI_BASE"
+                        echo "AI ajanı base: $BASE (son başarılı build)"
+                    else
+                        BASE=HEAD
+                        echo "Önceki başarılı build yok; base=HEAD, git farkı boş: Kural 1 ve 2 bu build'de denetlenmez, Kural 3 ve 4 denetlenir."
+                    fi
+                    python3 ai-agent/agent.py --base "$BASE"
+                '''
+            }
+            post {
+                // Aşama kalsa da rapor build'e eklensin; tarayıcı yeniden başlasın.
+                always {
+                    archiveArtifacts artifacts: 'backend/target/ai-agent-rapor.md', allowEmptyArchive: true
+                    sh '''
+                        id=$(docker ps -aq --filter label=com.docker.compose.project=ydg-itops --filter label=com.docker.compose.service=browser)
+                        if [ -n "$id" ]; then docker start "$id" || echo "browser başlatılamadı"; else echo "browser konteyneri yok; başlatılmadı"; fi
+                    '''
                 }
             }
         }
