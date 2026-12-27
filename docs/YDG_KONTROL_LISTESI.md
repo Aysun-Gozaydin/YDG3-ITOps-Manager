@@ -118,7 +118,9 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
 
 1. AI ajanı 6a hazırlığı: ~~JaCoCo birleşik raporu~~ tamamlandı (26.12; 0.8.16, birim + entegrasyon tek raporda, `target/site/jacoco-merged/`). Kararlar ve kritik metotlar: `docs/AI_AJANI_KARARLARI.md`.
    AI ajanı 6a kural kısmı: ~~`ai-agent/agent.py`~~ tamamlandı (26.12; 4 kural; Kural 1 "artık çalışmayan test": silinmiş, yoruma alınmış, @Disabled; assert azalması uyarı; geçici klonda a-i senaryoları kanıtlandı). Bugün Kural 4 yüzünden kırmızı (`TicketService.create`, Aysun'un kararı).
-   Sırada: 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi (`--base` = son başarılı commit). Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
+   AI ajanı 6a model seçimi: ~~`qwen3:4b-instruct` ve `gemma3:4b` karşılaştırması~~ tamamlandı (26.12; iki tur, önceden yazılan ölçüt; seçilen `qwen3:4b-instruct`, 1. tur promptu, rol açıklaması yok; iki model de zayıf). Ayrıntı: `docs/model-karsilastirma/SONUC.md`, `tur2/SONUC.md`.
+   AI ajanı 6a model bağlantısı: ~~`ai-agent/advisor.py`~~ tamamlandı (27.12; yalnızca kural sorunları ve azalan assert için; 3 çağrı, 180 sn, 2048 token; Markdown rapor; geçici klonda normal, Ollama kapalı, zaman aşımı, bozuk JSON denendi, çıkış kodu dördünde de kurallara göre).
+   Sırada: Jenkinsfile'a "AI Agent Test" aşaması (`--base` = son başarılı commit). Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
 2. 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi ve iki deneme: bir testi silmek, testsiz yeni metot eklemek.
 3. Ardından 6b (senaryo üretme ve çalıştırma) ve 6c (rapor ve log analizi), Ollama ile.
 
