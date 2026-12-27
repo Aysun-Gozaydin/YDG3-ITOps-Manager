@@ -6,6 +6,8 @@ Aşamayı durduran kararı bu kurallar verir. Model (Ollama, advisor.py) yalnız
 azalan assert uyarıları için riski açıklar ve test senaryosu önerir; çıkış kodunu hiçbir durumda değiştirmez.
 
   Kural 1: Artık çalışmayan test varsa (silinmiş, yoruma alınmış veya @Disabled; E2E dahil) aşama kalır.
+           Bilinçli silme ai-agent/accepted_removals.json'a gerekçeyle yazılır; kayıt yalnızca bu aralıkta
+           eklenmişse geçerlidir (eski kayıt yeni bir silmeyi gizlemez).
            Bir test dosyasındaki assert sayısı azaldıysa yalnızca uyarı verilir.
   Kural 2: service paketine eklenen yeni public metot hiç test edilmemişse aşama kalır.
   Kural 3: Kritik bir metodun dal kapsamı kayıtlı değerin altına düştüyse aşama kalır.
@@ -33,6 +35,8 @@ import advisor  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_REPORT = "backend/target/site/jacoco-merged/jacoco.xml"
 DEFAULT_CONFIG = "ai-agent/critical_methods.json"
+DEFAULT_ACCEPTED = "ai-agent/accepted_removals.json"
+ACCEPTED_FIELDS = ("test", "reason", "by", "date")
 DEFAULT_OUT = "backend/target/ai-agent-rapor.md"
 MAIN_DIR = "backend/src/main/java/"
 TEST_DIR = "backend/src/test/"
@@ -84,6 +88,51 @@ def load_config(config):
         return json.loads((ROOT / config).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as e:
         raise AgentError(f"Kritik metot dosyası okunamadı: {config} ({e})")
+
+
+def load_accepted(path, base):
+    """Kabul listesi. Eksik alanlı kayıt AgentError (çıkış 2). Her kayda 'old' eklenir: base'deki listede
+    birebir aynısı varsa True (eski kayıt; yeni bir silmeyi kabul etmez)."""
+    file = ROOT / path
+    if not file.is_file():
+        return []
+    try:
+        entries = json.loads(file.read_text(encoding="utf-8")).get("accepted", [])
+    except (OSError, json.JSONDecodeError, AttributeError) as e:
+        raise AgentError(f"Kabul listesi okunamadı: {path} ({e})")
+    for n, entry in enumerate(entries, 1):
+        empty = [f for f in ACCEPTED_FIELDS if not isinstance(entry, dict) or not str(entry.get(f) or "").strip()]
+        if empty:
+            raise AgentError(f"Kabul listesinde geçersiz kayıt (#{n}, {path}): boş alan: {', '.join(empty)}. "
+                             "Test, neden, kabul eden ve tarih zorunludur.")
+    try:
+        before = json.loads(file_at(base, path)).get("accepted", [])
+    except (AgentError, json.JSONDecodeError, AttributeError):
+        before = []                          # base'de liste yok veya okunamıyor: bütün kayıtlar yeni
+    old = [{f: e.get(f) for f in ACCEPTED_FIELDS} for e in before if isinstance(e, dict)]
+    return [dict(e, old={f: e[f] for f in ACCEPTED_FIELDS} in old) for e in entries]
+
+
+def split_accepted(problems, accepted):
+    """Kural 1 sorunlarını kabul edilen ve kalan diye ayırır; karşılığı olmayan kayıtlar için uyarı üretir."""
+    kept, taken, used = [], [], set()
+    for p in problems:
+        sub = p.subject
+        name = f"{class_of(sub['path'])}.{sub['name']}" if sub["name"] else class_of(sub["path"])
+        match = [i for i, e in enumerate(accepted) if e["test"] == name]
+        used.update(match)
+        new = [accepted[i] for i in match if not accepted[i]["old"]]
+        if new:
+            e = new[0]
+            taken.append(f"{p.text} — {e['reason']} ({e['by']}, {e['date']})")
+        elif match:
+            kept.append(p._replace(text=p.text + " (kabul kaydı eski: son başarılı build'de de vardı, bu silmeyi "
+                                                  "kapsamaz; yeniden kabul için yeni tarihli kayıt gerekir)"))
+        else:
+            kept.append(p)
+    unused = [f"Kabul kaydı artık gerekli değil, listeden çıkar: {e['test']} ({e['by']}, {e['date']})"
+              for i, e in enumerate(accepted) if i not in used]
+    return kept, taken, unused
 
 
 def git(*args):
@@ -293,7 +342,7 @@ def cell(text):
 def write_report(out, header, rule_lines, warning_lines, ai):
     lines = ["# AI Test Ajanı Raporu", "", *header, "", "## Kural sonuçları", "",
              "Aşamanın kararını yalnızca bu bölüm verir.", "", "| Kural | Sonuç | Ayrıntı |", "|---|---|---|"]
-    lines += [f"| {name} | {'GEÇTİ' if ok else '**KALDI**'} | {cell(text)} |" for name, ok, text in rule_lines]
+    lines += [f"| {name} | {status} | {cell(text)} |" for name, status, text in rule_lines]
     if warning_lines:
         lines += ["", "**Uyarılar (aşamayı durdurmaz)**", ""] + [w if w.startswith("  - ") else f"- {w}" for w in warning_lines]
     lines += ["", "## AI önerisi, doğrulanmadı", "",
@@ -342,33 +391,41 @@ def update_baseline(report, config):
     print(f"Kayıtlı değerler güncellendi: {config}")
 
 
-def check(base, report, config, out, ai_options):
+def check(base, report, config, out, ai_options, accepted_path=DEFAULT_ACCEPTED):
     coverage = load_coverage(report)
     critical = load_config(config)["critical"]
     changes = changed_files(base)
+    accepted = load_accepted(accepted_path, base)
     commits = git("rev-list", "--count", f"{base}..HEAD").strip()
     print("AI test ajanı: kural denetimi")
     print(f"Karşılaştırma: {base[:10]}..HEAD ({commits} commit, {len(changes)} dosya)")
 
+    rule1, taken, unused = split_accepted(rule1_tests_no_longer_run(changes, base), accepted)
     rules = [
-        ("Kural 1", "Çalışmayı bırakan test yok.", rule1_tests_no_longer_run(changes, base)),
+        ("Kural 1", "Çalışmayı bırakan test yok" + (" (kabul edilenler dışında)." if taken else "."), rule1),
         ("Kural 2", "Testsiz yeni service metodu yok.", rule2_untested_new_service_methods(changes, base, coverage)),
         ("Kural 3", "Kritik metotların dal kapsamı düşmedi.", rule3_critical_coverage_dropped(coverage, critical)),
         ("Kural 4", "Kritik metotların hepsi test ediliyor.", rule4_critical_untested(coverage, critical)),
     ]
     rule_lines = []
+    for text in taken:
+        print(f"[KABUL] Kural 1: {text}")
+        rule_lines.append(("Kural 1", "KABUL", text))
     for name, ok_message, problems in rules:
         if not problems:
             print(f"[GEÇTİ] {name}: {ok_message}")
-            rule_lines.append((name, True, ok_message))
+            rule_lines.append((name, "GEÇTİ", ok_message))
         for problem in problems:
             print(f"[KALDI] {name}: {problem.text}")
-            rule_lines.append((name, False, problem.text))
+            rule_lines.append((name, "**KALDI**", problem.text))
     found = [p for _, _, problems in rules for p in problems]
     # Çıkış kodu burada, model çağrılmadan önce kesinleşir.
     exit_code = 1 if found else 0
 
     warning_lines = []
+    for text in unused:
+        print(f"Uyarı (aşamayı durdurmaz): {text}")
+        warning_lines.append(text)
     fewer_asserts = warnings_fewer_asserts(changes, base)
     for warning in fewer_asserts:
         print(f"Uyarı (aşamayı durdurmaz): {warning.text}")
@@ -434,6 +491,7 @@ def main():
     parser.add_argument("--config", default=DEFAULT_CONFIG, help="kritik metotlar ve kayıtlı dal kapsamları")
     parser.add_argument("--update-baseline", action="store_true", help="kayıtlı değerleri rapordan güncelle")
     parser.add_argument("--out", default=DEFAULT_OUT, help="Markdown rapor dosyası")
+    parser.add_argument("--accepted", default=DEFAULT_ACCEPTED, help="bilinçli silinen testlerin kabul listesi")
     parser.add_argument("--no-ai", action="store_true", help="modeli çağırma, yalnızca kurallar")
     parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--ai-max-calls", type=int, default=3, help="en fazla model çağrısı")
@@ -448,7 +506,7 @@ def main():
             parser.error("--base gerekli (ör. --base HEAD~1)")
         ai_options = None if args.no_ai else {"url": args.ollama_url, "timeout": args.ai_timeout,
                                               "max_calls": args.ai_max_calls, "max_tokens": args.ai_max_tokens}
-        return check(args.base, args.report, args.config, args.out, ai_options)
+        return check(args.base, args.report, args.config, args.out, ai_options, args.accepted)
     except AgentError as e:
         print(f"HATA: {e}", file=sys.stderr)
         return 2

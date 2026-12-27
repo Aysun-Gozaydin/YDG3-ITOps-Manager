@@ -1,0 +1,4 @@
+{
+  "_aciklama": "Bilinçli silinen veya kapatılan testler. Kural 1 bir kaydı yalnızca son başarılı build'den sonra eklendiyse kabul eder; eski kayıt yeni bir silmeyi gizlemez. test: 'Sınıf.metot' veya silinen dosya için 'Sınıf'. reason, by, date zorunlu; boşsa ajan çıkış kodu 2 verir. Karşılığı kalmayan kayıt için ajan 'listeden çıkar' uyarısı verir.",
+  "accepted": []
+}
