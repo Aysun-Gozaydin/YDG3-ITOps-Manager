@@ -126,10 +126,13 @@ pipeline {
         }
 
         stage('AI Agent Test') {
-            // Kararı kurallar verir (ai-agent/agent.py); model yalnızca rapora açıklama ve öneri yazar.
-            // Ollama kapalıysa veya cevap vermezse kurallar yine karar verir.
-            // Ajanın en kötü süresi 3 çağrı x 180 sn; sınır rapor üretimi ve model yüklemesi için pay bırakır.
-            options { timeout(time: 15, unit: 'MINUTES') }
+            // 6a (ai-agent/agent.py): testsiz kodu bulur. Kararı kurallar verir; model yalnızca rapora öneri yazar.
+            // 6b (ai-agent/scenarios.py): model gereksinimden senaryo üretir, Run aşamasında açılan API'de denenir.
+            //     Hattı yalnızca API'nin 5xx vermesi veya ajanın çalışamaması durdurur; beklenti uyuşmazlığı
+            //     raporda "insan kontrol etmeli" olarak kalır.
+            // Ollama kapalıysa 6a'nın kuralları yine karar verir, 6b senaryo çalıştırmadığını raporun başına yazar.
+            // Olağan süre birkaç dakika (6a en fazla 3, 6b 6 model çağrısı; her çağrı en çok 180 sn).
+            options { timeout(time: 25, unit: 'MINUTES') }
             steps {
                 dir('backend') {
                     // Birleşik rapor birim ve entegrasyon kapsamının ikisini de içermeli; biri eksikse aşama kalır.
@@ -152,11 +155,17 @@ pipeline {
                     fi
                     python3 ai-agent/agent.py --base "$BASE"
                 '''
+                // 6b: yukarıdaki 6a adımı kalırsa bu adım çalışmaz, hat hemen durur.
+                // Parola yalnızca bu adımda tanımlıdır; Jenkins günlükte **** olarak gizler.
+                withCredentials([string(credentialsId: 'ydg-e2e-password', variable: 'E2E_PASSWORD')]) {
+                    sh 'python3 ai-agent/scenarios.py'
+                }
             }
             post {
-                // Aşama kalsa da rapor build'e eklensin; tarayıcı yeniden başlasın.
+                // Aşama kalsa da raporlar build'e eklensin; tarayıcı yeniden başlasın.
+                // 6a kaldıysa 6b raporu oluşmaz; allowEmptyArchive bu yüzden açık.
                 always {
-                    archiveArtifacts artifacts: 'backend/target/ai-agent-rapor.md', allowEmptyArchive: true
+                    archiveArtifacts artifacts: 'backend/target/ai-agent-rapor.md, backend/target/ai-agent-senaryolar.md', allowEmptyArchive: true
                     sh '''
                         id=$(docker ps -aq --filter label=com.docker.compose.project=ydg-itops --filter label=com.docker.compose.service=browser)
                         if [ -n "$id" ]; then docker start "$id" || echo "browser başlatılamadı"; else echo "browser konteyneri yok; başlatılmadı"; fi
