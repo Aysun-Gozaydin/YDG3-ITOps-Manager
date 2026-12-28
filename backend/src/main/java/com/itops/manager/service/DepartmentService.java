@@ -86,10 +86,6 @@ public class DepartmentService {
         return DepartmentResponse.from(department);
     }
 
-    public boolean isActive(Integer departmentId) {
-        return load(departmentId).isActive();
-    }
-
     /** Çalışan oluşturma/taşıma için: departman var ve aktif olmalı. */
     Department loadActive(Integer departmentId) {
         Department department = departmentRepository.findById(departmentId)
