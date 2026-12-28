@@ -16,7 +16,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
 | Integration Test | Katman, veritabanı ve API etkileşimi | Var | 4 dosya, 11 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
 | E2E Test | Selenium ile kullanıcı senaryoları | Var | 3 dosya, 4 test (`*E2ETest`); Docker'daki Chromium'da koşar, kalan testin ekran görüntüsü build'e eklenir. Jenkins'te E2E Test aşamasında 4/4 (26.12) |
-| AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Yok | Adım 6 |
+| AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Kısmen | 6a var (eksik testleri bulma, Jenkins'te "AI Agent Test" aşaması); 6b yazıldı (`ai-agent/scenarios.py`, yerelde çalışıyor, Jenkins'e eklenecek); 6c sırada |
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
 | Genel | Hata olursa sonraki aşamaya geçilmez | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı |
 
@@ -41,10 +41,10 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | E2E Test | Web arayüzü işlemlerinin otomatik testi | Var | Form doldurma, sihirbaz, sekme, arama, çekmece ve pencere işlemleri; seçiciler `data-testid`, `role`, `href` |
 | E2E Test | Selenium ile tarayıcı otomasyonu | Var | `RemoteWebDriver` + `selenium/standalone-chromium`, beklemeler `WebDriverWait`; canlı izleme noVNC, yavaş mod `E2E_SLOW_MS` |
 | E2E Test | İşlemin başından sonuna doğrulanması | Var | Zimmet ve talep testleri birden çok kullanıcıyla giriş → işlem → çıkış → sonucu başka kullanıcının ekranında görme; Jenkins'te E2E Test aşamasında 4/4 (26.12) |
-| AI Agent | Gereksinimleri analiz edip test senaryosu oluşturma | Yok | Adım 6b |
-| AI Agent | Mevcut testleri inceleyip eksikleri bulma | Yok | Adım 6a |
-| AI Agent | Belirlenen senaryoları uygulamada çalıştırma | Yok | Adım 6b |
-| AI Agent | Beklenmeyen davranış ve olası hataların tespiti | Yok | Adım 6b |
+| AI Agent | Gereksinimleri analiz edip test senaryosu oluşturma | Kısmen | 6b: `ai-agent/scenarios.py` yerelde çalışıyor; Jenkins'e eklenecek |
+| AI Agent | Mevcut testleri inceleyip eksikleri bulma | Var | `ai-agent/agent.py`, 4 kural; silinen test (#27) ve testsiz yeni metot (#29) Jenkins'te yakalandı |
+| AI Agent | Belirlenen senaryoları uygulamada çalıştırma | Kısmen | 6b: `ai-agent/scenarios.py` yerelde çalışıyor; Jenkins'e eklenecek |
+| AI Agent | Beklenmeyen davranış ve olası hataların tespiti | Kısmen | 6b: klondaki 5 hatadan 4'ü yakalandı; Jenkins'e eklenecek |
 | AI Agent | Sonuçları analiz edip anlamlı rapor üretme | Yok | Adım 6c |
 | AI Agent | Hatada logları inceleyip olası nedeni değerlendirme | Yok | Adım 6c |
 | Deploy | Uygulamanın otomatik build edilmesi | Yok | Adım 7 |
@@ -122,9 +122,13 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
    AI ajanı 6a model bağlantısı: ~~`ai-agent/advisor.py`~~ tamamlandı (27.12; yalnızca kural sorunları ve azalan assert için; 3 çağrı, 180 sn, 2048 token; Markdown rapor; geçici klonda normal, Ollama kapalı, zaman aşımı, bozuk JSON denendi, çıkış kodu dördünde de kurallara göre).
    AI ajanı 6a Jenkins aşaması: "AI Agent Test" Jenkinsfile'a eklendi (27.12; Jenkins'tekine benzer `.env`'siz ortamda yerelde denendi). **Jenkins'te görüldü (#25, 27.12):** aşama beklendiği gibi yalnızca Kural 4 (`TicketService.create`) ile kaldı. (#24'te E2E'deki beklemesiz `type()` yüzünden atlanmıştı; düzeltildi.) Kabul listesi (`ai-agent/accepted_removals.json`) eklendi.
    `TicketCreateApiTest` (27.12): 4 test (K1-K4) geçti; geçici klonda öncelik kontrolü kaldırılınca K2, cihaz kontrolü kaldırılınca K3 kaldı. `mvn clean verify`: 24 birim, 15 entegrasyon. `--update-baseline`: yalnızca `TicketService.create` 0/18 → 14/18, düşen yok. Ajan yerelde 4 kuralı geçti.
-   Sırada: Jenkins'te AI Agent Test'in yeşil görülmesi; ardından iki deneme (bir testi silmek, testsiz yeni metot eklemek). Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
-2. 6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi ve iki deneme: bir testi silmek, testsiz yeni metot eklemek.
-3. Ardından 6b (senaryo üretme ve çalıştırma) ve 6c (rapor ve log analizi), Ollama ile.
+   **Jenkins'te yeşil görüldü (#26):** 7 aşamanın tamamı geçti (AI Agent Test dahil), Test Result'ta 43 test (24 birim, 15 entegrasyon, 4 E2E).
+   **Prova 1, test silme: tamamlandı.** `LoginLockTest.g1_shouldStayOpenAfterFourWrongPasswords` silindi; #27'de testler geçti (42 test), AI Agent Test yalnızca Kural 1 ile kaldı. Silme `git revert` ile geri alındı; #28 yeşil (43 test, 4 kural geçti).
+   **Prova 2, testsiz yeni metot: tamamlandı.** `DepartmentService.isActive` eklendi; #29'da testler geçti (43 test), AI Agent Test yalnızca Kural 2 ile kaldı. Ekleme `git revert` ile geri alındı; #30 yeşil (43 test, 4 kural geçti).
+   6a tamamlandı. Python, yalnızca standart kütüphane. JaCoCo raporu ve git farkından testsiz metotları çıkarır; kritik veya yeni metot testsizse aşama kalır.
+2. ~~6a'nın Jenkinsfile'a "AI Agent Test" aşaması olarak eklenmesi ve iki deneme~~ tamamlandı (28.12).
+3. AI ajanı 6b: ~~`ai-agent/scenarios.py`~~ yazıldı ve geçici klonda denendi (28.12). İlk sürüm 1/4, ikinci sürüm (işlem başına çağrı) 4/5 hata yakaladı; sağlam uygulamada 3 yanlış alarm, üçü de modelin yanlışı. Yakalanmayan öncelik hatasını `TicketCreateApiTest` K2 koruyor. BT rolü denenmedi (63 birleşimden 17'si denendi); rapor bunu yazıyor. Ayrıntı: `docs/AI_AJANI_KARARLARI.md`, "6b" bölümü.
+   Sırada: 6b'nin Jenkinsfile'daki "AI Agent Test" aşamasına eklenmesi (süre sınırı da gözden geçirilecek); ardından 6c (rapor ve log analizi).
 
 ## Yol haritası (22 Aralık - 1 Ocak; 2-5 Ocak yedek)
 
@@ -140,8 +144,8 @@ Hedef bitiş 1 Ocak (Aysun, 27.12). Tamamlanan adımların tarihleri değiştiri
 | 4c | docker compose ile DB + API + Web; pipeline'da Run ve Integration Test | 28-29 Aralık | Tamamlandı |
 | 4d | Hata denemesi: bozuk kodda pipeline'ın durduğunun kanıtlanması | 25 Aralık | Tamamlandı |
 | 5 | 3 Selenium testi ve pipeline'a eklenmesi | 30-31 Aralık | Tamamlandı |
-| 6a | AI test ajanı: eksik testler (kurallar, model, Jenkinsfile'da "AI Agent Test") | 27 Aralık | Sürüyor |
-| 6b | AI test ajanı: senaryo üretme ve çalıştırma | 28 Aralık | |
+| 6a | AI test ajanı: eksik testler (kurallar, model, Jenkinsfile'da "AI Agent Test") | 27 Aralık | Tamamlandı |
+| 6b | AI test ajanı: senaryo üretme ve çalıştırma | 28 Aralık | Sürüyor (Jenkins'e eklenecek) |
 | 6c | AI test ajanı: rapor ve log analizi | 29 Aralık | |
 | 7 | Deploy, sağlık kontrolü, ngrok ile webhook | 29 Aralık | |
 | 8a | Boş gün ya da README | 30 Aralık | |

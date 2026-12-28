@@ -120,3 +120,17 @@ Kayıt biçimi:
 5. *Bütün alanlar doluysa talep oluşur ve alanlar doğru doldurulur*: belirsiz (kullanıcı çalışansa öncelik dolu olunca 403 olur; beklenen değer yok). Ayrıca test edilmedi; oluşma ve gereksinimdeki alanlar K1 ve K4'te kontrol ediliyor.
 
 **Sonuç:** 4/4 geçti; ret testlerinde Service'in mesajları kontrol edildi (Spring Security'nin 403 mesajı farklı). MEDIUM'un gereksinim belgesinde yazılı kaynağı yok; testte kaynak olarak veritabanı tasarımı (`database/01_schema.sql`, `DEFAULT 'MEDIUM'`) yazıldı (Aysun'un kararı). Geçici klonda öncelik kontrolü kaldırılınca K2, cihaz kontrolü kaldırılınca K3 kaldı (`expected: <403> but was: <201>`). `mvn clean verify`: 24 birim, 15 entegrasyon. `--update-baseline`: yalnızca `TicketService.create` 0/18 → 14/18, düşen değer yok. Ajan yerelde 4 kuralı da geçti.
+
+---
+
+## 8. AI ajanının gereksinimden senaryo üretip denemesi (28.12.2026)
+
+**Önceki durum:** Ajanın 6a kısmı Jenkins'te çalışıyordu: silinen testi (#27, Kural 1) ve testsiz yeni metodu (#29, Kural 2) yakaladı. Ancak duyurudaki "gereksinimden senaryo oluşturma, uygulamada çalıştırma, beklenmeyen davranışı bulma" maddeleri yoktu.
+
+**Amaç:** Modelin gereksinimden senaryo üretmesi ve bunların çalışan API'de denenmesi; modelin yanılmasının hattı yanlış yere durdurmaması; gerçek bir hatayı yakalayıp yakalamadığının ölçülmesi.
+
+**Prompt:**
+
+> 6b'yi yaz: ajan zimmet, talep ve yetki gereksinimlerinden senaryo üretsin, `localhost:18080`'deki uygulamada denesin. Model kaynak kod görmesin; serbest kod veya URL yazmasın, sabit işlem ve rol listesinden seçip JSON üretsin. Geçersiz senaryo çalıştırılmasın, nedeni raporda yazsın. Her gereksinim cümlesinin kaynağını göster. Yalnızca 400, 403 ve 409 RED sayılsın; 401 ve 404 "beklenmeyen cevap, insan kontrol etmeli" olsun. Uyuşmazlık hattı durdurmasın, 5xx durdursun. Yalnızca Python standart kütüphanesi. Geçici klonda hataları tek tek açıp yakalanıp yakalanmadığını göster; bunu Jenkins boşken yap, sonra ana uygulamayı geri aç. Sonuca göre prompt'u ayarlama. Denenmeyen rol ve durumları da raporda bilgi olarak listele.
+
+**Sonuç:** `ai-agent/scenarios.py` yazıldı. İlk sürüm (gereksinim başına çağrı) 4 hatadan 1'ini yakaladı. Çağrı işlem başına yapılınca, biri önceden seçilmiş yeni hata olmak üzere 5 hatadan 4'ü yakalandı. Bedeli: sağlam uygulamada 3 yanlış alarm; üçü de modelin yanlış beklentisi. Öncelik kontrolünün kaldırılması yakalanmadı, çünkü model kuralı ters anladı; bu kuralı `TicketCreateApiTest` K2 koruyor. BT rolü hiç denenmedi (63 birleşimden 17'si denendi), rapor bunu yazıyor. Ayrıntı: `docs/AI_AJANI_KARARLARI.md`, "6b" bölümü. Jenkins'e henüz eklenmedi.
