@@ -110,3 +110,50 @@ Base'de boş liste. Kararı yalnızca Kural 1 versin diye `TicketService.create`
 | 3 | Aynı silme + `reason` boş kayıt | "Kabul listesinde geçersiz kayıt (#1 …): boş alan: reason" | 2 |
 | 4 | Base = 2'nin commit'i, yalnızca belge değişti | Uyarı: "Kabul kaydı artık gerekli değil, listeden çıkar" | 0 |
 | 5 | Kayıt listede kaldı; g2 geri eklendi (yeşil), sonra yeniden silindi | Kural 1 kaldı: "kabul kaydı eski … bu silmeyi kapsamaz" | 1 |
+
+## 6b: gereksinimden senaryo üretme ve çalıştırma (28.12.2026)
+
+Dosya: `ai-agent/scenarios.py`. Kararlar Aysun'a aittir. Henüz Jenkinsfile'a eklenmedi.
+
+| Karar | Ne seçtik | Neden | Elenen seçenek | Sınırı |
+|---|---|---|---|---|
+| Kapsam | 3 gereksinim (zimmet, talep, yetki), 6 işlem: `cihaz_zimmetle`, `cihaz_iade_al`, `talep_ac`, `talep_kapat`, `cihaz_goruntule`, `konum_degistir` | 1. ve 2. test öncelikleri; küçük ve anlatılabilir | Bütün modüller | Devir, bakım, rapor gibi işlemler denenmez. |
+| Modelin girdisi | Yalnızca gereksinim cümleleri ile sabit işlem, rol ve durum listesi; kaynak kod verilmez. İşlem açıklamaları kimin yapabileceğini söylemez. Her cümlenin belgesi, bölümü ve alıntısı raporda yazar | Beklenen sonuç koddan değil gereksinimden gelmeli; koddaki hata beklentiye taşınmamalı | Kodu da vermek | Model gereksinimi yanlış okuyabilir (kanıttaki 3 yanlış alarm). |
+| Modelin çıktısı | Listeden seçilmiş JSON senaryo; serbest kod ve adres yok. Python yeniden denetler; geçersiz senaryo çalışmaz, nedeni raporda yazar | Modelin yazdığı kodu çalıştırmak güvensiz ve tekrarlanamaz | Modelin test kodu veya URL yazması | Listede olmayan bir durum hiç denenmez. |
+| Çağrı sayısı | İşlem başına bir çağrı, en fazla 3 senaryo (toplam 6 çağrı, 18 senaryo; ölçülen süre yaklaşık 1,5 dk) | Gereksinim başına çağrıda (ilk sürüm) `talep_kapat` hiç seçilmedi | Gereksinim başına 4 senaryo | Rol seçimi modele kalır: BT hiç denenmedi. |
+| Beklenen sonuç | `KABUL` / `RED` | Gereksinim izni söyler, HTTP kodunu söylemez | Kesin HTTP kodu | Yanlış nedenle gelen ret uyumlu sayılır (ilk sürümde c hatası böyle gizlendi). |
+| Gerçek sonuç | 2xx = KABUL; yalnızca 400, 403, 409 = RED. 401, 404 ve diğerleri "beklenmeyen cevap, insan kontrol etmeli" | 401 ve 404 bir iş kuralının reddi değildir | Bütün 4xx'i RED saymak | – |
+| Veri kontrolü | Retten sonra veri değişmemeli, kabulden sonra değişmeli; değilse "beklenmeyen davranış" | Test kuralı: reddedilen işlem veriyi değiştirmez | Yalnızca durum koduna bakmak | Yalnızca cihaz durumu, zimmet, konum ve talep durumu karşılaştırılır. |
+| Hattı ne durdurur | API 5xx: çıkış 1. API'ye ulaşılamaması veya hazırlık isteğinin başarısız olması: çıkış 2. Uyuşmazlık: 0, "insan kontrol etmeli" | Geçerli bir isteğin cevabı 5xx olamaz; bu karar modelin beklentisine bağlı değildir. Uyuşmazlıkta ise model yanılıyor olabilir | Uyuşmazlıkta durdurmak; 5xx'i yalnızca raporlamak | Gerçek bir kural hatası hattı durdurmaz; raporu insan okumalı. Hazırlık sırasındaki 5xx çıkış 2 verir. |
+| Model yoksa | Çıkış 0; raporun başında "6b hiçbir senaryo çalıştırmadı" | 6a ile aynı ilke: model arızası uygulama hatası değildir | Hattı durdurmak; kayıtlı senaryoları kullanmak | Yeşil build, 6b'nin çalıştığını tek başına göstermez. |
+| Hedef adres | Kodda sabit `http://localhost:18080`; parametre yok, yönlendirme ve vekil sunucu izlenmez. Parola `E2E_PASSWORD`'dan | İstekler yalnızca Docker'daki uygulamaya gitsin | Adresi parametre yapmak | Her çalıştırma `AI-...` adlı cihaz ve talepler bırakır; Jenkins'in `down -v` adımı siler. |
+| Denenmeyen durumlar | Python geçerli rol × işlem × durum birleşimlerinden denenmeyenleri listeler; hiç denenmeyen rol en başta. Çıkış kodunu değiştirmez | Modelin neyi atladığı görünsün; "uyumlu" sonucu her şeyin denendiği sanılmasın | Eksikleri Python'un kendisinin denemesi | Listeler, denemez. |
+
+### Kanıt (28.12.2026, geçici klonda; ana kod değişmedi)
+
+Hatalar klonda tek tek açıldı ve 18080'de çalıştırıldı (YDG işleri boşken). Senaryolar sağlam uygulamada bir kez üretildi, her hatada aynen kullanıldı; böylece fark modelden değil uygulamadan gelir. f hatası, ikinci sürümün senaryoları üretilmeden önce seçildi. Sonunda ana uygulamanın imajı geri açıldı (`healthy`).
+
+| Hata | İlk sürüm (gereksinim başına çağrı, 12 senaryo) | İkinci sürüm (işlem başına çağrı, 17 senaryo) |
+|---|---|---|
+| a) `AssetService.get`: sahiplik kontrolü yok | Yakalandı | Yakalandı (çalışan başkasının cihazını gördü, 200) |
+| b) `TicketService.create`: öncelik kontrolü yok | Yakalanmadı (senaryo yok) | **Yakalanmadı** (beklenti ters) |
+| c) Çalışana zimmetleme yetkisi açık | Yakalanmadı (cihaz zaten zimmetliydi, yine reddedildi) | Yakalandı (201) |
+| d) `AssetService.addLocation` 500 veriyor | Yakalanmadı (konumu yalnızca çalışan denedi, 403) | Yakalandı (çıkış 1) |
+| f) Açıklamasız talep kapatılabiliyor | Denenmedi (sonradan eklendi) | Yakalandı (200) |
+| **Toplam** | **1/4** | **4/5** |
+
+**Sağlam uygulamada yanlış alarm:** ilk sürümde 0, ikinci sürümde 3. Üçü elle incelendi; üçünde de uygulama doğru, modelin beklentisi yanlış:
+
+| Senaryo | Model | Uygulama | Gereksinim |
+|---|---|---|---|
+| Çalışan, öncelikli talep, kendi cihazı | KABUL | 403 | Çalışan öncelik belirleyemez (`VERITABANI_TASARIMI.md` bölüm 4) |
+| Çalışan, öncelikli talep, boştaki cihaz | KABUL | 403 | Aynı kural; ayrıca cihaz ona zimmetli değil (`CLAUDE.md` 7c) |
+| Çalışan, açıklamalı talep kapatma | KABUL | 403 | Talebi Admin ve BT personeli kapatır (`CLAUDE.md` bölüm 2) |
+
+Bir senaryo geçersiz sayıldı: aynı işlem ikinci kez yazılmıştı.
+
+**b neden yakalanmadı:** Model "çalışan öncelik gönderirse KABUL" bekledi. Hata varken uygulama da kabul ettiği için ilk senaryo "Uyumlu" göründü: modelin yanlışı ile uygulamanın hatası birbirini örttü. Bu kuralı `TicketCreateApiTest` K2 korur (öncelik kontrolü kaldırılınca K2 kaldı, 27.12). 6b, JUnit testlerinin yerine geçmez.
+
+**BT rolü hiç denenmedi:** 63 geçerli birleşimin 17'si denendi. Örneğin "BT personeli konum değiştiremez" kuralı 6b'de sınanmadı; raporun "Denenmeyen durumlar" bölümü bunu gösterir.
+
+**Neden burada durduk:** Prompt'u b yakalanana kadar değiştirmek, sonucu bilinen hataya göre ayar yapmak olurdu ve yakalama oranını olduğundan iyi gösterirdi (Aysun'un kararı).

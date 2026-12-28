@@ -195,7 +195,7 @@ Ayrıntılı liste `docs/ILERLEME.md` ("Mimari kararlar" ve "Açık sorunlar"). 
 - İş kuralları Java'da tekrar yazılmaz; DB hataları `DatabaseErrorMapper` ile (kısıt/fonksiyon/mesaj/SQLState) Türkçe mesaja ve HTTP koduna çevrilir.
 - Audit action eşlemesi (CHECK listesi sabit): konum → UPDATE, devir → ASSIGN (`type=TRANSFER`), teslim onayı → UPDATE, durumlar → STATUS_CHANGE, rol → ROLE_CHANGE, giriş → LOGIN_SUCCESS/LOGIN_FAILED.
 - Kategori yazma ADMIN+IT; tedarikçi/satın alma yazma yalnızca ADMIN; maliyet raporu ve son işlemler yalnızca ADMIN; audit log yalnızca ADMIN.
-- EMPLOYEE: öncelik gönderirse 403; talebe yalnızca kendine zimmetli cihazı bağlar; fiyat/maliyet/satın alma görmez.
+- EMPLOYEE: öncelik gönderirse 403; talebe yalnızca kendine zimmetli cihazı bağlar (**onaylandı**, Aysun, 28.12.2026); fiyat/maliyet/satın alma görmez.
 - Yalnızca Service kuralları (DB zorlamaz): RESOLVED→CLOSED'da yeni kapanış notu zorunlu; kapalı talebe yorum yok; emekli cihazın konumu değişmez; kapanmış arıza ve sonuçlanmış garanti servis kaydı değişmez; kategori/tedarikçi adı tekilliği DB gibi büyük/küçük harfe duyarlı.
 - Bildirim üretimi her gün 07:00 (`app.notifications.cron`), ADMIN elle tetikleyebilir.
 
