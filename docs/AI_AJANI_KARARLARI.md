@@ -113,7 +113,7 @@ Base'de boş liste. Kararı yalnızca Kural 1 versin diye `TicketService.create`
 
 ## 6b: gereksinimden senaryo üretme ve çalıştırma (28.12.2026)
 
-Dosya: `ai-agent/scenarios.py`. Kararlar Aysun'a aittir. Henüz Jenkinsfile'a eklenmedi.
+Dosya: `ai-agent/scenarios.py`. Kararlar Aysun'a aittir. Jenkinsfile'da "AI Agent Test" aşamasının ikinci adımıdır (28.12).
 
 | Karar | Ne seçtik | Neden | Elenen seçenek | Sınırı |
 |---|---|---|---|---|
@@ -128,6 +128,7 @@ Dosya: `ai-agent/scenarios.py`. Kararlar Aysun'a aittir. Henüz Jenkinsfile'a ek
 | Model yoksa | Çıkış 0; raporun başında "6b hiçbir senaryo çalıştırmadı" | 6a ile aynı ilke: model arızası uygulama hatası değildir | Hattı durdurmak; kayıtlı senaryoları kullanmak | Yeşil build, 6b'nin çalıştığını tek başına göstermez. |
 | Hedef adres | Kodda sabit `http://localhost:18080`; parametre yok, yönlendirme ve vekil sunucu izlenmez. Parola `E2E_PASSWORD`'dan | İstekler yalnızca Docker'daki uygulamaya gitsin | Adresi parametre yapmak | Her çalıştırma `AI-...` adlı cihaz ve talepler bırakır; Jenkins'in `down -v` adımı siler. |
 | Denenmeyen durumlar | Python geçerli rol × işlem × durum birleşimlerinden denenmeyenleri listeler; hiç denenmeyen rol en başta. Çıkış kodunu değiştirmez | Modelin neyi atladığı görünsün; "uyumlu" sonucu her şeyin denendiği sanılmasın | Eksikleri Python'un kendisinin denemesi | Listeler, denemez. |
+| Jenkins'teki yeri | "AI Agent Test" aşamasında 6a'dan sonraki adım; 6a kalırsa 6b çalışmaz. `E2E_PASSWORD` yalnızca bu adımda, `withCredentials` ile. Aşama sınırı 25 dk. İki rapor da build'e eklenir | Kural ihlalinde hat hızlı dursun; parola gereken yerden başka yerde görünmesin | Ayrı aşama; 6a kalsa da 6b'yi çalıştırmak | 6a kaldığında 6b raporu yoktur. 9 çağrının hepsi 180 sn'ye yakın sürerse 27 dk eder, aşama zaman aşımıyla kalır; ölçülen 6b süresi 100 sn. |
 
 ### Kanıt (28.12.2026, geçici klonda; ana kod değişmedi)
 
@@ -157,3 +158,7 @@ Bir senaryo geçersiz sayıldı: aynı işlem ikinci kez yazılmıştı.
 **BT rolü hiç denenmedi:** 63 geçerli birleşimin 17'si denendi. Örneğin "BT personeli konum değiştiremez" kuralı 6b'de sınanmadı; raporun "Denenmeyen durumlar" bölümü bunu gösterir.
 
 **Neden burada durduk:** Prompt'u b yakalanana kadar değiştirmek, sonucu bilinen hataya göre ayar yapmak olurdu ve yakalama oranını olduğundan iyi gösterirdi (Aysun'un kararı).
+
+### Kanıt: Jenkins adımları (28.12.2026, #31 bittikten sonra)
+
+Aşamanın komutları Jenkinsfile'dan okunup temiz klonda, `.env` olmadan ve boş ortam değişkenleriyle sırayla bir kez çalıştırıldı (kapsam verisi #31'in çalışma alanından alındı). 6a 4 kuralı geçti; 6b 17 senaryoyu 100 saniyede çalıştırdı (14 uyumlu, 3 insan kontrolü, çıkış 0). `E2E_PASSWORD` yalnızca 6b adımında tanımlıydı; iki rapor da oluştu, tarayıcı yeniden açıldı. `withCredentials` ve rapor arşivleme yalnızca Jenkins'te görülebilir.
