@@ -1,0 +1,65 @@
+# "Canlı" ortam: test ortamından (docker-compose.yml) ayrı proje, ayrı ağ, ayrı ve kalıcı veritabanı.
+# İmajları derlemez; testlerden geçen imajı etiketiyle kullanır. docker/canli/deploy.sh çalıştırır.
+# Gizli değerler Jenkins Credentials'tan ortam değişkeni olarak gelir (test ortamınınkilerden farklı).
+# CANLI_PROJE ve CANLI_PORT yalnızca yerel denemede değiştirilir.
+name: ${CANLI_PROJE:-ydg-canli}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${CANLI_POSTGRES_PASSWORD:?CANLI_POSTGRES_PASSWORD tanımlı olmalı}
+      CANLI_ADMIN_PASSWORD: ${CANLI_ADMIN_PASSWORD:?CANLI_ADMIN_PASSWORD tanımlı olmalı}
+    # Port açılmaz: veritabanına yalnızca aynı ağdaki API ulaşır.
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      # Şema ve kurulum betiği yalnızca volume boşken (ilk dağıtımda) çalışır.
+      - ./database:/sql:ro
+      - ./docker/canli:/canli:ro
+      - ./docker/canli/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    # Kurulum sürerken PostgreSQL TCP'yi dinlemez. İkinci sorgu, ilk yöneticinin (kurulumun son adımı) var olduğuna bakar.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d iots_manager && psql -U postgres -d iots_manager -tAc 'SELECT count(*) > 0 FROM users' | grep -q t"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    image: ydg-itops-api:${SURUM:?SURUM (imaj etiketi) tanımlı olmalı}
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/iots_manager
+      DB_USERNAME: postgres
+      DB_PASSWORD: ${CANLI_POSTGRES_PASSWORD}
+      JWT_SECRET: ${CANLI_JWT_SECRET:?CANLI_JWT_SECRET tanımlı olmalı}
+      # 8 GB bellekte test ortamı ve AI modeliyle birlikte çalışır.
+      JAVA_TOOL_OPTIONS: -Xmx256m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 60s
+      start_interval: 2s
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    image: ydg-itops-web:${SURUM}
+    pull_policy: never
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${CANLI_PORT:-25173}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  # external: compose bu volume'u kendisi oluşturmaz ve "down -v" ile bile silmez.
+  db-data:
+    external: true
+    name: ${CANLI_PROJE:-ydg-canli}_db-data
