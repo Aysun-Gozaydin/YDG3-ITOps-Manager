@@ -148,3 +148,17 @@ Kayıt biçimi:
 > 6c'yi yaz (`ai-agent/build_report.py`, yalnızca Python standart kütüphanesi). Kalan ve atlanan aşamaları, kalan testleri ve hata satırlarını Python, Jenkins'in diskteki kaydından çıkarsın. Parola ve token'lar raporda görünmesin. Model yalnızca bu kısa özeti görsün, tek çağrıda olası nedeni ve ilk bakılacak yeri yazsın; cevap "doğrulanmadı" başlığında dursun. Yeşil build'de model çağrılmasın. Gerçek kayıtlarla kanıtla: #24, `ydg-hata-denemesi` #1, #15, #32; docker günlüğü için geçici klonda gerçek bir 500 hatası. Beklenen nedenleri modelden önce yaz, cevapları doğru / kısmen / yanlış diye puanla, sonuca göre prompt'u ayarlama. Sonra Jenkinsfile'ın en sonuna `post { always }` olarak ekle: build sonucunu asla değiştirmesin, süre sınırı olsun, rapor build'e eklensin.
 
 **Sonuç:** Python'un çıkardığı bilgi beş kayıtta da doğru. Modelin dört yorumundan ikisi doğru (#15, klondaki 500), biri kısmen doğru (hata denemesi #1), biri yanlış (#24: öğenin geç geldiğini anlamadı, ortam ayarı dedi). Prompt değiştirilmedi. Jenkinsfile bloğu önce geçici bir Jenkins'te denendi ve plandaki `timeout` adımının `catchError` içinde bile yeşil build'i ABORTED yaptığı görüldü; süre sınırı betiğin içine alındı. Ayrıntı: `docs/AI_AJANI_KARARLARI.md`, "6c" bölümü.
+
+---
+
+## 10. Canlı ortama otomatik dağıtım ve geri dönüş (29.12.2026)
+
+**Önceki durum:** Hat AI Agent Test'te bitiyordu. Duyurudaki "paketleme, dağıtım ve dağıtımın doğrulanması" maddeleri yoktu.
+
+**Amaç:** Testten geçen sürümü, test ortamından ayrı ve verisi kalıcı bir ortama kendiliğinden kurmak; bozuk sürüm çıkarsa önceki sürüme dönmek.
+
+**Prompt:**
+
+> Önce yalnızca planı hazırla, kod yazma; kararları seçenekli sor. AI Agent Test'ten sonra "Deploy" aşaması olsun, önceki bir aşama kalırsa çalışmasın. Test ortamından ayrı bir canlı ortam kur: ayrı compose projesi, ayrı port, kalıcı veritabanı; test ortamının `down -v` komutu canlı veriyi silemesin. Testlerden geçen imajın aynısı dağıtılsın, yeniden derlenmesin. Dağıtımdan sonra sağlık adresini, web sayfasını ve çalışan sürümü doğrula; kalırsa önceki sürüme dön ve aşamayı kırmızı yap. Canlıda test hesapları olmasın. 8 GB bellekte iki ortamın birlikte çalıştığını ölç. Kanıtla: iki başarılı dağıtım, test token'ının canlıda 401 alması, kırmızı build'de Deploy'un atlanması, bozuk sürümde geri dönüş. Denemeleri `git revert` ile geri al.
+
+**Sonuç:** `docker-compose.canli.yml` ve `docker/canli/deploy.sh` yazıldı, önce ayrı bir deneme ortamında sınandı. Jenkins'te #37 ve #38 yeşil; #39'da test silinince Deploy atlandı; #41'de testlerden geçen ama canlıda çalışmayan sürüm yakalandı ve önceki sürüme dönüldü. Ayrıntı: `docs/DEPLOY_KARARLARI.md`.
