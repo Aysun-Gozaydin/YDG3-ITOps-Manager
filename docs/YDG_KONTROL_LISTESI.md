@@ -17,7 +17,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Integration Test | Katman, veritabanı ve API etkileşimi | Var | 4 dosya, 11 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
 | E2E Test | Selenium ile kullanıcı senaryoları | Var | 3 dosya, 4 test (`*E2ETest`); Docker'daki Chromium'da koşar, kalan testin ekran görüntüsü build'e eklenir. Jenkins'te E2E Test aşamasında 4/4 (26.12) |
 | AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Var | 6a var (eksik testleri bulma, Jenkins'te "AI Agent Test" aşaması); 6b var (gereksinimden senaryo üretme ve API'de deneme, aynı aşamada; #32); 6c var (build özeti ve log analizi, hattın en sonunda; #35) |
-| Deploy | Otomatik paketleme, dağıtım ve doğrulama | Yok | Adım 7 |
+| Deploy | Otomatik paketleme, dağıtım ve doğrulama | Var | "Deploy" aşaması (`docker/canli/deploy.sh`); canlı ortam `http://localhost:25173`; ilk dağıtım #37 |
 | Genel | Hata olursa sonraki aşamaya geçilmez | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı |
 
 ## Duyurudaki maddelerin tamamı
@@ -47,10 +47,10 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | AI Agent | Beklenmeyen davranış ve olası hataların tespiti | Var | 6b: klondaki 5 hatadan 4'ü yakalandı; #32'de 3 uyuşmazlık işaretlendi, incelendi: üçünde de uygulama doğru |
 | AI Agent | Sonuçları analiz edip anlamlı rapor üretme | Var | 6c: `ai-agent/build_report.py`; her build'e `ai-agent-ozet.md` eklenir (#35), `docs/ajan-raporlari/6c/` |
 | AI Agent | Hatada logları inceleyip olası nedeni değerlendirme | Var | 6c: gerçek kırmızı build kayıtları ve klondaki gerçek 500 hatası; 4 model yorumunun 2'si doğru, 1'i kısmen, 1'i yanlış (`docs/AI_AJANI_KARARLARI.md`, "6c") |
-| Deploy | Uygulamanın otomatik build edilmesi | Yok | Adım 7 |
-| Deploy | Paketleme ve dağıtım | Yok | Adım 7 |
-| Deploy | Test veya canlı ortama deploy | Yok | Adım 7 |
-| Deploy | Deploy'un başarılı olduğunun doğrulanması | Yok | Adım 7 |
+| Deploy | Uygulamanın otomatik build edilmesi | Var | Run aşaması API ve web imajlarını derler; aynı imajlar dağıtılır (#37) |
+| Deploy | Paketleme ve dağıtım | Var | Docker imajı `build-<no>-<commit>` etiketiyle (#37) |
+| Deploy | Test veya canlı ortama deploy | Var | Ayrı canlı ortam `ydg-canli` (#37) |
+| Deploy | Deploy'un başarılı olduğunun doğrulanması | Var | Sağlık adresi, web sayfası, çalışan imajın kimliği (#37) |
 | Genel | Hata olursa sonraki aşamaya geçilmemesi ve raporlama | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı; kalan testler Test Result'ta raporlandı |
 
 ## Test seçme kuralları
