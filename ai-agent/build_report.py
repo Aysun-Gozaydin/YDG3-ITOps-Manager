@@ -4,6 +4,8 @@
   1. Python, Jenkins'in diskteki build kaydından (log, junitResult.xml, arşivlenen 6a/6b raporları) kesin bilgiyi
      çıkarır: kalan ve atlanan aşamalar, kalan testler, hata satırları. Jenkins'te ayrıca API konteynerinin günlüğüne bakar.
   2. Parola, token gibi gizli değerler **** olur.
+  3. Build yeşil değilse model (Ollama) yalnızca bu özeti görür; tek çağrıda olası nedeni ve ilk bakılacak yeri yazar.
+     Cevap raporda "AI yorumu, doğrulanmadı" başlığında durur. Yeşil build'de model çağrılmaz.
 
 Kullanım:
   python3 ai-agent/build_report.py --build-dir ~/.jenkins/jobs/<iş>/builds/<no>     eski bir build'in kaydı
@@ -11,6 +13,7 @@ Kullanım:
 Bu betik build sonucunu değiştirmez. Çıkış kodu: 0 rapor yazıldı, 2 build kaydı okunamadı.
 """
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -20,12 +23,17 @@ import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+import advisor  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = "backend/target/ai-agent-ozet.md"
 SUMMARY_LINES = 40                      # modele de giden özetin en fazla satır sayısı
 LINE_CHARS = 300
 LOG_WAIT = 30                           # süren build'de Jenkins'in günlüğü diske yazmasını bekleme (sn)
 POST_STAGE = "Declarative: Post Actions"
+MODEL_TIMEOUT = 150                     # Jenkins'teki 5 dakikalık sınırın içinde kalmalı
+MODEL_TOKENS = 512
 SECRET_VARIABLES = ("POSTGRES_PASSWORD", "JWT_SECRET", "E2E_PASSWORD", "DB_PASSWORD")
 
 
@@ -215,6 +223,47 @@ def read_containers(build_dir, run_stage):
         return [f"Konteyner günlüğü okunamadı: {e}"]
 
 
+# ---------- Model yorumu ----------
+
+SYSTEM = """Sen Jenkins hattında kalan build'leri inceleyen bir yazılım test mühendisisin.
+Sana bir build'in kısa özeti verilir: aşamalar, kalan testler, günlükteki hata satırları.
+Yalnızca bu özete dayan. Özette olmayan dosya, sınıf, ayar veya olay uydurma. Kaynak kodu görmüyorsun.
+Özet kesin bir neden göstermiyorsa bunu açıkça söyle.
+olasi_neden: hatanın en olası nedeni, en fazla 3 cümle.
+ilk_bakilacak_yer: geliştiricinin ilk açacağı dosya, satır veya denetleyeceği şey, en fazla 2 cümle.
+Türkçe yaz."""
+SCHEMA = {"type": "object", "required": ["olasi_neden", "ilk_bakilacak_yer"],
+          "properties": {"olasi_neden": {"type": "string"}, "ilk_bakilacak_yer": {"type": "string"}}}
+
+
+def ask_model(summary, url):
+    """Tek çağrı. Dönüş: (cevap sözlüğü veya None, rapora yazılacak notlar). Hiçbir hata dışarı çıkmaz."""
+    prompt, room = "Build özeti:\n" + "\n".join(summary), (advisor.NUM_CTX - MODEL_TOKENS - 400) * 3
+    notes = [f"özet {len(prompt)} karakter; modele ilk {room} karakteri verildi"] if len(prompt) > room else []
+    body = {"model": advisor.MODEL, "stream": False, "format": SCHEMA,
+            "options": {"temperature": 0, "seed": 42, "num_ctx": advisor.NUM_CTX, "num_predict": MODEL_TOKENS},
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt[:room]}]}
+    started, answer = time.monotonic(), None
+    try:
+        r = advisor._post(url, "/api/chat", body, MODEL_TIMEOUT)
+        notes.append(f"{time.monotonic() - started:.0f} sn, prompt {r.get('prompt_eval_count')} token, cevap {r.get('eval_count')} token")
+        if r.get("done_reason") == "length":
+            notes.append(f"cevap {MODEL_TOKENS} token sınırında kesildi, kullanılmadı")
+        else:
+            data = json.loads(r["message"]["content"])
+            if all(isinstance(data.get(key), str) and data[key].strip() for key in SCHEMA["required"]):
+                answer = data
+            else:
+                notes.append("cevapta beklenen alanlar yok, kullanılmadı")
+    except (KeyError, TypeError, AttributeError, json.JSONDecodeError) as e:
+        notes.append(f"cevap ayrıştırılamadı ({type(e).__name__})")
+    except Exception as e:                  # bağlantı, zaman aşımı, HTTP
+        notes.append(advisor._call_error(e, url, MODEL_TIMEOUT))
+        if "bağlanılamadı" in notes[-1]:
+            return None, notes
+    return answer, notes + [advisor.unload(url)]
+
+
 # ---------- Özet ve rapor ----------
 
 def summarize(stages, tests, agents, containers):
@@ -241,13 +290,19 @@ def summarize(stages, tests, agents, containers):
     return lines
 
 
-def write_report(out, title, result, commit, stages, summary, notes):
+def write_report(out, title, result, commit, stages, summary, notes, answer, model_notes):
     lines = ["# AI Test Ajanı Raporu, 6c: build özeti", "",
              f"- Build: {title}", f"- Sonuç: **{result}**", f"- Commit: {commit}", f"- Rapor tarihi: {datetime.now():%d.%m.%Y %H:%M}", "",
              "## Kesin bilgi", "", "Jenkins'in build kaydından Python ile çıkarıldı; model kullanılmadı.", "",
              "| Aşama | Durum |", "|---|---|", *(f"| {s['name']} | {s['status']} |" for s in stages), "",
              "```text", *(line.replace("```", "'''") for line in summary), "```", "",
-             *(f"> {note}" for note in notes)]
+             *(f"> {note}" for note in notes), *([""] if notes else []),
+             "## AI yorumu, doğrulanmadı", ""]
+    if answer:
+        lines += [f"> Model `{advisor.MODEL}` yalnızca yukarıdaki özeti gördü. Yorum yanlış olabilir ve build sonucunu etkilemez.", "",
+                  f"- **Olası neden:** {' '.join(answer['olasi_neden'].split())}",
+                  f"- **İlk bakılacak yer:** {' '.join(answer['ilk_bakilacak_yer'].split())}", ""]
+    lines += [f"- {note}" for note in model_notes]
     path = ROOT / out
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(mask("\n".join(lines).rstrip() + "\n"), encoding="utf-8")
@@ -257,6 +312,8 @@ def main():
     parser = argparse.ArgumentParser(description="AI test ajanı, 6c: build özeti ve log analizi")
     parser.add_argument("--build-dir", help="Jenkins build klasörü (verilmezse süren build)")
     parser.add_argument("--docker", action="store_true", help="API konteynerinin günlüğünü de oku (yalnızca süren build için)")
+    parser.add_argument("--no-ai", action="store_true", help="modeli çağırma")
+    parser.add_argument("--ollama-url", default="http://127.0.0.1:11434")
     parser.add_argument("--out", default=DEFAULT_OUT, help="Markdown rapor dosyası")
     args = parser.parse_args()
 
@@ -286,9 +343,18 @@ def main():
     containers = read_containers(build_dir, run_stage) if args.docker else []
     summary = summarize(stages, tests, read_agents(build_dir), containers)
 
+    if result == "SUCCESS":
+        answer, model_notes = None, ["Model çağrılmadı: build yeşil, açıklanacak hata yok."]
+    elif args.no_ai:
+        answer, model_notes = None, ["Model çağrılmadı (--no-ai)."]
+    else:
+        answer, model_notes = ask_model(summary, args.ollama_url)
+
     title = f"{build_dir.parent.parent.name} #{build_dir.name}"
-    write_report(args.out, title, result, revision, stages, summary, notes)
+    write_report(args.out, title, result, revision, stages, summary, notes, answer, model_notes)
     print(f"6c: {title} {result}\n" + mask("\n".join(summary + notes)))
+    print("AI yorumu: " + mask(f"{answer['olasi_neden']} İlk bakılacak yer: {answer['ilk_bakilacak_yer']}" if answer else "yok")
+          + f" ({'; '.join(model_notes)})")
     print(f"Rapor: {args.out}")
     return 0
 
