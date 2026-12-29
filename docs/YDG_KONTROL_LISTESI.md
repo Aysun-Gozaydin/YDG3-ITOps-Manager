@@ -139,7 +139,8 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
    - #37 ve #38 yeşil: iki dağıtım, eklenen kayıt duruyor, test token'ı canlıda 401.
    - #39 kırmızı (beklenen): silinen test yüzünden AI Agent Test kaldı, Deploy atlandı, canlı değişmedi. #40 yeşil (revert).
    - #41 kırmızı (beklenen): testlerden geçen ama canlıda çalışmayan sürüm yakalandı, `build-40-edd1473`'e dönüldü. #42 yeşil (revert).
-6. **Sırada: ngrok ile GitHub webhook** (yalnızca demo sırasında açılır). Henüz başlanmadı; Aysun'un onayı beklenir. Ayrıca Aysun canlıda ilk girişi yapıp geçici parolayı değiştirecek.
+   - Aysun canlıya ilk yönetici hesabıyla (`admin@itops.local`) girdi, giriş çalışıyor (29.12).
+6. **Sırada: ngrok ile GitHub webhook** (yalnızca demo sırasında açılır). Henüz başlanmadı; Aysun'un onayı beklenir.
 
 ## Yol haritası (22 Aralık - 1 Ocak; 2-5 Ocak yedek)
 
