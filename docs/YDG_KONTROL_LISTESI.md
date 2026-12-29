@@ -135,7 +135,17 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
 4. AI ajanı 6c: ~~`ai-agent/build_report.py`~~ tamamlandı (29.12). Kesin bilgi beş kayıtta da doğru (#24, `ydg-hata-denemesi` #1, #15, #32, klondaki gerçek 500). Model: #15 ve 500 doğru, hata denemesi #1 kısmen, #24 yanlış; prompt sonuca göre değiştirilmedi.
    #34 yeşil (betik depoda, hatta henüz yoktu). Jenkinsfile'ın sonuna `post { always }` olarak eklendi; geçici bir Jenkins'te altı durumda build sonucunu değiştirmediği görüldü. Plandaki `timeout` adımı yeşil build'i ABORTED yaptığı için 5 dk sınırı betiğin içine alındı.
    **Jenkins'te yeşil görüldü (#35, 29.12):** 7 aşama ve 43 test geçti, `ai-agent-ozet.md` build'e eklendi, model çağrılmadı. Asıl hatta henüz kırmızı build olmadı; kırmızı durum eski kayıtlarla ve geçici Jenkins'te denendi.
-5. **Sırada: Adım 7, Deploy** (sağlık kontrolü, ngrok ile webhook). Henüz başlanmadı; Aysun'un onayı beklenir.
+5. **Sırada: Adım 7, Deploy.** Plan onaylandı (Aysun, 29.12). ngrok ve Render bu planın dışındadır.
+   - **Akış:** AI Agent Test'ten sonra "Deploy" aşaması. Önceki bir aşama kalırsa Jenkins onu atlar.
+   - **Canlı ortam:** ayrı compose projesi `ydg-canli` (`docker-compose.canli.yml`), yalnızca web `127.0.0.1:25173`; API ve veritabanı dışarı açılmaz. Hep açık, API'nin Java belleği 256 MB.
+   - **Kalıcı veri:** volume `external`; test ortamının `down -v` komutu başka projedir, canlı projede çalıştırılan `down -v` de `external` volume'u silmez.
+   - **Aynı imaj:** test konteynerlerinin çalıştırdığı imaj `build-<no>-<commit>` diye etiketlenir ve dağıtılır; yeniden derlenmez.
+   - **Doğrulama** (web üzerinden): sağlık adresi, web sayfası, çalışan imajın kimliği. Kalırsa önceki sürüme dönülür, o da doğrulanır, aşama kırmızı olur.
+   - **İlk yönetici:** `admin@itops.local`, yalnızca veritabanı ilk kurulurken açılır. Geçici parola Jenkins Credentials'tan (`ydg-canli-admin-password`); ilk girişte değiştirilir. Örnek veri ve `e2e.*` hesapları yok.
+   - **Bellek (ölçüldü, birer kez):** model çağrıları toplamı yalnızca test ortamıyla 106 sn, iki ortamla 119 sn, canlıda Java 192 MB iken 100 sn; E2E iki ortamla 4/4. Darlığın nedeni model; canlı ortam olmadan da swap 4,5 GB. Uzun işlerde `caffeinate` gerekir: Mac uyuyunca ölçüm 41 dakika sürdü.
+   - **Kanıt sırası:** iki yeşil dağıtım (veri kalıyor) → test token'ı canlıda 401 → kırmızı build'de Deploy atlanıyor → bozuk sürümde geri dönüş. Her deneme `git revert` ile geri alınır.
+   - **Sınırlar:** şema değişikliği canlıya kendiliğinden uygulanmaz; geri dönüş veritabanını geri almaz; dağıtımda birkaç saniye kesinti olur.
+   - **Yazım sırası (ayrı commit'ler):** 1) compose ve veritabanı kurulumu; 2) `docker/canli/deploy.sh`; 3) Jenkinsfile ve 6c'nin gizleme listesi; 4) Jenkins kanıtları; 5) belgeler.
 
 ## Yol haritası (22 Aralık - 1 Ocak; 2-5 Ocak yedek)
 
