@@ -174,4 +174,31 @@ pipeline {
             }
         }
     }
+
+    // 6c (ai-agent/build_report.py): build bitince, yeşil de olsa kırmızı da olsa, ne olduğunu tek raporda özetler.
+    // Kesin bilgiyi Python çıkarır; model yalnızca kırmızı build'de olası nedeni yazar.
+    post {
+        always {
+            // Build sonucunu değiştirmez: hata veya süre aşımı catchError'da kalır, yalnızca rapor eksik olur.
+            // 5 dakikalık sınır betiğin içindedir (TIME_LIMIT). Jenkins'in timeout adımı bilerek kullanılmaz:
+            // catchError içinde bile build'i ABORTED yapıyor (denendi).
+            catchError(buildResult: 'SUCCESS', stageResult: 'SUCCESS', message: '6c raporu oluşmadı; build sonucu değişmedi') {
+                // Parolalar betiğe yalnızca raporda gizlenebilsinler diye verilir.
+                withCredentials([
+                    string(credentialsId: 'ydg-postgres-password', variable: 'POSTGRES_PASSWORD'),
+                    string(credentialsId: 'ydg-jwt-secret', variable: 'JWT_SECRET'),
+                    string(credentialsId: 'ydg-e2e-password', variable: 'E2E_PASSWORD')
+                ]) {
+                    withEnv(["BUILD_SONUCU=${currentBuild.currentResult}"]) {
+                        // Önceki build'in raporu bu build'e eklenmesin diye önce silinir.
+                        sh '''
+                            rm -f backend/target/ai-agent-ozet.md
+                            python3 ai-agent/build_report.py --docker
+                        '''
+                    }
+                }
+                archiveArtifacts artifacts: 'backend/target/ai-agent-ozet.md'
+            }
+        }
+    }
 }
