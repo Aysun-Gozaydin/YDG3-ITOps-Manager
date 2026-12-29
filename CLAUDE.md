@@ -34,7 +34,11 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 - Bir seferde tek küçük adım yapılır (genelde tek test dosyası). Sonra durulur ve Aysun'un onayı beklenir.
 - Her testten önce kural ve test tablosu gösterilir; sonra kısa Türkçe açıklama, hocanın sorabileceği sorular ve bir "kendini dene" sorusu verilir.
 - Adım, test gerçekten çalışıp geçtikten sonra tamamlandı sayılır; kontrol listesi o zaman güncellenir.
-- Hoca commit geçmişine bakacaktır: her adım kendi anlamlı Türkçe mesajıyla ayrı commit olur. Commit ve push komutlarını Aysun çalıştırır; açıkça istemedikçe Claude commit veya push yapmaz. Commit tarihleri değiştirilmez.
+- Yapılabilen her şeyi Claude yapar (Aysun, 29.12.2026). Docker Desktop, Ollama, Jenkins (`jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081`) ve docker compose kapalıysa Claude açar.
+- Hoca commit geçmişine bakacaktır: her adım kendi anlamlı Türkçe mesajıyla ayrı, küçük commit olur. Commit ve push'u Claude atar: yalnızca ilgili dosyalar, `main` dalı. Force push yapılmaz; commit tarihi ve geçmiş değiştirilmez.
+- Push'tan sonra Jenkins build'i kayıtlarından (`~/.jenkins/jobs/ydg-itops-manager/builds/<no>`) bitene kadar izlenir. Beklenmeyen kırmızıda neden bulunup Aysun'a söylenir; test silinmez, zayıflatılmaz, kabul listesine eklenmez.
+- Parolalar ekrana, dosyaya veya commit'e yazılmaz. Docker volume'u ve başka projelerin verisi silinmez (Jenkins hattının kendi `down -v` adımı bunun dışındadır).
+- Mimariyi, test kapsamını veya bir kuralı değiştiren kararlar Aysun'a seçenekli sorulur.
 
 **Test kuralları**
 - Yalnızca derste işlenen konular ve duyurudaki araçlar: JUnit 5, Selenium. Mockito yalnızca stub gerektiğinde (`mock` + `when`). PIT, Testcontainers gibi ek araç önerilmez. JaCoCo yalnızca AI ajanına kapsam verisi sağlamak için kullanılır.
