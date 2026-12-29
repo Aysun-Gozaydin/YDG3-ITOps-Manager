@@ -134,3 +134,17 @@ Kayıt biçimi:
 > 6b'yi yaz: ajan zimmet, talep ve yetki gereksinimlerinden senaryo üretsin, `localhost:18080`'deki uygulamada denesin. Model kaynak kod görmesin; serbest kod veya URL yazmasın, sabit işlem ve rol listesinden seçip JSON üretsin. Geçersiz senaryo çalıştırılmasın, nedeni raporda yazsın. Her gereksinim cümlesinin kaynağını göster. Yalnızca 400, 403 ve 409 RED sayılsın; 401 ve 404 "beklenmeyen cevap, insan kontrol etmeli" olsun. Uyuşmazlık hattı durdurmasın, 5xx durdursun. Yalnızca Python standart kütüphanesi. Geçici klonda hataları tek tek açıp yakalanıp yakalanmadığını göster; bunu Jenkins boşken yap, sonra ana uygulamayı geri aç. Sonuca göre prompt'u ayarlama. Denenmeyen rol ve durumları da raporda bilgi olarak listele.
 
 **Sonuç:** `ai-agent/scenarios.py` yazıldı. İlk sürüm (gereksinim başına çağrı) 4 hatadan 1'ini yakaladı. Çağrı işlem başına yapılınca, biri önceden seçilmiş yeni hata olmak üzere 5 hatadan 4'ü yakalandı. Bedeli: sağlam uygulamada 3 yanlış alarm; üçü de modelin yanlış beklentisi. Öncelik kontrolünün kaldırılması yakalanmadı, çünkü model kuralı ters anladı; bu kuralı `TicketCreateApiTest` K2 koruyor. BT rolü hiç denenmedi (63 birleşimden 17'si denendi), rapor bunu yazıyor. Ayrıntı: `docs/AI_AJANI_KARARLARI.md`, "6b" bölümü. Ardından Jenkinsfile'daki "AI Agent Test" aşamasına 6a'dan sonraki adım olarak eklendi.
+
+---
+
+## 9. AI ajanının build'i özetlemesi ve logları incelemesi (29.12.2026)
+
+**Önceki durum:** 6a ve 6b çalışıyordu, ancak duyurudaki "sonuçları analiz edip rapor üretme" ve "hatada logları inceleyip olası nedeni değerlendirme" maddeleri yoktu. Kırmızı bir build'in nedeni Jenkins günlüğünden elle aranıyordu.
+
+**Amaç:** Her build'den sonra ne olduğunu tek raporda anlatmak; kesin bilgi ile modelin tahminini ayırmak; modelin tahmininin ne kadar güvenilir olduğunu gerçek kayıtlarla ölçmek.
+
+**Prompt:**
+
+> 6c'yi yaz (`ai-agent/build_report.py`, yalnızca Python standart kütüphanesi). Kalan ve atlanan aşamaları, kalan testleri ve hata satırlarını Python, Jenkins'in diskteki kaydından çıkarsın. Parola ve token'lar raporda görünmesin. Model yalnızca bu kısa özeti görsün, tek çağrıda olası nedeni ve ilk bakılacak yeri yazsın; cevap "doğrulanmadı" başlığında dursun. Yeşil build'de model çağrılmasın. Gerçek kayıtlarla kanıtla: #24, `ydg-hata-denemesi` #1, #15, #32; docker günlüğü için geçici klonda gerçek bir 500 hatası. Beklenen nedenleri modelden önce yaz, cevapları doğru / kısmen / yanlış diye puanla, sonuca göre prompt'u ayarlama. Sonra Jenkinsfile'ın en sonuna `post { always }` olarak ekle: build sonucunu asla değiştirmesin, süre sınırı olsun, rapor build'e eklensin.
+
+**Sonuç:** Python'un çıkardığı bilgi beş kayıtta da doğru. Modelin dört yorumundan ikisi doğru (#15, klondaki 500), biri kısmen doğru (hata denemesi #1), biri yanlış (#24: öğenin geç geldiğini anlamadı, ortam ayarı dedi). Prompt değiştirilmedi. Jenkinsfile bloğu önce geçici bir Jenkins'te denendi ve plandaki `timeout` adımının `catchError` içinde bile yeşil build'i ABORTED yaptığı görüldü; süre sınırı betiğin içine alındı. Ayrıntı: `docs/AI_AJANI_KARARLARI.md`, "6c" bölümü.
