@@ -162,3 +162,47 @@ Bir senaryo geçersiz sayıldı: aynı işlem ikinci kez yazılmıştı.
 ### Kanıt: Jenkins adımları (28.12.2026, #31 bittikten sonra)
 
 Aşamanın komutları Jenkinsfile'dan okunup temiz klonda, `.env` olmadan ve boş ortam değişkenleriyle sırayla bir kez çalıştırıldı (kapsam verisi #31'in çalışma alanından alındı). 6a 4 kuralı geçti; 6b 17 senaryoyu 100 saniyede çalıştırdı (14 uyumlu, 3 insan kontrolü, çıkış 0). `E2E_PASSWORD` yalnızca 6b adımında tanımlıydı; iki rapor da oluştu, tarayıcı yeniden açıldı. `withCredentials` ve rapor arşivleme yalnızca Jenkins'te görülebilir.
+
+## 6c: build özeti ve log analizi (29.12.2026)
+
+Dosya: `ai-agent/build_report.py`. Çıktı: `backend/target/ai-agent-ozet.md`, her build'e eklenir. Plan Aysun'un onayıyla uygulandı (28.12).
+
+| Karar | Ne seçtik | Neden | Elenen seçenek | Sınırı |
+|---|---|---|---|---|
+| Bilginin kaynağı | Jenkins'in diskteki kaydı: `log`, `junitResult.xml`, build'in kendi arşivindeki 6a/6b raporları | Parola veya API anahtarı istemez; eski build'ler de incelenebilir. Arşiv build'e ait olduğu için başka build'in raporu karışmaz | Jenkins REST API; çalışma klasöründeki raporlar | Jenkins başka bir makinede olsaydı çalışmazdı. |
+| Kalan aşama | Başarısız build'de çalışan son aşama | Declarative hatta bir aşama kalınca sonrakiler atlanır | Modelin günlükten bulması | Paralel aşama kullanılırsa kural değişmeli. |
+| Hata satırları | Maven `[ERROR]` yazdıysa yalnızca onlar, yoksa genel hata kalıpları; en fazla 12 satır, özet en fazla 40 satır. Kesilen satır sayısı yazılır | Entegrasyon testleri veritabanının reddettiği işlemleri bilerek dener; günlükteki o hatalar yanıltırdı | Bütün günlüğü modele vermek | Kalıba uymayan hata "tanınan bir hata satırı yok" diye görünür. |
+| Konteyner günlüğü | Yalnızca Jenkins içinde ve Run aşaması çalıştıysa; yalnızca API'nin, build başladıktan sonraki ERROR satırları | Önceki build'in hatası karışmasın | Bütün konteynerlerin günlüğü | Eski build'lerde konteyner günlüğü yoktur. |
+| Modelin yeri | Yalnızca yeşil olmayan build'de tek çağrı (en fazla 150 sn, 512 token). Yalnızca gizlenmiş özeti görür; cevap "AI yorumu, doğrulanmadı" başlığında | Kesin bilgi modele bağlı kalmasın; yeşil build'de açıklanacak hata yok | Her build'de çağırmak | Model kaynak kodu görmediği için yalnızca günlüğe yansıyan nedeni bulabilir (#24). |
+| Gizleme | Önce Jenkins'ten gelen parolaların kendisi, sonra kalıplar: JWT, `Bearer`/`Basic`, bcrypt, `password=`, adres içindeki parola, GitHub token'ı. Satır önce gizlenir, sonra kesilir | Jenkins yalnızca konsolu gizler, dosyayı gizlemez. Yarısı kesilmiş parola tanınamazdı | Yalnızca kalıplar | Bilinmeyen biçimdeki yeni bir gizli değer kalıba uymayabilir. |
+| Build sonucu | En sondaki `post { always }`, `catchError(buildResult: 'SUCCESS')` içinde | 6c'nin arızası uygulama hatası değildir | Ayrı aşama | Rapor oluşmazsa bunu yalnızca konsoldaki "6c raporu oluşmadı" satırı söyler. |
+| Süre sınırı | 5 dk, betiğin içinde (`signal.alarm`) | **Jenkins'in `timeout` adımı `catchError` içinde bile yeşil build'i `ABORTED` yaptı** (geçici Jenkins'te görüldü) | Plandaki `timeout(time: 5)` adımı | Sınır aşılırsa o build'in raporu yoktur. |
+
+### Kanıt: teşhis
+
+Beklenen nedenler model çalıştırılmadan önce yazıldı (ilk dördü 28.12'de, klon hatası 29.12'de). Her kayıtta model bir kez çalıştırıldı; puandan sonra prompt değiştirilmedi. Puan elle verildi. Raporların değiştirilmemiş kopyaları: `docs/ajan-raporlari/6c/`.
+
+| Kayıt | Kesin bilgi (Python) | Beklenen neden | Modelin söylediği | Puan |
+|---|---|---|---|---|
+| `ydg-itops-manager` #24 | Doğru: E2E Test kaldı, `TicketE2ETest.k1`, `E2ETestBase.type:97` | `type()` öğeyi beklemeden arıyordu, kutu geç geldi | Öğe yok; test verisi veya ortam ayarı eksik olabilir | **Yanlış** (yer olarak `type()` çağrısını gösterdi, beklemeyi hiç söylemedi) |
+| `ydg-hata-denemesi` #1 | Doğru: Unit Test kaldı, `PasswordPolicyTest`'te 2 test | `PasswordPolicy`'de `<` yerine `<=`; 8 karakter reddedildi | `PasswordPolicy.validate` kuralı yanlış uyguluyor | **Kısmen** (sınıf doğru; sınır hatasını bulmadı, "8 karakterden fazla bir parola" dedi, oysa tam 8) |
+| `ydg-itops-manager` #15 | Doğru: Run kaldı, son komut `docker compose down -v` | Docker çalışmıyordu | Docker çalışmıyor olabilir, socket dosyası yok | **Doğru** |
+| `ydg-itops-manager` #32 | Doğru: 7 aşama geçti, 43 test | Hata yok | Model çağrılmadı | Beklendiği gibi |
+| Klonda gerçek 500 | Doğru: AI Agent Test kaldı; API günlüğünden `AssetService.addLocation:265`, `No value present` | Konumu olmayan cihazda boş `Optional` açılıyor (`orElse(null)` → `orElseThrow()`) | `AssetService` 265. satırda boş bir `Optional` | **Doğru** |
+
+**Sonuç:** Python'un çıkardığı bilgi 5/5 doğru; model 4 yorumun 2'sinde doğru, 1'inde kısmen doğru, 1'inde yanlış. Neden günlükte açıkça yazıyorsa model onu Türkçe anlatıyor; koda bakmak gerekiyorsa bulamıyor. Rapora bu yüzden önce "Kesin bilgi" bölümünden bakılır.
+
+### Kanıt: gizleme ve arıza (sahte değerlerle; teşhis kanıtı sayılmaz)
+
+- 16 sahte gizli değerin (3 parola, JWT, `Bearer`, `Basic`, `password=`, JSON, bcrypt, adres içi parola, GitHub token'ı, `X-Api-Key` ve benzerleri) hepsi `****` oldu; 4 zararsız satır (ör. `shouldAcceptPasswordInsideLimits:26`) bozulmadı. #15'in kopyasına sahte parola konunca raporda ve konsolda görünmedi.
+- Model çağrısı yedi arızayla denendi (Ollama kapalı, zaman aşımı, HTTP 500, bozuk JSON, kesik cevap, eksik alan, yanlış türde JSON): hiçbiri betiği düşürmedi, hepsinde neden döndü. Ollama kapalıyken bütün betik #15 ile çalıştırıldı: rapor kesin bilgiyle oluştu, yorum yerine "bağlanılamadı" yazdı.
+- Jenkinsfile'daki `post` bloğu aynen alınıp geçici bir Jenkins'te (ayrı klasör, port 8099, sahte credential'lar) denendi:
+
+| Durum | Build sonucu | Rapor |
+|---|---|---|
+| Yeşil | SUCCESS | Var |
+| Yeşil, betik çöküyor | SUCCESS | Yok |
+| Yeşil, betik süreyi aşıyor | SUCCESS (`timeout` adımıyla ABORTED oluyordu) | Yok |
+| Kırmızı, betik çöküyor | FAILURE | Yok |
+| Kırmızı, betik süreyi aşıyor | FAILURE | Yok |
+| Kırmızı, API 500 (klon) | FAILURE | Var, API günlüğü ve AI yorumuyla |
