@@ -1,4 +1,4 @@
-// YDG CI hattı: Checkout → Build → Unit Test → Run → Integration Test → E2E Test → AI Agent Test.
+// YDG CI hattı: Checkout → Build → Unit Test → Run → Integration Test → E2E Test → AI Agent Test → Deploy.
 // Bir aşama başarısız olursa sonraki aşamalar çalışmaz.
 pipeline {
     agent any
@@ -173,6 +173,22 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy') {
+            // Önceki aşamalardan biri kalırsa Jenkins bu aşamayı atlar: testten geçmeyen sürüm canlıya çıkmaz.
+            // docker/canli/deploy.sh: testlerden geçen imajı yeniden derlemeden canlı ortama (http://localhost:25173)
+            // kurar ve doğrular. Doğrulama kalırsa önceki sürüme döner, aşama yine kırmızı olur.
+            options { timeout(time: 15, unit: 'MINUTES') }
+            // Test ortamınınkilerden farklı değerler. Yönetici parolası yalnızca ilk kurulumda kullanılır.
+            environment {
+                CANLI_POSTGRES_PASSWORD = credentials('ydg-canli-postgres-password')
+                CANLI_JWT_SECRET        = credentials('ydg-canli-jwt-secret')
+                CANLI_ADMIN_PASSWORD    = credentials('ydg-canli-admin-password')
+            }
+            steps {
+                sh 'docker/canli/deploy.sh'
+            }
+        }
     }
 
     // 6c (ai-agent/build_report.py): build bitince, yeşil de olsa kırmızı da olsa, ne olduğunu tek raporda özetler.
@@ -187,7 +203,10 @@ pipeline {
                 withCredentials([
                     string(credentialsId: 'ydg-postgres-password', variable: 'POSTGRES_PASSWORD'),
                     string(credentialsId: 'ydg-jwt-secret', variable: 'JWT_SECRET'),
-                    string(credentialsId: 'ydg-e2e-password', variable: 'E2E_PASSWORD')
+                    string(credentialsId: 'ydg-e2e-password', variable: 'E2E_PASSWORD'),
+                    string(credentialsId: 'ydg-canli-postgres-password', variable: 'CANLI_POSTGRES_PASSWORD'),
+                    string(credentialsId: 'ydg-canli-jwt-secret', variable: 'CANLI_JWT_SECRET'),
+                    string(credentialsId: 'ydg-canli-admin-password', variable: 'CANLI_ADMIN_PASSWORD')
                 ]) {
                     withEnv(["BUILD_SONUCU=${currentBuild.currentResult}"]) {
                         // Önceki build'in raporu bu build'e eklenmesin diye önce silinir.

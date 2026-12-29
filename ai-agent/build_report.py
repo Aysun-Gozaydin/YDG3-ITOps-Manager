@@ -37,7 +37,8 @@ LOG_WAIT = 30                           # süren build'de Jenkins'in günlüğü
 POST_STAGE = "Declarative: Post Actions"
 MODEL_TIMEOUT = 150                     # TIME_LIMIT'in içinde kalmalı
 MODEL_TOKENS = 512
-SECRET_VARIABLES = ("POSTGRES_PASSWORD", "JWT_SECRET", "E2E_PASSWORD", "DB_PASSWORD")
+SECRET_VARIABLES = ("POSTGRES_PASSWORD", "JWT_SECRET", "E2E_PASSWORD", "DB_PASSWORD",
+                    "CANLI_POSTGRES_PASSWORD", "CANLI_JWT_SECRET", "CANLI_ADMIN_PASSWORD")
 
 
 # ---------- Gizleme ----------
