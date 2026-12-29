@@ -16,6 +16,7 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -28,11 +29,13 @@ import advisor  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_OUT = "backend/target/ai-agent-ozet.md"
+TIME_LIMIT = 300                        # betiğin toplam süresi (sn); aşılırsa işletim sistemi betiği durdurur.
+                                        # Jenkins'in timeout adımı kullanılmaz: catchError içinde bile yeşil build'i ABORTED yapıyor.
 SUMMARY_LINES = 40                      # modele de giden özetin en fazla satır sayısı
 LINE_CHARS = 300
 LOG_WAIT = 30                           # süren build'de Jenkins'in günlüğü diske yazmasını bekleme (sn)
 POST_STAGE = "Declarative: Post Actions"
-MODEL_TIMEOUT = 150                     # Jenkins'teki 5 dakikalık sınırın içinde kalmalı
+MODEL_TIMEOUT = 150                     # TIME_LIMIT'in içinde kalmalı
 MODEL_TOKENS = 512
 SECRET_VARIABLES = ("POSTGRES_PASSWORD", "JWT_SECRET", "E2E_PASSWORD", "DB_PASSWORD")
 
@@ -317,6 +320,7 @@ def main():
     parser.add_argument("--out", default=DEFAULT_OUT, help="Markdown rapor dosyası")
     args = parser.parse_args()
 
+    signal.alarm(TIME_LIMIT)
     running = args.build_dir is None
     try:
         if running:
