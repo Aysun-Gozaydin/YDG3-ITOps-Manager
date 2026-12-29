@@ -34,6 +34,7 @@ public class HealthService {
     public HealthResponse check() {
         String database = jdbcTemplate.queryForObject("SELECT current_database()", String.class);
         String version = jdbcTemplate.queryForObject("SHOW server_version", String.class);
+        jdbcTemplate.queryForObject("SELECT department_id FROM departments WHERE name = 'Muhasebe'", Integer.class);
         return new HealthResponse(
                 "UP",
                 database,
