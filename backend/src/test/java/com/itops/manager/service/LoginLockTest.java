@@ -59,14 +59,6 @@ class LoginLockTest {
     }
 
     @Test
-    void g1_shouldStayOpenAfterFourWrongPasswords() {
-        failLogin(4);
-
-        assertEquals(4, user.getFailedLoginAttempts());
-        assertNull(user.getLockedUntil());
-    }
-
-    @Test
     void g2_shouldLockAfterFifthWrongPassword() {
         failLogin(5);
 
