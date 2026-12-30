@@ -16,9 +16,13 @@ Sırayla, sunumdan en az 20 dakika önce:
 | 5 | Jenkins (ayrı terminal, açık kalsın) | `jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081` | http://localhost:8081 açılır |
 | 6 | Jenkins'e giriş yap, `ydg-itops-manager` işinde **Build Now** | | Build yeşil biter (yaklaşık 3 dakika) |
 | 7 | Depo temiz ve güncel | `git status` ve `git pull` | "nothing to commit" |
+| 8 | Webhook tünelini aç (Jenkins'ten sonra, sunumdan hemen önce) | `ngrok/tunel.sh ac` | "Tünel açık" yazar |
+| 9 | **Sunum bitince** tüneli kapat | `ngrok/tunel.sh kapat` | "Tünel kapalı" yazar |
 
 - Docker, Jenkins'ten önce açılır. Docker kapalıyken başlayan build, Run aşamasında kalır (#15'te oldu).
 - 8 GB bellek dar. Başka projelerin konteynerleri ve gereksiz uygulamalar kapalı olsun.
+- Tünel yalnızca GitHub webhook'unun yolunu açar; Jenkins'in öteki sayfaları dışarıdan 404 verir. Betik, Jenkins yanlış imzayı reddetmiyorsa tüneli açmaz.
+- Tünel açılmazsa sorun değil: Jenkins 5 dakikada bir GitHub'a kendisi bakar, ya da **Build Now** denir.
 - İnternet gerekir: Jenkins kodu GitHub'dan çeker.
 - `.env` dosyasını ve Jenkins Credentials sayfasını ekranda açma.
 
