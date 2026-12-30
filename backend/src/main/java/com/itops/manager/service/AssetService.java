@@ -262,7 +262,7 @@ public class AssetService {
         if (asset.getStatus() == AssetStatus.RETIRED) {
             throw ApiException.conflict("Emekliye ayrılmış cihazın konumu değiştirilemez");
         }
-        LocationItem previous = queries.currentLocation(assetId).orElse(null);
+        LocationItem previous = queries.currentLocation(assetId).orElseThrow();
         String building = request.building().trim();
         String floor = UserService.blankToNull(request.floor());
         String room = UserService.blankToNull(request.room());
