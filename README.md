@@ -1,92 +1,95 @@
-# ITOps Manager
+# ITOps Manager: CI/CD ve Yapay Zekâ Destekli Test Otomasyonu
 
-Kurumların IT varlıklarını (bilgisayar, yazıcı, sunucu vb.), çalışanlara atamalarını, destek taleplerini ve bakım geçmişini **ilişkisel bir PostgreSQL veritabanında** merkezi olarak yöneten IT operasyon yönetim sistemi.
+Yazılım Doğrulama ve Geçerleme (YDG) dersinin final projesi.
 
-## Amaç
+**Uygulama:** Kurumun cihazlarını, zimmetlerini, destek taleplerini ve bakım kayıtlarını yöneten web uygulaması. Üç rol vardır: Admin, BT personeli, çalışan.
 
-Sıradan bir CRUD uygulaması değil; asıl odak **gerçek ilişkisel veritabanı kullanımı ve SQL raporlamadır.** Sistem şu tür sorulara SQL ile cevap verecek:
+**Projenin amacı:** Her push'ta uygulamayı otomatik derlemek, üç seviyede test etmek, AI ajanıyla test eksiklerini aramak ve yalnızca testten geçen sürümü canlı ortama kurmak.
 
-- Kurumda toplam kaç IT varlığı var?
-- Hangi departmanda daha fazla cihaz var?
-- En çok arıza kaydı olan cihaz hangisi?
-- Açık destek talebi sayısı nedir?
-- Aylara göre arıza sayısı nasıl değişiyor?
-- Ortalama destek talebi çözüm süresi nedir?
+Teknolojiler: Java 25, Spring Boot 3.5.6, PostgreSQL 16, React, JUnit 5, Mockito (yalnızca stub), Selenium, JaCoCo, Jenkins, Docker Compose, Python 3, Ollama.
 
-## Modüller
+## CI/CD hattı
 
-Çalışan Yönetimi · IT Varlık Yönetimi · Varlık Atama · Destek Talebi Yönetimi · Bakım Yönetimi · Raporlama
-
-## Teknolojiler
-
-Java 25 · Spring Boot · Spring Web · Spring Data JPA · Hibernate · PostgreSQL · SQL · Maven · VS Code · pgAdmin · Postman · Git/GitHub
-
-## Geliştirme Aşamaları
-
-1. Proje iskeleti
-2. Veritabanı tasarımı
-3. PostgreSQL bağlantısı
-4. Backend geliştirme
-5. SQL ve raporlama
-6. İleri veritabanı konuları
-
-Ayrıntılar: [docs/GELISTIRME_PLANI.md](docs/GELISTIRME_PLANI.md)
-
-## Çalıştırma
-
-Gereksinimler: Java 25, Maven 3.9+, Node.js 20+, PostgreSQL 14+ (şema kurulu, aşağıya bakın).
-
-**1. Ortam değişkenleri** (parola/secret dosyaya yazılmaz):
-
-```bash
-export DB_URL=jdbc:postgresql://localhost:5432/iots_manager   # varsayılan bu
-export DB_USERNAME=postgres
-export DB_PASSWORD='...'
-export JWT_SECRET='en-az-32-baytlik-rastgele-bir-deger......'
+```text
+GitHub push
+    ↓  (Jenkins her dakika GitHub'a bakar)
+1 Checkout → 2 Build → 3 Unit Test → 4 Run → 5 Integration Test → 6 E2E Test → 7 AI Agent Test → 8 Deploy
 ```
 
-**2. Backend** (`http://localhost:8080`):
+| Aşama | Ne yapar? |
+|---|---|
+| Run | Veritabanı, API, web ve test tarayıcısını docker compose ile sıfırdan açar |
+| AI Agent Test | Testi eksik kodu bulur, sonra gereksinimlerden senaryo üretip API'de dener |
+| Deploy | Testlerden geçen imajı canlı ortama kurar ve doğrular; doğrulama kalırsa önceki sürüme döner |
+
+Bir aşama kalırsa sonrakiler çalışmaz, sürüm canlıya çıkmaz. Hattın tanımı: [Jenkinsfile](Jenkinsfile).
+
+## Docker ile çalıştırma
+
+Gereken: Docker Desktop. Gizli değerler `.env` dosyasındadır ve git'e girmez.
 
 ```bash
+cp .env.example .env                  # değerleri doldurun
+docker compose up -d --build --wait   # test ortamını açar
+docker compose down                   # kapatır (-v eklenirse test veritabanı da silinir)
+```
+
+| Ortam | Adres |
+|---|---|
+| Test: web | http://localhost:15173 |
+| Test: API sağlık adresi | http://localhost:18080/api/health |
+| Test: tarayıcıyı canlı izleme | http://localhost:17900/?autoconnect=1&resize=scale |
+| Canlı: web | http://localhost:25173 |
+| Jenkins | http://localhost:8081 |
+
+Test ortamı her build'de sıfırlanır. Canlı ortamın veritabanı kalıcıdır ve onu yalnızca Jenkins'in Deploy aşaması günceller.
+
+## Testler: 43 test
+
+| Seviye | Dosya | Test | Neyi sınar? |
+|---|---|---|---|
+| Birim | 4 (`*Test`) | 24 | Parola, garanti tarihi, giriş kilidi ve departman kuralları; veritabanı yok |
+| Entegrasyon | 5 (`*ApiTest`) | 15 | Giriş, zimmet, talep ve yetki; API + gerçek PostgreSQL |
+| E2E | 3 (`*E2ETest`) | 4 | Selenium ile giriş, zimmet ve talep akışları |
+
+Gereken: Java 25 ve Maven. Entegrasyon ve E2E için test ortamı açık olmalıdır.
+
+```bash
+set -a; . ./.env; set +a     # parolaları ekrana yazmadan ortama alır
 cd backend
-mvn spring-boot:run
-curl http://localhost:8080/api/health        # {"status":"UP","database":"iots_manager",...}
+
+mvn -B clean test            # birim
+
+DB_PASSWORD="$POSTGRES_PASSWORD" \
+TEST_DB_URL=jdbc:postgresql://localhost:15432/iots_manager_test \
+mvn -B clean verify          # birim + entegrasyon + kapsam raporu
+
+mvn -B -Pe2e test-compile failsafe:integration-test failsafe:verify   # E2E
 ```
 
-**3. Frontend** (`http://localhost:5173`; `/api` istekleri Vite proxy ile 8080'e gider, CORS gerekmez):
+E2E'yi yavaş izlemek için son komutun başına `E2E_SLOW_MS=800` yazılır.
 
-```bash
-cd frontend
-npm install
-npm run dev          # geliştirme
-npm run build        # üretim derlemesi (dist/)
-```
+## AI test ajanı
 
-Başka bir backend'e yönlendirmek için: `API_TARGET=http://localhost:8081 npm run dev`.
+Python ile yazıldı, ek paket istemez. Model Ollama'da yerel çalışır: `qwen3:4b-instruct`.
 
-**4. Testler** (test seviyeleri ayrı komutlarla çalışır):
+| Parça | Ne yapar? | Hattı durdurur mu? | Sınırı |
+|---|---|---|---|
+| 6a [agent.py](ai-agent/agent.py) | Silinen testi, testsiz yeni service metodunu, kritik metotlarda düşen kapsamı bulur | Evet; kararı kurallar verir, model yalnızca öneri yazar | Testin doğru şeyi kontrol ettiğini ölçmez; yalnızca `service` paketindeki yeni `public` metotlara bakar |
+| 6b [scenarios.py](ai-agent/scenarios.py) | Gereksinimden senaryo üretir, çalışan API'de dener | Yalnızca API 5xx verirse veya ajan çalışamazsa | Model yanlış sonuç bekleyebilir; farkları insan inceler. 63 durumdan 17'si deneniyor |
+| 6c [build_report.py](ai-agent/build_report.py) | Build kaydını özetler, kırmızı build'de olası nedeni yazar | Hayır | Kaynak kodu görmez; olası neden yanlış çıkabilir |
 
-```bash
-cd backend
-mvn clean test       # birim testleri: veritabanı gerekmez
-mvn clean verify     # önce birim, sonra entegrasyon testleri
-```
-
-Entegrasyon testleri yalnızca ayrı test veritabanı `iots_manager_test` ile çalışır (01-05 SQL dosyaları yüklü olmalı).
-YDG final projesinin test ve CI/CD planı: [docs/YDG_KONTROL_LISTESI.md](docs/YDG_KONTROL_LISTESI.md).
-
-Giriş: ilk ADMIN hesabıyla `POST /api/v1/auth/login`. Rol bazlı ekranlar: ADMIN (her şey + maliyet + denetim kayıtları),
-BT personeli (envanter, zimmet, talep, bakım, raporlar), Çalışan (kendi cihazları, zimmetleri, talepleri, bildirimleri).
-API referansı: [docs/BACKEND_MODULLERI.md](docs/BACKEND_MODULLERI.md).
+Raporlar her build'e eklenir: `ai-agent-rapor.md`, `ai-agent-senaryolar.md`, `ai-agent-ozet.md`.
 
 ## Veritabanı
 
-`database/` dosyalarını boş bir PostgreSQL 16 veritabanında şu sırayla çalıştırın: `01_schema.sql`, `02_indexes.sql`, `03_views.sql`, `04_functions.sql`, `05_triggers.sql`, `06_sample_data.sql`. Testler: `database/tests/vize_db_tests.sql`. Sıfırlama (yalnızca geliştirme): `99_drop_all.sql`. ER diyagramı: [docs/ER_DIYAGRAMI.md](docs/ER_DIYAGRAMI.md).
+PostgreSQL şeması [database/](database) altındadır: 22 tablo, 9 view, 6 fonksiyon ve trigger'lar. Docker ilk kurulumda bunları kendisi yükler. Tasarım: [VERITABANI_TASARIMI.md](docs/VERITABANI_TASARIMI.md), [ER_DIYAGRAMI.md](docs/ER_DIYAGRAMI.md).
 
-## Mevcut durum
+## Belgeler
 
-- Veritabanı: 22 tablo, 9 view, 6 fonksiyon, trigger'lar, 237 SQL testi.
-- Backend: JWT + rol bazlı yetki; cihaz (teknik özellik, konum, satın alma), zimmet/iade/devir, destek talebi,
-  bakım/arıza/garanti, raporlar, bildirim merkezi (günlük zamanlanmış üretim), denetim kayıtları. 166 otomatik test.
-- Frontend: React + Tailwind + Recharts; 3 rol için ayrı dashboard, tüm modül sayfaları, bildirim zili.
-- İlerleme, kararlar ve açık sorunlar: [docs/ILERLEME.md](docs/ILERLEME.md). Ana referans: [CLAUDE.md](CLAUDE.md).
+- [YDG_SUNUM.md](docs/YDG_SUNUM.md): sunum akışı, hazır denemeler, olası sorular
+- [YDG_KONTROL_LISTESI.md](docs/YDG_KONTROL_LISTESI.md): duyurudaki maddeler ve kanıtları, test tasarımları
+- [AI_AJANI_KARARLARI.md](docs/AI_AJANI_KARARLARI.md): ajanın kararları, sınırları ve denemeleri; örnek raporlar [ajan-raporlari/](docs/ajan-raporlari)
+- [DEPLOY_KARARLARI.md](docs/DEPLOY_KARARLARI.md): canlı ortam, doğrulama ve geri dönüş
+- [PROMPT_GUNLUGU.md](docs/PROMPT_GUNLUGU.md): yapay zekâya verilen önemli prompt'lar
+- [KOD_REHBERI.md](docs/KOD_REHBERI.md), [BACKEND_MODULLERI.md](docs/BACKEND_MODULLERI.md): uygulama kodu ve API
