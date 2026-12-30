@@ -1,6 +1,6 @@
 # YDG Sunumu
 
-Sayılar 30.12.2026'da kodla ve Jenkins kayıtlarıyla karşılaştırıldı. Son yeşil build o gün #44'tü.
+Sayılar 30.12.2026'da kodla ve Jenkins kayıtlarıyla karşılaştırıldı. Son yeşil build o sırada #45'ti.
 Sunumdan önce Jenkins'teki en son yeşil build'e bak; aşağıda "son yeşil build" denince onu aç.
 
 ## 1. Sunum öncesi açılış
@@ -146,13 +146,17 @@ Daha önce denendi: #29 kırmızı, #30 yeşil.
 | Göstermek istediğim | Build | Depodaki kopyası |
 |---|---|---|
 | Sekiz aşama yeşil, 43 test | #44 veya son yeşil build | – |
+| Kalan entegrasyon testi hattı durdurdu | `ydg-deneme-a` #1 | `docs/ajan-raporlari/deneme-a-ozet.md` |
+| Testlerin görmediği hatayı 6b yakaladı | `ydg-deneme-b` #1 | `docs/ajan-raporlari/deneme-b-ozet.md` |
 | Silinen test yakalandı, Deploy atlandı | #39 (ilk deneme #27, o zaman Deploy yoktu) | `docs/ajan-raporlari/deploy/build-39-ozet.md` |
-| Testsiz yeni metot yakalandı | #29 | – |
+| Testsiz yeni metot yakalandı | #29 | `docs/ajan-raporlari/build-29-rapor.md` |
 | Bozuk sürüm canlıdan geri alındı | #41 | `docs/ajan-raporlari/deploy/build-41-ozet.md` |
 | Kalan birim testi hattı durdurdu | `ydg-hata-denemesi` #1 | `docs/ajan-raporlari/6c/hata-denemesi-1.md` |
 | 6b senaryoları | #32 | `docs/ajan-raporlari/build-32-senaryolar.md` |
 
-Kopyası olmayan ikisi için sunumdan önce ekran görüntüsü al: son yeşil build'in aşamaları ve #29'un raporu.
+Son yeşil build'in kopyası yok; sunumdan önce aşamalarının ekran görüntüsünü al.
+
+`ydg-deneme-a` ve `ydg-deneme-b` ayrı dallardır (`deneme-a-entegrasyon`, `deneme-b-ajan`), yalnızca kayıtları gösterilir. Yeniden başlatma: ana işle aynı portları kullanırlar. Bu dallarda canlıya dağıtım kapalıdır.
 
 ## 5. Olası sorular
 
@@ -187,7 +191,7 @@ Entegrasyon testlerinde `@Transactional` var, test bitince yazılanlar geri alı
 `WebDriverWait` ile öğe hazır olunca devam ediyorum, en fazla 10 saniye. Bir yerde bunu unutmuştum, #24 bu yüzden kaldı; yardımcı metoda bekleme ekleyerek düzelttim. `E2ETestBase.java`
 
 **11. Bir test kalırsa hat gerçekten duruyor mu?**
-Evet. Parola kuralını ayrı bir dalda bilerek bozdum: 24 testten 2'si kaldı, sonraki aşamalar atlandı. `Jenkinsfile`, `docs/ajan-raporlari/6c/hata-denemesi-1.md`
+Evet. Parola kuralını ayrı bir dalda bilerek bozdum: 24 testten 2'si kaldı, sonraki aşamalar atlandı. Aynısını entegrasyon testinde de denedim: öncelik kontrolünü kaldırınca K2 kaldı ve hat durdu. `Jenkinsfile`, `docs/ajan-raporlari/deneme-a-ozet.md`
 
 **12. Test silinince testler geçiyor, ajan bunu nasıl anlıyor?**
 Son yeşil build'den bu yana olan git farkına bakıyor. Önce var olan bir test artık yoksa, yoruma alınmışsa veya `@Disabled` olmuşsa aşama kalıyor. `ai-agent/agent.py`
@@ -202,7 +206,7 @@ Hayır, 6a'da kararı Python'daki dört kural veriyor. Model yanılabilir; bu y�
 Hayır, üçünü de inceledim; model yanlış sonuç beklemiş. Örneğin çalışan öncelik belirleyemez, ama model bunun kabul edileceğini sanmış. `docs/ajan-raporlari/build-32-senaryolar.md`
 
 **16. Ajanın senaryoları gerçek bir hatayı buldu mu?**
-Jenkins'te bulmadı, çünkü orada denenen kurallar doğru çalışıyordu. Geçici bir kopyada beş hatayı bilerek ekledim, dördünü yakaladı. `docs/AI_AJANI_KARARLARI.md` ("6b" bölümü)
+Kendiliğinden var olan bir hata bulmadı; bilerek eklediğim hataları buldu. Jenkins'te konum eklemeyi ayrı bir dalda bozdum: 43 test geçti, ama ajan 500 hatasını yakaladı ve Deploy atlandı. Geçici kopyada eklediğim beş hatadan da dördünü yakaladı. `ai-agent/scenarios.py`, `docs/ajan-raporlari/deneme-b-ozet.md`
 
 **17. Bütün kod test ediliyor mu?**
 Hayır. Zimmet, yetki ve giriş gibi kritik on metoda öncelik verdim. Ajan kritik olmayan 113 service metodunun birim ve entegrasyon testlerinde çalışmadığını uyarı olarak yazıyor. `ai-agent/critical_methods.json`, `ai-agent-rapor.md`
