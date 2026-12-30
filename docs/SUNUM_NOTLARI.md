@@ -1,5 +1,7 @@
 # Sunum Notları
 
+> **Not (30.12.2026):** Test eşlemesi eski; güncel sunum için [YDG_SUNUM.md](YDG_SUNUM.md).
+
 Hocaya sunum için hazırlık. Her özellik için şu başlıklar var: **ne**, **neden**, **hangi SQL tekniği**, **demo adımları** ve **olası sorular**.
 
 Sondan bir önceki bölümde 15 dakikalık örnek bir demo akışı, en sonda da zorunlu test senaryolarının listesi bulunuyor.
