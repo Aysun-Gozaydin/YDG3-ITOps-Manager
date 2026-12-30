@@ -175,18 +175,9 @@ pipeline {
         }
 
         stage('Deploy') {
-            // Önceki aşamalardan biri kalırsa Jenkins bu aşamayı atlar: testten geçmeyen sürüm canlıya çıkmaz.
-            // docker/canli/deploy.sh: testlerden geçen imajı yeniden derlemeden canlı ortama (http://localhost:25173)
-            // kurar ve doğrular. Doğrulama kalırsa önceki sürüme döner, aşama yine kırmızı olur.
-            options { timeout(time: 15, unit: 'MINUTES') }
-            // Test ortamınınkilerden farklı değerler. Yönetici parolası yalnızca ilk kurulumda kullanılır.
-            environment {
-                CANLI_POSTGRES_PASSWORD = credentials('ydg-canli-postgres-password')
-                CANLI_JWT_SECRET        = credentials('ydg-canli-jwt-secret')
-                CANLI_ADMIN_PASSWORD    = credentials('ydg-canli-admin-password')
-            }
+            // DENEME DALI: canlıya dağıtım kapalı. deploy.sh çağrılmaz, canlı ortam değişkenleri tanımlanmaz.
             steps {
-                sh 'docker/canli/deploy.sh'
+                error 'Deneme dalı canlıya dağıtım yapmaz'
             }
         }
     }

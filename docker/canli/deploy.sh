@@ -6,6 +6,7 @@
 # Yalnızca yerel deneme için: CANLI_PROJE, CANLI_PORT, API_IMAJ (test konteynerininki yerine başka imaj)
 # Çıkış kodu: 0 yeni sürüm canlıda; 1 dağıtım kaldı (varsa önceki sürüm yeniden çalışıyor).
 set -eu
+echo "ERROR: deneme dalı canlıya dağıtım yapmaz"; exit 1   # DENEME DALI: ikinci kilit
 cd "$(dirname "$0")/../.."
 
 PROJE="${CANLI_PROJE:-ydg-canli}"
