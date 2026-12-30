@@ -3,8 +3,12 @@
 pipeline {
     agent any
 
-    // Her dakika GitHub'a bakar; yeni commit varsa hattı başlatır.
-    triggers { pollSCM('* * * * *') }
+    triggers {
+        // Asıl yol: GitHub, push'u webhook ile haber verir (ngrok tüneli açıkken). Konsol: "Started by GitHub push by ...".
+        githubPush()
+        // Yedek: tünel kapalıyken 5 dakikada bir GitHub'a bakar. Konsol: "Started by an SCM change".
+        pollSCM('H/5 * * * *')
+    }
 
     options {
         // Jenkins'in otomatik checkout'u kapalı; checkout'u aşağıda kendimiz yapıyoruz ki ekranda ayrı aşama görünsün.
