@@ -10,7 +10,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Aşama | Hocanın beklentisi | Durum | Karşılığı |
 |---|---|---|---|
 | Code Commit | Kod Git ile yönetilir | Var | GitHub deposu |
-| Code Commit | Push, pipeline'ı otomatik tetikler | Var | Jenkins Poll SCM 5 dakikada bir bakar (30.12'ye kadar her dakika bakıyordu); ilk 44 build'in 42'si kendiliğinden başladı (#1 ve #17 elle). GitHub webhook henüz kurulmadı (Adım 7b) |
+| Code Commit | Push, pipeline'ı otomatik tetikler | Var | GitHub webhook (ngrok tüneli açıkken): #48 push'tan 12 sn sonra "Started by GitHub push" ile başladı. Yedek: Poll SCM 5 dakikada bir bakar (#49) |
 | Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 24 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
 | Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
@@ -30,7 +30,7 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 |---|---|---|---|
 | Code Commit | Kod değişikliklerinin Git ile yönetilmesi | Var | GitHub deposu, adım adım commit'ler |
 | Code Commit | Commit ve push işlemleri | Var | GitHub geçmişi |
-| Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Poll SCM (en çok 5 dakika gecikir); webhook henüz kurulmadı (Adım 7b) |
+| Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Webhook (#48); tünel kapalıyken Poll SCM (#49, en çok 5 dakika gecikir) |
 | Unit Test | Java sınıf ve metotları için testler | Var | `service/` altında 4 dosya |
 | Unit Test | JUnit ile test senaryoları | Var | 24 test |
 | Unit Test | Başarılı ve başarısız sonuçların raporlanması | Var | Başarılı: main #4 (30 test). Başarısız: `ydg-hata-denemesi` #1, `PasswordPolicyTest`'te 2 test kaldı (8 karakter, 8 boşluk) |
@@ -146,7 +146,21 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
    - **Deneme A** (`deneme-a-entegrasyon`, `ydg-deneme-a` #1): çalışanın öncelik kontrolü kaldırıldı. Integration Test yalnızca K2 ile kaldı (15 testten 1'i); E2E, AI Agent Test ve Deploy atlandı.
    - **Deneme B** (`deneme-b-ajan`, `ydg-deneme-b` #1): konumu olmayan cihaza konum ekleme 500 veriyor. 43 test ve 6a geçti, 6b iki sunucu hatasıyla kaldı, Deploy atlandı.
    - **Dağıtım kilidi:** iki dalda da Deploy aşaması `deploy.sh`'yi çağırmıyor (`error` veriyor), `deploy.sh` da ilk satırda 1 ile çıkıyor. Denemelerden önce ve sonra canlı aynıydı: `build-45-2546931`, konteyner kimlikleri ve başlama saatleri değişmedi.
-7. **Sırada: ngrok ile GitHub webhook** (yalnızca demo sırasında açılır). Henüz başlanmadı; Aysun'un onayı beklenir.
+7. Adım 7b webhook: ~~`githubPush()`, `ngrok/kural.yml`, `ngrok/tunel.sh`~~ tamamlandı (30.12). Tünel yalnızca sunumda açılır.
+
+   | Deneme | Sonuç |
+   |---|---|
+   | Tünel açık, gerçek push (#48) | Webhook 1 sn'de ulaştı (200), build 12 sn sonra başladı: `Started by GitHub push by Aysun-Gozaydin`. Yeşil |
+   | Tek push, tek build | #48 sürerken çalışan yoklama "already built by 48 / No changes" yazdı |
+   | Aynı teslimatı yeniden gönderme | 200, "No changes"; build başlamadı |
+   | Secret tanımlıyken imzasız ve yanlış imzalı push | 400 "No valid signature found"; build başlamadı |
+   | Secret tanımlı değilken | Jenkins yanlış imzayı 200 ile kabul ediyordu; `tunel.sh` bu yüzden tüneli açmadı |
+   | Dışarıdan `/`, `/login`, `/job/…`, `/manage` ve `GET /github-webhook/` | 404 (ngrok kuralı; Jenkins'e ulaşmaz) |
+   | Tünel kapalı, gerçek push (#49) | Webhook 404 aldı; Poll SCM 128 sn sonra başlattı: `Started by an SCM change`. Sonraki yoklamada ikinci build oluşmadı |
+   | ngrok ücretsiz planda adres | Açıp kapatınca aynı kaldı; ngrok belgesi de sabit olduğunu yazıyor |
+
+   Sınır: yoklama, webhook build'inin ilk saniyelerine denk gelirse ikinci build oluşabilir; görülmedi. GitHub'ın `ping` isteği 400 alır (eklenti 1.46.0 tanımıyor).
+8. **Sırada: sunum provası (8c).**
 
 ## Yol haritası (22 Aralık - 1 Ocak; 2-5 Ocak yedek)
 
@@ -166,7 +180,7 @@ Hedef bitiş 1 Ocak (Aysun, 27.12). Tamamlanan adımların tarihleri değiştiri
 | 6b | AI test ajanı: senaryo üretme ve çalıştırma | 28 Aralık | Tamamlandı |
 | 6c | AI test ajanı: rapor ve log analizi | 29 Aralık | Tamamlandı |
 | 7a | Deploy, doğrulama ve geri dönüş | 29 Aralık | Tamamlandı |
-| 7b | ngrok ile webhook | 29 Aralık | |
+| 7b | ngrok ile webhook | 29 Aralık | Tamamlandı (30 Aralık) |
 | 8a | Boş gün ya da README | 30 Aralık | Tamamlandı |
 | 8b | Belgeler ve duyurudaki 26 maddenin kontrolü | 31 Aralık | Tamamlandı (30 Aralık) |
 | 8c | Sunum provası | 1 Ocak | |
