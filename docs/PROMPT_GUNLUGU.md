@@ -176,3 +176,17 @@ Kayıt biçimi:
 > Uygulama, test, Jenkinsfile ve ajan koduna dokunmadan belgeleri yaz. README'yi YDG projesine göre en çok iki ekran olacak şekilde yenile: amaç, hattın şeması, test sayıları ve komutları, AI ajanının parçaları ve sınırları, Docker, adresler, belgelere bağlantılar. `docs/YDG_SUNUM.md` yaz: açılış sırası, 10-12 dakikalık demo akışı, "şu testi sil" ve "yeni metot ekle" istekleri için hazır adımlar ve geri alma komutları, yedek plan, 20 olası soru ve dosya adıyla kısa cevapları. Her sayıyı ve komutu kodla ve Jenkins kaydıyla doğrula. Duyurudaki 26 maddeyi yeniden kontrol et; kanıtı zayıf olanı "Var" bırakma.
 
 **Sonuç:** README yenilendi, `docs/YDG_SUNUM.md` yazıldı. Test komutları çalıştırıldı (24 birim, 15 entegrasyon, 4 E2E geçti); iki istek ve geri alma komutları geçici klonda denendi. 26 maddenin 24'ü "Var" kaldı, 2'si "Kısmen" yapıldı: entegrasyon hatalarının tespiti ve AI ajanının beklenmeyen davranışı bulması. İkisi de bilerek bozulmuş kodla yalnızca geçici klonda görülmüştü, Jenkins'te görülmemişti.
+
+---
+
+## 12. Zayıf iki kanıtı Jenkins'te güçlendirme (30.12.2026)
+
+**Önceki durum:** Duyurudaki 26 maddenin ikisi "Kısmen" idi: entegrasyon hatalarının tespiti ve AI ajanının beklenmeyen davranışı bulması yalnızca geçici klonda görülmüştü.
+
+**Amaç:** İki maddeyi, canlı ortamı ve main dalını riske atmadan, bilerek bozulmuş kodla Jenkins'te kanıtlamak.
+
+**Prompt:**
+
+> main'e dokunmadan iki ayrı dalda dene. Deneme A: `TicketService.create`'teki öncelik kontrolünü kaldır; beklenen: Integration Test K2 ile kırmızı, sonrakiler atlanır. Deneme B: cihaz konumu ekleme ucunu 500 verecek biçimde boz; beklenen: ilk 6 aşama geçer, AI Agent Test 6b yüzünden kırmızı olur. Beklenen çıkmazsa ayar yapma, olduğu gibi yaz. Bu dallar canlıya dağıtım yapamasın: bunu denemeden önce garantiye al ve göster, bitince canlının değişmediğini kanıtla. Yalnızca ana iş boşken sırayla çalıştır; dalları ve işleri silme. Raporları depoya ekle, belgeleri güncelle.
+
+**Sonuç:** İki deneme de ilk çalıştırmada beklendiği gibi çıktı. `ydg-deneme-a` #1'de K2 kaldı (403 yerine 201). `ydg-deneme-b` #1'de 43 test geçti, 6b iki senaryoda 500'ü yakaladı. İki dalda da Deploy hem Jenkinsfile'da hem `deploy.sh`'de kapatıldı; canlı `build-45-2546931` sürümünde kaldı, konteynerleri yeniden başlamadı. 26 maddenin hepsi "Var" oldu. Raporlar: `docs/ajan-raporlari/deneme-a-ozet.md`, `deneme-b-ozet.md`, `build-29-rapor.md`.
