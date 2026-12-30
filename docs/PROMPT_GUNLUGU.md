@@ -162,3 +162,17 @@ Kayıt biçimi:
 > Önce yalnızca planı hazırla, kod yazma; kararları seçenekli sor. AI Agent Test'ten sonra "Deploy" aşaması olsun, önceki bir aşama kalırsa çalışmasın. Test ortamından ayrı bir canlı ortam kur: ayrı compose projesi, ayrı port, kalıcı veritabanı; test ortamının `down -v` komutu canlı veriyi silemesin. Testlerden geçen imajın aynısı dağıtılsın, yeniden derlenmesin. Dağıtımdan sonra sağlık adresini, web sayfasını ve çalışan sürümü doğrula; kalırsa önceki sürüme dön ve aşamayı kırmızı yap. Canlıda test hesapları olmasın. 8 GB bellekte iki ortamın birlikte çalıştığını ölç. Kanıtla: iki başarılı dağıtım, test token'ının canlıda 401 alması, kırmızı build'de Deploy'un atlanması, bozuk sürümde geri dönüş. Denemeleri `git revert` ile geri al.
 
 **Sonuç:** `docker-compose.canli.yml` ve `docker/canli/deploy.sh` yazıldı, önce ayrı bir deneme ortamında sınandı. Jenkins'te #37 ve #38 yeşil; #39'da test silinince Deploy atlandı; #41'de testlerden geçen ama canlıda çalışmayan sürüm yakalandı ve önceki sürüme dönüldü. Ayrıntı: `docs/DEPLOY_KARARLARI.md`.
+
+---
+
+## 11. README, sunum belgesi ve duyuru maddelerinin yeniden kontrolü (30.12.2026)
+
+**Önceki durum:** Hattın sekiz aşaması çalışıyordu. README hâlâ eski dersin veritabanı projesini anlatıyordu ("166 otomatik test"), sunum notlarındaki test eşlemesi silinmiş testlere aitti. Kontrol listesinde 26 maddenin hepsi "Var" görünüyordu.
+
+**Amaç:** Projeyi ilk kez gören birinin README'den anlayabilmesi, sunumun adım adım hazır olması ve kontrol listesinin yalnızca kanıtı güçlü olan maddelere "Var" demesi.
+
+**Prompt:**
+
+> Uygulama, test, Jenkinsfile ve ajan koduna dokunmadan belgeleri yaz. README'yi YDG projesine göre en çok iki ekran olacak şekilde yenile: amaç, hattın şeması, test sayıları ve komutları, AI ajanının parçaları ve sınırları, Docker, adresler, belgelere bağlantılar. `docs/YDG_SUNUM.md` yaz: açılış sırası, 10-12 dakikalık demo akışı, "şu testi sil" ve "yeni metot ekle" istekleri için hazır adımlar ve geri alma komutları, yedek plan, 20 olası soru ve dosya adıyla kısa cevapları. Her sayıyı ve komutu kodla ve Jenkins kaydıyla doğrula. Duyurudaki 26 maddeyi yeniden kontrol et; kanıtı zayıf olanı "Var" bırakma.
+
+**Sonuç:** README yenilendi, `docs/YDG_SUNUM.md` yazıldı. Test komutları çalıştırıldı (24 birim, 15 entegrasyon, 4 E2E geçti); iki istek ve geri alma komutları geçici klonda denendi. 26 maddenin 24'ü "Var" kaldı, 2'si "Kısmen" yapıldı: entegrasyon hatalarının tespiti ve AI ajanının beklenmeyen davranışı bulması. İkisi de bilerek bozulmuş kodla yalnızca geçici klonda görülmüştü, Jenkins'te görülmemişti.
