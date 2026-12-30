@@ -190,3 +190,17 @@ Kayıt biçimi:
 > main'e dokunmadan iki ayrı dalda dene. Deneme A: `TicketService.create`'teki öncelik kontrolünü kaldır; beklenen: Integration Test K2 ile kırmızı, sonrakiler atlanır. Deneme B: cihaz konumu ekleme ucunu 500 verecek biçimde boz; beklenen: ilk 6 aşama geçer, AI Agent Test 6b yüzünden kırmızı olur. Beklenen çıkmazsa ayar yapma, olduğu gibi yaz. Bu dallar canlıya dağıtım yapamasın: bunu denemeden önce garantiye al ve göster, bitince canlının değişmediğini kanıtla. Yalnızca ana iş boşken sırayla çalıştır; dalları ve işleri silme. Raporları depoya ekle, belgeleri güncelle.
 
 **Sonuç:** İki deneme de ilk çalıştırmada beklendiği gibi çıktı. `ydg-deneme-a` #1'de K2 kaldı (403 yerine 201). `ydg-deneme-b` #1'de 43 test geçti, 6b iki senaryoda 500'ü yakaladı. İki dalda da Deploy hem Jenkinsfile'da hem `deploy.sh`'de kapatıldı; canlı `build-45-2546931` sürümünde kaldı, konteynerleri yeniden başlamadı. 26 maddenin hepsi "Var" oldu. Raporlar: `docs/ajan-raporlari/deneme-a-ozet.md`, `deneme-b-ozet.md`, `build-29-rapor.md`.
+
+---
+
+## 13. ngrok ile GitHub webhook (30.12.2026)
+
+**Önceki durum:** Build'i yalnızca Poll SCM başlatıyordu: Jenkins her dakika GitHub'a bakıyordu. GitHub, bilgisayardaki Jenkins'e haber veremiyordu.
+
+**Amaç:** Push'tan hemen sonra build başlatmak, ama Jenkins'i internete açmamak ve tünel kapalıyken de hattın çalışmasını sağlamak.
+
+**Prompt:**
+
+> Önce yalnızca planı göster, kararları seçenekli sor. ngrok ile GitHub webhook kur: build'in webhook ile mi Poll SCM ile mi başladığı konsoldan anlaşılsın. ngrok yalnızca `/github-webhook/` yolunu açsın. İstek secret ile doğrulansın; yanlış imzanın build başlatmadığını kanıtla. Tünel kapalıyken Poll SCM yedek olsun, tek push iki build başlatmasın. Tünel tek komutla açılıp kapansın. Adresin ücretsiz planda sabit kalıp kalmadığını güncel belgeden kontrol et. Token ve secret'ı ben gireceğim; ekrana, dosyaya, commit'e veya terminal geçmişine yazılmasın.
+
+**Sonuç:** Jenkinsfile'a `githubPush()` eklendi, Poll SCM 5 dakikaya çıkarıldı. `ngrok/tunel.sh ac | kapat | durum` yazıldı. #48'i webhook push'tan 12 saniye sonra, #49'u tünel kapalıyken Poll SCM başlattı; ikisinde de tek push tek build oldu. Denemede, secret tanımlı değilken Jenkins'in yanlış imzayı kabul ettiği görüldü; betik bunu her açılışta sınıyor ve reddedilmiyorsa tüneli açmıyor. Kanıt tablosu: `docs/YDG_KONTROL_LISTESI.md`, "Sıradaki işler" 7. madde.
