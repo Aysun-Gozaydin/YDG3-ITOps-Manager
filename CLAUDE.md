@@ -22,7 +22,7 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 **Kesinleşen altyapı kararları (Aysun, 25.12.2026)**
 - CI aracı Jenkins. Mac'te Homebrew ile kurulu (`jenkins-lts`), port 8081 (8080'i backend kullanıyor). Başlatma: `jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081`.
 - Docker Desktop: PostgreSQL + Spring Boot + React ve Selenium'un Chrome'u için. Kurulu (Docker 29.3.1, Compose v5.1.0). Bu karar, aşağıdaki eski "Docker yok" notlarının yerine geçer.
-- Tetikleme: GitHub webhook (`githubPush()`) ve yedek olarak 5 dakikada bir Poll SCM (Aysun, 30.12.2026). ngrok yalnızca `/github-webhook/` yolunu açar ve yalnızca demo sırasında çalıştırılır; Jenkins girişi açık kalır.
+- Tetikleme: GitHub webhook (`githubPush()`) ve yedek olarak 5 dakikada bir Poll SCM (Aysun, 30.12.2026). ngrok yalnızca `/github-webhook/` yolunu açar ve yalnızca demo sırasında çalıştırılır; Jenkins girişi açık kalır. Tünel: `ngrok/tunel.sh ac | kapat | durum` (kural: `ngrok/kural.yml`); Jenkins yanlış imzayı reddetmiyorsa açılmaz. Webhook secret'ı `ydg-github-webhook-secret` (Jenkins Credentials) ile GitHub webhook ayarında aynıdır. GitHub'ın `ping` isteği hep 400 alır (eklenti tanımıyor), sorun değildir.
 - Deploy: yerelde docker compose. Render yalnızca vakit kalırsa.
 - AI modeli: Ollama (yerel). Kurulu (0.40.16), servis olarak çalışıyor; model seçimi Adım 6'da.
 - AI ajanı Python ile, yalnızca standart kütüphaneyle yazılır (Aysun, 26.12.2026): pip paketi kurulmaz; Ollama'ya `urllib.request` ile HTTP isteği atılır, JaCoCo XML raporu `xml.etree.ElementTree` ile okunur.

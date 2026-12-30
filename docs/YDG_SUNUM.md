@@ -43,7 +43,7 @@ Bir build yaklaşık 3 dakika sürer, tünel açıkken push'tan hemen sonra baş
 |---|---|---|
 | 0-1 | Test sitesi (15173) | "Uygulama kurumun cihazlarını, zimmetlerini ve destek taleplerini yönetiyor. Projenin asıl konusu ise bu uygulamanın her push'ta otomatik test edilip yayımlanması." |
 | 1-2 | Son yeşil build'in aşamaları | "Sekiz aşama var. Biri kalırsa sonrakiler çalışmaz. Testten geçmeyen kod canlıya çıkmaz." |
-| 2-3 | **Hocanın isteği:** test silinir, commit ve push yapılır (bölüm 3A) | "Testi sildim. Kalan testlerin hepsi geçecek. Bunu testler değil, AI ajanı yakalayacak." |
+| 2-3 | **Hocanın isteği:** test silinir, commit ve push yapılır (bölüm 3A) | "Testi sildim. GitHub, Jenkins'e webhook ile haber verdi; konsolun ilk satırında `Started by GitHub push by …` yazıyor. Kalan testlerin hepsi geçecek. Bunu testler değil, AI ajanı yakalayacak." |
 | 3-5 | `LoginLockTest`, `AssignmentApiTest`, sonra tarayıcı izleme (17900) | "24 birim, 15 entegrasyon, 4 E2E testim var. Birim testi tek kuralı, entegrasyon testi API ile veritabanını, E2E testi kullanıcının yaptığı işi sınıyor." E2E başlayınca: "Şu anda tarayıcıyı Selenium kullanıyor." |
 | 5-7 | Son yeşil build'in `ai-agent-senaryolar.md` raporu | "Model gereksinimleri okuyup senaryo yazdı, Python bunları API'de denedi. 17 senaryodan 14'ü uyumlu. 3 farkta model yanılmış, uygulama doğru. Bu yüzden farklar hattı durdurmuyor." |
 | 7-8 | Kırmızı build: AI Agent Test kaldı, Deploy atlandı; hemen `git revert` ve push (bölüm 3A) | "Kural 1 silinen testi adıyla yazdı, Deploy atlandı. Geçmişi silmiyorum, revert ile geri alıyorum." |
@@ -141,6 +141,7 @@ Daha önce denendi: #29 kırmızı, #30 yeşil.
 | Sorun | Ne yaparım? |
 |---|---|
 | Build uzadı veya süre yetmiyor | Test silme için #27 veya #39'u, yeni metot için #29'u açarım |
+| Push'tan 30 saniye sonra build başlamadı | `ngrok/tunel.sh durum` ile bakarım; beklemeden **Build Now** derim. Webhook örneği: #48 |
 | İnternet veya GitHub yok | Push yerine commit yapıp yerel ajan komutunu çalıştırırım; hattı eski build'lerden gösteririm |
 | Ollama çalışmıyor | Build yine devam eder: 6a'nın kuralları karar verir, 6b senaryo çalıştırmadığını yazar. Model çıktısını son yeşil build'den gösteririm |
 | Docker çalışmıyor | Eski build'leri gösteririm. #15 tam bu durumun kaydıdır |
@@ -156,6 +157,7 @@ Daha önce denendi: #29 kırmızı, #30 yeşil.
 | Testsiz yeni metot yakalandı | #29 | `docs/ajan-raporlari/build-29-rapor.md` |
 | Bozuk sürüm canlıdan geri alındı | #41 | `docs/ajan-raporlari/deploy/build-41-ozet.md` |
 | Kalan birim testi hattı durdurdu | `ydg-hata-denemesi` #1 | `docs/ajan-raporlari/6c/hata-denemesi-1.md` |
+| Webhook ile başlayan build | #48 | – |
 | 6b senaryoları | #32 | `docs/ajan-raporlari/build-32-senaryolar.md` |
 
 Son yeşil build'in kopyası yok; sunumdan önce aşamalarının ekran görüntüsünü al.

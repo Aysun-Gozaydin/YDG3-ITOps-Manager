@@ -24,6 +24,8 @@ GitHub push
 
 Bir aşama kalırsa sonrakiler çalışmaz, sürüm canlıya çıkmaz. Hattın tanımı: [Jenkinsfile](Jenkinsfile).
 
+Webhook tüneli yalnızca sunumda açılır: `ngrok/tunel.sh ac`, `ngrok/tunel.sh kapat`. Dışarıya yalnızca `/github-webhook/` yolu açılır; Jenkins gelen isteğin imzasını doğrular.
+
 ## Docker ile çalıştırma
 
 Gereken: Docker Desktop. Gizli değerler `.env` dosyasındadır ve git'e girmez.
