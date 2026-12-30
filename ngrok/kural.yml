@@ -1,0 +1,9 @@
+# ngrok kuralı: dışarıdan yalnızca GitHub webhook'u Jenkins'e ulaşır.
+# Bu yola gelen POST dışındaki her istek ngrok'ta 404 alır. Gizli değer içermez; imzayı Jenkins doğrular.
+on_http_request:
+  - expressions:
+      - "!(req.method == 'POST' && req.url.path == '/github-webhook/')"
+    actions:
+      - type: deny
+        config:
+          status_code: 404
