@@ -33,7 +33,7 @@ Sırayla, sunumdan en az 20 dakika önce:
 
 ## 2. Demo akışı (yaklaşık 11 dakika)
 
-Bir build yaklaşık 3 dakika sürer, Jenkins push'u en çok 1 dakikada görür. Bu yüzden değişiklik erken push edilir; build çalışırken anlatmaya devam edilir.
+Bir build yaklaşık 3 dakika sürer, tünel açıkken push'tan hemen sonra başlar (tünel kapalıysa en çok 5 dakika sonra; beklememek için **Build Now**). Bu yüzden değişiklik erken push edilir; build çalışırken anlatmaya devam edilir.
 
 | Dakika | Ne gösteriyorum? | Ne söylüyorum? |
 |---|---|---|

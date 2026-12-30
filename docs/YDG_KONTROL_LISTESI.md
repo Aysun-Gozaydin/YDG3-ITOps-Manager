@@ -10,7 +10,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Aşama | Hocanın beklentisi | Durum | Karşılığı |
 |---|---|---|---|
 | Code Commit | Kod Git ile yönetilir | Var | GitHub deposu |
-| Code Commit | Push, pipeline'ı otomatik tetikler | Var | Jenkins Poll SCM her dakika bakar; ilk 44 build'in 42'si kendiliğinden başladı (#1 ve #17 elle). GitHub webhook henüz kurulmadı (Adım 7b) |
+| Code Commit | Push, pipeline'ı otomatik tetikler | Var | Jenkins Poll SCM 5 dakikada bir bakar (30.12'ye kadar her dakika bakıyordu); ilk 44 build'in 42'si kendiliğinden başladı (#1 ve #17 elle). GitHub webhook henüz kurulmadı (Adım 7b) |
 | Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 24 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
 | Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
@@ -30,7 +30,7 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 |---|---|---|---|
 | Code Commit | Kod değişikliklerinin Git ile yönetilmesi | Var | GitHub deposu, adım adım commit'ler |
 | Code Commit | Commit ve push işlemleri | Var | GitHub geçmişi |
-| Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Poll SCM (en çok 1 dakika gecikir); webhook henüz kurulmadı (Adım 7b) |
+| Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Poll SCM (en çok 5 dakika gecikir); webhook henüz kurulmadı (Adım 7b) |
 | Unit Test | Java sınıf ve metotları için testler | Var | `service/` altında 4 dosya |
 | Unit Test | JUnit ile test senaryoları | Var | 24 test |
 | Unit Test | Başarılı ve başarısız sonuçların raporlanması | Var | Başarılı: main #4 (30 test). Başarısız: `ydg-hata-denemesi` #1, `PasswordPolicyTest`'te 2 test kaldı (8 karakter, 8 boşluk) |

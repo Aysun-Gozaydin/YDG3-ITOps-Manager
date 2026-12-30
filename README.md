@@ -12,7 +12,7 @@ Teknolojiler: Java 25, Spring Boot 3.5.6, PostgreSQL 16, React, JUnit 5, Mockito
 
 ```text
 GitHub push
-    ↓  (Jenkins her dakika GitHub'a bakar)
+    ↓  (webhook ile hemen; tünel kapalıysa Jenkins 5 dakikada bir GitHub'a bakar)
 1 Checkout → 2 Build → 3 Unit Test → 4 Run → 5 Integration Test → 6 E2E Test → 7 AI Agent Test → 8 Deploy
 ```
 
