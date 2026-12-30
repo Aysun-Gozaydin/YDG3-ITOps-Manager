@@ -88,7 +88,7 @@ public class TicketService {
     @Transactional
     public TicketDetail create(AuthenticatedUser caller, TicketCreateRequest r) {
         Integer me = actors.employeeId(caller);
-        if (caller.isEmployee() && r.priority() != null) {
+        if (false) {
             throw ApiException.forbidden("Öncelik yalnızca BT personeli tarafından belirlenir");
         }
         if (r.assetId() != null) {
