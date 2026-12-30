@@ -10,13 +10,13 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 | Aşama | Hocanın beklentisi | Durum | Karşılığı |
 |---|---|---|---|
 | Code Commit | Kod Git ile yönetilir | Var | GitHub deposu |
-| Code Commit | Push, pipeline'ı otomatik tetikler | Var | Jenkins Poll SCM her dakika bakar (#2 kendiliğinden başladı); GitHub webhook Adım 7 |
+| Code Commit | Push, pipeline'ı otomatik tetikler | Var | Jenkins Poll SCM her dakika bakar; ilk 44 build'in 42'si kendiliğinden başladı (#1 ve #17 elle). GitHub webhook henüz kurulmadı (Adım 7b) |
 | Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 24 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
 | Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
-| Integration Test | Katman, veritabanı ve API etkileşimi | Var | 4 dosya, 11 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
+| Integration Test | Katman, veritabanı ve API etkileşimi | Var | 5 dosya, 15 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
 | E2E Test | Selenium ile kullanıcı senaryoları | Var | 3 dosya, 4 test (`*E2ETest`); Docker'daki Chromium'da koşar, kalan testin ekran görüntüsü build'e eklenir. Jenkins'te E2E Test aşamasında 4/4 (26.12) |
-| AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Var | 6a var (eksik testleri bulma, Jenkins'te "AI Agent Test" aşaması); 6b var (gereksinimden senaryo üretme ve API'de deneme, aynı aşamada; #32); 6c var (build özeti ve log analizi, hattın en sonunda; #35) |
+| AI Agent Test | Senaryo üretme, çalıştırma, log inceleme, rapor | Var (hata bulma kısmı "Kısmen", aşağıdaki tablo) | 6a var (eksik testleri bulma, Jenkins'te "AI Agent Test" aşaması); 6b var (gereksinimden senaryo üretme ve API'de deneme, aynı aşamada; #32); 6c var (build özeti ve log analizi, hattın en sonunda; #35) |
 | Deploy | Otomatik paketleme, dağıtım ve doğrulama | Var | "Deploy" aşaması (`docker/canli/deploy.sh`); canlı ortam `http://localhost:25173`; ilk dağıtım #37 |
 | Genel | Hata olursa sonraki aşamaya geçilmez | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı |
 
@@ -24,19 +24,21 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 
 Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan sona kontrol edilir.
 
+**Son kontrol: 30.12.2026.** 26 maddenin 24'ü "Var", 2'si "Kısmen". "Kısmen": çalıştığı yalnızca geçici klonda görüldü, Jenkins'te görülmedi.
+
 | Aşama | Duyurudaki madde | Durum | Nerede |
 |---|---|---|---|
 | Code Commit | Kod değişikliklerinin Git ile yönetilmesi | Var | GitHub deposu, adım adım commit'ler |
 | Code Commit | Commit ve push işlemleri | Var | GitHub geçmişi |
-| Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Poll SCM; webhook Adım 7 |
+| Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Poll SCM (en çok 1 dakika gecikir); webhook henüz kurulmadı (Adım 7b) |
 | Unit Test | Java sınıf ve metotları için testler | Var | `service/` altında 4 dosya |
 | Unit Test | JUnit ile test senaryoları | Var | 24 test |
 | Unit Test | Başarılı ve başarısız sonuçların raporlanması | Var | Başarılı: main #4 (30 test). Başarısız: `ydg-hata-denemesi` #1, `PasswordPolicyTest`'te 2 test kaldı (8 karakter, 8 boşluk) |
 | Unit Test | Hata olursa pipeline'ın durması | Var | `ydg-hata-denemesi` #1: Unit Test kaldı, Run ve Integration Test atlandı |
-| Integration Test | Katmanlar arası etkileşim | Var | 4 `*ApiTest` dosyası |
+| Integration Test | Katmanlar arası etkileşim | Var | 5 `*ApiTest` dosyası, 15 test |
 | Integration Test | Veritabanı ve servis entegrasyonu | Var | Docker'daki PostgreSQL 16 |
 | Integration Test | API çağrıları ve veri akışı | Var | `LoginApiTest`, `AssignmentApiTest`, `TicketApiTest` |
-| Integration Test | Entegrasyon hatalarının tespiti | Var | 401, 409 ve 400 durumları sınanıyor |
+| Integration Test | Entegrasyon hatalarının tespiti | **Kısmen** | Klonda kanıtlı (30.12): `TicketService.create`'teki öncelik kontrolü kaldırılınca `TicketCreateApiTest` K2 kaldı (403 yerine 201), Maven 1 ile çıktı. Jenkins'te Integration Test aşaması hiç kırmızı olmadı |
 | E2E Test | Kullanıcı senaryolarının oluşturulması | Var | Verilen/Ne zaman/O hâlde tabloları: giriş, zimmet (BT → çalışan), destek talebi (çalışan → BT → çalışan) |
 | E2E Test | Web arayüzü işlemlerinin otomatik testi | Var | Form doldurma, sihirbaz, sekme, arama, çekmece ve pencere işlemleri; seçiciler `data-testid`, `role`, `href` |
 | E2E Test | Selenium ile tarayıcı otomasyonu | Var | `RemoteWebDriver` + `selenium/standalone-chromium`, beklemeler `WebDriverWait`; canlı izleme noVNC, yavaş mod `E2E_SLOW_MS` |
@@ -44,14 +46,14 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | AI Agent | Gereksinimleri analiz edip test senaryosu oluşturma | Var | 6b: `ai-agent/scenarios.py`; Jenkins #32, `docs/ajan-raporlari/build-32-senaryolar.md` |
 | AI Agent | Mevcut testleri inceleyip eksikleri bulma | Var | `ai-agent/agent.py`, 4 kural; silinen test (#27) ve testsiz yeni metot (#29) Jenkins'te yakalandı |
 | AI Agent | Belirlenen senaryoları uygulamada çalıştırma | Var | 6b: #32'de 17/17 senaryo Docker'daki API'de çalıştı; `docs/ajan-raporlari/build-32-senaryolar.md` |
-| AI Agent | Beklenmeyen davranış ve olası hataların tespiti | Var | 6b: klondaki 5 hatadan 4'ü yakalandı; #32'de 3 uyuşmazlık işaretlendi, incelendi: üçünde de uygulama doğru |
+| AI Agent | Beklenmeyen davranış ve olası hataların tespiti | **Kısmen** | 6b: bilerek eklenen 5 hatadan 4'ü yalnızca klonda yakalandı; ham kayıt yalnızca 500 hatası için var (`docs/ajan-raporlari/6c/klon-500.md`). Jenkins'te işaretlenen 3 uyuşmazlığın üçü de modelin yanlışı (#32, #44) |
 | AI Agent | Sonuçları analiz edip anlamlı rapor üretme | Var | 6c: `ai-agent/build_report.py`; her build'e `ai-agent-ozet.md` eklenir (#35), `docs/ajan-raporlari/6c/` |
-| AI Agent | Hatada logları inceleyip olası nedeni değerlendirme | Var | 6c: gerçek kırmızı build kayıtları ve klondaki gerçek 500 hatası; 4 model yorumunun 2'si doğru, 1'i kısmen, 1'i yanlış (`docs/AI_AJANI_KARARLARI.md`, "6c") |
+| AI Agent | Hatada logları inceleyip olası nedeni değerlendirme | Var | 6c: gerçek kırmızı build kayıtları ve klondaki gerçek 500 hatası; 4 model yorumunun 2'si doğru, 1'i kısmen, 1'i yanlış (`docs/AI_AJANI_KARARLARI.md`, "6c"). Asıl hattın kırmızı build'lerinde de çalıştı: #39, #41 (`docs/ajan-raporlari/deploy/`) |
 | Deploy | Uygulamanın otomatik build edilmesi | Var | Run aşaması API ve web imajlarını derler; aynı imajlar dağıtılır (#37) |
 | Deploy | Paketleme ve dağıtım | Var | Docker imajı `build-<no>-<commit>` etiketiyle (#37) |
 | Deploy | Test veya canlı ortama deploy | Var | Ayrı canlı ortam `ydg-canli` (#37) |
 | Deploy | Deploy'un başarılı olduğunun doğrulanması | Var | Sağlık adresi, web sayfası, çalışan imajın kimliği (#37); bozuk sürümde önceki sürüme dönüş (#41) |
-| Genel | Hata olursa sonraki aşamaya geçilmemesi ve raporlama | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı; kalan testler Test Result'ta raporlandı |
+| Genel | Hata olursa sonraki aşamaya geçilmemesi ve raporlama | Var | `hata-denemesi` dalı, Jenkins işi `ydg-hata-denemesi` #1: Unit Test kaldı (24 testten 2'si), Run ve Integration Test atlandı; kalan testler Test Result'ta raporlandı. Sekiz aşamalı hatta: #39'da Deploy atlandı |
 
 ## Test seçme kuralları
 
@@ -140,7 +142,8 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
    - #39 kırmızı (beklenen): silinen test yüzünden AI Agent Test kaldı, Deploy atlandı, canlı değişmedi. #40 yeşil (revert).
    - #41 kırmızı (beklenen): testlerden geçen ama canlıda çalışmayan sürüm yakalandı, `build-40-edd1473`'e dönüldü. #42 yeşil (revert).
    - Aysun canlıya ilk yönetici hesabıyla (`admin@itops.local`) girdi, giriş çalışıyor (29.12).
-6. **Sırada: ngrok ile GitHub webhook** (yalnızca demo sırasında açılır). Henüz başlanmadı; Aysun'un onayı beklenir.
+6. Adım 8a-8b belgeler: ~~README, `docs/YDG_SUNUM.md` ve 26 maddenin kontrolü~~ tamamlandı (30.12). README'deki test komutları çalıştırıldı: 24 birim, 15 entegrasyon, 4 E2E geçti. İki "Kısmen" madde için Aysun'un kararı bekleniyor.
+7. **Sırada: ngrok ile GitHub webhook** (yalnızca demo sırasında açılır). Henüz başlanmadı; Aysun'un onayı beklenir.
 
 ## Yol haritası (22 Aralık - 1 Ocak; 2-5 Ocak yedek)
 
@@ -161,8 +164,8 @@ Hedef bitiş 1 Ocak (Aysun, 27.12). Tamamlanan adımların tarihleri değiştiri
 | 6c | AI test ajanı: rapor ve log analizi | 29 Aralık | Tamamlandı |
 | 7a | Deploy, doğrulama ve geri dönüş | 29 Aralık | Tamamlandı |
 | 7b | ngrok ile webhook | 29 Aralık | |
-| 8a | Boş gün ya da README | 30 Aralık | |
-| 8b | Belgeler ve duyurudaki 26 maddenin kontrolü | 31 Aralık | |
+| 8a | Boş gün ya da README | 30 Aralık | Tamamlandı |
+| 8b | Belgeler ve duyurudaki 26 maddenin kontrolü | 31 Aralık | Tamamlandı (30 Aralık); 24 "Var", 2 "Kısmen" |
 | 8c | Sunum provası | 1 Ocak | |
 | – | Yedek | 2-5 Ocak | |
 
