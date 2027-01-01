@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.remote.RemoteWebDriver;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -14,22 +15,26 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * E2E testlerinin ortak kısmı: tarayıcıyı açma/kapatma, giriş yapma ve yavaş izleme modu.
- * Tarayıcı Docker'daki "browser" servisidir; siteyi compose ağında http://web adresinden açar.
+ * Varsayılan tarayıcı Docker'daki "browser" servisidir; siteyi compose ağında http://web adresinden açar.
+ * E2E_BROWSER=local ile bu bilgisayarda kurulu Google Chrome görünür pencereyle açılır; site http://localhost:15173 olur.
  *
  * Ortam değişkenleri:
  *   E2E_PASSWORD  e2e.* kullanıcılarının parolası (zorunlu)
  *   E2E_SLOW_MS   yavaş izleme modu, adım başına bekleme (ms). Varsayılan 0: Jenkins'te ve normal çalıştırmada beklenmez.
- *   SELENIUM_URL  varsayılan http://localhost:14444
- *   APP_URL       varsayılan http://web
+ *   E2E_BROWSER   docker (varsayılan; Jenkins bunu kullanır) veya local
+ *   SELENIUM_URL  varsayılan http://localhost:14444 (yalnızca docker modunda kullanılır)
+ *   APP_URL       varsayılan docker modunda http://web, local modunda http://localhost:15173
  */
 abstract class E2ETestBase {
 
-    static final String APP_URL = env("APP_URL", "http://web");
+    private static final String BROWSER = env("E2E_BROWSER", "docker");
+    static final String APP_URL = env("APP_URL", BROWSER.equals("local") ? "http://localhost:15173" : "http://web");
     static final String PASSWORD = System.getenv("E2E_PASSWORD");
     private static final String SELENIUM_URL = env("SELENIUM_URL", "http://localhost:14444");
     private static final long SLOW_MS = Long.parseLong(env("E2E_SLOW_MS", "0"));
@@ -52,14 +57,36 @@ abstract class E2ETestBase {
 
     @BeforeEach
     void openLoginPage() throws Exception {
-        // Pencere sanal ekranı (1280x800) tam kaplar: masaüstü görünümü.
-        ChromeOptions options = new ChromeOptions();
-        options.addArguments("--start-maximized");
         // Her test yeni bir tarayıcı oturumu açar; önceki testin token'ı kalmaz.
-        driver = new RemoteWebDriver(URI.create(SELENIUM_URL).toURL(), options);
+        driver = openBrowser();
         wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         driver.get(APP_URL + "/login");
         wait.until(ExpectedConditions.visibilityOfElementLocated(EMAIL_INPUT));
+    }
+
+    /** E2E_BROWSER değerine göre Docker'daki Chromium'u veya bu bilgisayardaki Chrome'u açar. */
+    private static WebDriver openBrowser() throws Exception {
+        ChromeOptions options = new ChromeOptions();
+        switch (BROWSER) {
+            case "docker" -> {
+                // Pencere sanal ekranı (1280x800) tam kaplar: masaüstü görünümü.
+                options.addArguments("--start-maximized");
+                return new RemoteWebDriver(URI.create(SELENIUM_URL).toURL(), options);
+            }
+            case "local" -> {
+                // Docker'daki sanal ekranla aynı boyut.
+                options.addArguments("--window-size=1280,800");
+                // Chrome'un parola kaydetme ve sızıntı uyarısı pencereleri testin önüne çıkmasın.
+                options.setExperimentalOption("prefs", Map.of(
+                        "credentials_enable_service", false,
+                        "profile.password_manager_enabled", false,
+                        "profile.password_manager_leak_detection", false));
+                // user-data-dir verilmez: ChromeDriver her oturumda geçici klasörde boş bir profil açar,
+                // kişisel Chrome profili kullanılmaz.
+                return new ChromeDriver(options);
+            }
+            default -> throw new IllegalArgumentException("E2E_BROWSER 'docker' veya 'local' olmalı: " + BROWSER);
+        }
     }
 
     @AfterEach
