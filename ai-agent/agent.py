@@ -43,7 +43,8 @@ TEST_DIR = "backend/src/test/"
 SERVICE_DIR = "backend/src/main/java/com/itops/manager/service/"
 
 TEST_METHOD = re.compile(r"@(?:Test|ParameterizedTest)\b[\s\S]*?\bvoid\s+(\w+)\s*\(")
-PUBLIC_METHOD = re.compile(r"^\s*public\s+(?!record\b|class\b|interface\b|enum\b)[\w<>\[\],.?\s]+?\s+(\w+)\s*\(", re.M)
+# Açıklama (ör. @Transactional) metotla aynı satırda da olabilir.
+PUBLIC_METHOD = re.compile(r"^\s*(?:@[\w.]+(?:\([^)]*\))?\s+)*public\s+(?!record\b|class\b|interface\b|enum\b)[\w<>\[\],.?\s]+?\s+(\w+)\s*\(", re.M)
 # Metin sabitleri olduğu gibi kalır (içlerindeki "//" yorum sanılmasın); yorumlar silinir.
 STRING_OR_COMMENT = re.compile(r'"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*[\s\S]*?\*/')
 DISABLED_CLASS = re.compile(r"@Disabled\b[^{;]*?\bclass\s")
