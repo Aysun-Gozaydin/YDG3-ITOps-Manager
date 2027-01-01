@@ -204,3 +204,17 @@ Kayıt biçimi:
 > Önce yalnızca planı göster, kararları seçenekli sor. ngrok ile GitHub webhook kur: build'in webhook ile mi Poll SCM ile mi başladığı konsoldan anlaşılsın. ngrok yalnızca `/github-webhook/` yolunu açsın. İstek secret ile doğrulansın; yanlış imzanın build başlatmadığını kanıtla. Tünel kapalıyken Poll SCM yedek olsun, tek push iki build başlatmasın. Tünel tek komutla açılıp kapansın. Adresin ücretsiz planda sabit kalıp kalmadığını güncel belgeden kontrol et. Token ve secret'ı ben gireceğim; ekrana, dosyaya, commit'e veya terminal geçmişine yazılmasın.
 
 **Sonuç:** Jenkinsfile'a `githubPush()` eklendi, Poll SCM 5 dakikaya çıkarıldı. `ngrok/tunel.sh ac | kapat | durum` yazıldı. #48'i webhook push'tan 12 saniye sonra, #49'u tünel kapalıyken Poll SCM başlattı; ikisinde de tek push tek build oldu. Denemede, secret tanımlı değilken Jenkins'in yanlış imzayı kabul ettiği görüldü; betik bunu her açılışta sınıyor ve reddedilmiyorsa tüneli açmıyor. Kanıt tablosu: `docs/YDG_KONTROL_LISTESI.md`, "Sıradaki işler" 7. madde.
+
+---
+
+## 14. E2E testlerini gerçek Chrome'da izleme modu (01.01.2027)
+
+**Önceki durum:** Selenium testleri yalnızca Docker'daki Chromium'da çalışıyordu ve noVNC sayfasından izleniyordu.
+
+**Amaç:** Aynı testleri sunumda Mac'teki gerçek Chrome penceresinde gösterebilmek, Jenkins'in çalışmasını değiştirmemek.
+
+**Prompt:**
+
+> E2E testlerine "Mac'teki gerçek Chrome" modu ekle; yeni test yazma, senaryoları ve beklentileri değiştirme. `E2E_BROWSER=local` verilince kurulu Google Chrome görünür pencereyle açılsın, site `http://localhost:15173` olsun; verilmezse her şey aynı kalsın. Headless kullanma. Kişisel Chrome profilime dokunma, geçici profil kullan. `E2E_SLOW_MS` bu modda da çalışsın. Jenkinsfile'a dokunma. Tek satırlık komutu README'ye ve sunum belgesine yaz; "Runner nedir, neden Jenkins?" ve "Selenium gerçek tarayıcıda mı çalışıyor?" sorularını ekle. İki modda da 4/4 geçtiğini göster.
+
+**Sonuç:** Yalnızca `E2ETestBase` değişti. Docker modunda 4/4, local modda yavaş ve hızlı 4/4 geçti. İlk yavaş denemede 1 test kaldı: ekran görüntüsünde, o sırada klavyeden yazılanların e-posta kutusuna karıştığı görüldü. Test değiştirilmedi, uyarı belgelere yazıldı.
