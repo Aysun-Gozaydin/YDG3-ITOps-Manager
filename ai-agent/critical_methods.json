@@ -65,7 +65,7 @@
         "LoginApiTest",
         "LoginE2ETest"
       ],
-      "covered": 12,
+      "covered": 13,
       "total": 16
     },
     "PasswordPolicy.validate": {

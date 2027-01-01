@@ -31,7 +31,7 @@ import static org.mockito.Mockito.when;
 /**
  * Hafta 4: durum geçiş testi. Hafta 5: sabit saat (Clock.fixed) ve stub.
  *
- * Gereksinim: 5 hatalı girişte hesap 15 dakika kilitlenir.
+ * Gereksinim: 5 hatalı girişte hesap 15 dakika kilitlenir. Pasif kullanıcı giremez.
  *
  *   Geçiş | Durum   | Olay [koşul]                    | Yeni durum | Eylem
  *   G1    | AÇIK    | hatalı parola [1-4. deneme]     | AÇIK       | sayaç 1 artar
@@ -39,6 +39,7 @@ import static org.mockito.Mockito.when;
  *   G3    | AÇIK    | doğru parola                    | AÇIK       | sayaç sıfırlanır
  *   G4    | KİLİTLİ | doğru parola [15 dk dolmadı]    | KİLİTLİ    | giriş reddedilir
  *   G5    | KİLİTLİ | doğru parola [15 dk doldu]      | AÇIK       | giriş kabul edilir
+ *   G6    | PASİF   | doğru parola                    | PASİF      | giriş reddedilir (neden: hesap pasif)
  */
 class LoginLockTest {
 
@@ -104,6 +105,19 @@ class LoginLockTest {
 
         assertDoesNotThrow(() -> login(CORRECT, lockEnd));
 
+        assertNull(user.getLockedUntil());
+        assertEquals(0, user.getFailedLoginAttempts());
+    }
+
+    /** Parola doğru ve kilit yok; ret nedeni yalnızca hesabın pasif olmasıdır. */
+    @Test
+    void g6_shouldRejectCorrectPasswordWhenAccountIsDisabled() {
+        user.setAccountStatus(AccountStatus.DISABLED);
+
+        LoginFailedException error = assertThrows(LoginFailedException.class, () -> login(CORRECT, START));
+
+        assertEquals(LoginFailedException.Reason.ACCOUNT_DISABLED, error.getReason());
+        assertEquals(AccountStatus.DISABLED, user.getAccountStatus());
         assertNull(user.getLockedUntil());
         assertEquals(0, user.getFailedLoginAttempts());
     }
