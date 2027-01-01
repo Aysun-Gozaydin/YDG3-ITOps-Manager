@@ -19,11 +19,26 @@ Adım 7 (29.12.2026). Kararlar Aysun'a aittir. Dosyalar: `docker-compose.canli.y
 | İmaj | Test konteynerinin imajı etiketlenir | Test edilen ile dağıtılan aynı olsun | Deploy'da yeniden derlemek | Eski etiketler kendiliğinden silinmez. |
 | Sürüm kanıtı | İmaj kimliği (sha256) karşılaştırması | Uygulama kodu değişmez, aynılığı doğrudan gösterir | `/api/health`'e sürüm alanı | Sürüm tarayıcıda görünmez. |
 | Geri dönüş | Doğrulama kalırsa önceki etiket yeniden başlatılır | Eski imaj zaten hazır | Elle müdahale | Veritabanını geri almaz. İlk dağıtımda dönülecek sürüm yoktur. |
-| İlk yönetici | `admin@itops.local`, yalnızca veritabanı ilk kurulurken; geçici parola Jenkins Credentials'tan, ilk girişte değiştirilir | Örnek veri ve `e2e.*` hesapları canlıya girmesin | Elle komut | Credential sonradan değişirse hesabın parolası değişmez. |
+| İlk yönetici | `admin@itops.local`, yalnızca veritabanı ilk kurulurken; geçici parola Jenkins Credentials'tan, ilk girişte değiştirilir | Test ortamının örnek verisi ve test hesapları canlıya girmesin | Elle komut | Credential sonradan değişirse hesabın parolası değişmez. |
 | Gizli değerler | Canlı için ayrı üç credential | Test ortamının token'ı veya parolası canlıda geçmesin | Ortak değerler | – |
 | Bellek | API'ye `-Xmx256m`, canlı hep açık | 8 GB'ta test ortamı ve modelle birlikte çalışıyor | Test ortamını durdurmak | API konteyneri toplamda yaklaşık 420 MB kullanır (Java belleği dışında kalan kısım dahil). |
 
 **Diğer sınırlar:** Şema değişikliği canlıya kendiliğinden uygulanmaz. Sağlam dağıtımda birkaç saniye, bozuk sürümde geri dönüş bitene kadar yaklaşık 1,5 dakika kesinti olur: eski sürüm, yenisi başlarken kapalıdır.
+
+## Başlangıç verisi (01.01.2027)
+
+Aysun'un kararıyla canlıya küçük bir kurum verisi eklendi: `docker/canli/baslangic_verisi.sql`. 3 departman, 10 çalışan, 15 cihaz, 8 zimmet, 6 talep, 4 bakım, 1 arıza kaydı. Dosyayı Jenkins çalıştırmaz; bir kez elle yüklendi, ikinci kez çalıştırılırsa kendisi durur.
+
+- **Hesap açılmadı.** Yükleme öncesi ve sonrası `users` tablosunun özeti aynı: yönetici hesabı ve parolası değişmedi.
+- **Talepler ve bakımlar atanmamış.** Atanan kişi aktif bir BT hesabı olmalıdır, canlıda yalnızca yönetici hesabı var. Bu yüzden "İşlemde" veya "Çözüldü" talep de yok: 4 açık, 2 kapalı.
+- **Denetim kaydı eklenmedi.** O tablo yalnızca gerçek kullanıcı işlemlerini gösterir.
+- Yükleme ve geri alma önce canlının geçici bir kopyasında denendi.
+
+**Geri alma:** yedeğin tamamı geri yüklenir, çünkü kayıtlar tek tek silinemez (trigger engeller). Yedekten sonra canlıda yapılan her şey, parola değişikliği dahil, kaybolur. Yedek depoda değildir: `~/ydg-canli-yedek/canli-20270101-2153.dump`.
+
+```bash
+docker exec -i ydg-canli-db-1 pg_restore -U postgres -d iots_manager --clean --if-exists --single-transaction --exit-on-error < ~/ydg-canli-yedek/canli-20270101-2153.dump
+```
 
 ## Kanıt: Jenkins
 
@@ -36,7 +51,7 @@ Adım 7 (29.12.2026). Kararlar Aysun'a aittir. Dosyalar: `docker-compose.canli.y
 | #41 | Sağlık kontrolü örnek veriye (`Muhasebe` departmanı) bağlandı | **Kırmızı (beklenen).** 43 test geçti, Deploy kaldı, `build-40-edd1473`'e dönüldü ve doğrulandı |
 | #42 | #41'in `git revert`'i | Yeşil. `build-42-d5b6223`; canlı sağlam sürümde |
 
-**#41 neyi gösteriyor?** Testler örnek veriyle çalışır; canlıda örnek veri yoktur. Bu hatayı hiçbir test görmedi, yalnızca dağıtım sonrası doğrulama yakaladı.
+**#41 neyi gösteriyor?** Testler örnek veriyle çalışır; o gün canlıda örnek veri yoktu. (Başlangıç verisiyle canlıda artık `Muhasebe` var, aynı deneme bugün kalmaz.) Bu hatayı hiçbir test görmedi, yalnızca dağıtım sonrası doğrulama yakaladı.
 
 **İmaj kimliği (#38):** test ve canlı konteynerleri aynı imajı çalıştırıyordu. API `sha256:2ea2de777d7e…`, web `sha256:6666da330e2b…`.
 
