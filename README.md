@@ -44,13 +44,15 @@ docker compose down                   # kapatır (-v eklenirse test veritabanı 
 | Canlı: web | http://localhost:25173 |
 | Jenkins | http://localhost:8081 |
 
+Test ortamında hazır üç hesap vardır: `serkan.aydemir` (Admin), `derya.kocak` (BT), `emre.yalcin` (çalışan), hepsi `@itops.local`. Parolaları `.env`'deki `E2E_PASSWORD` değeridir.
+
 Test ortamı her build'de sıfırlanır. Canlı ortamın veritabanı kalıcıdır ve onu yalnızca Jenkins'in Deploy aşaması günceller.
 
-## Testler: 43 test
+## Testler: 44 test
 
 | Seviye | Dosya | Test | Neyi sınar? |
 |---|---|---|---|
-| Birim | 4 (`*Test`) | 24 | Parola, garanti tarihi, giriş kilidi ve departman kuralları; veritabanı yok |
+| Birim | 4 (`*Test`) | 25 | Parola, garanti tarihi, giriş kilidi, pasif hesap ve departman kuralları; veritabanı yok |
 | Entegrasyon | 5 (`*ApiTest`) | 15 | Giriş, zimmet, talep ve yetki; API + gerçek PostgreSQL |
 | E2E | 3 (`*E2ETest`) | 4 | Selenium ile giriş, zimmet ve talep akışları |
 
@@ -103,4 +105,5 @@ PostgreSQL şeması [database/](database) altındadır: 22 tablo, 9 view, 6 fonk
 - [CI_CD_DENETIMI.md](docs/CI_CD_DENETIMI.md): sunum öncesi denetim, bulgular ve ölçümler
 - [DEPLOY_KARARLARI.md](docs/DEPLOY_KARARLARI.md): canlı ortam, doğrulama ve geri dönüş
 - [PROMPT_GUNLUGU.md](docs/PROMPT_GUNLUGU.md): yapay zekâya verilen önemli prompt'lar
+- [ekran_goruntuleri/final/](docs/ekran_goruntuleri/final): arayüzün son ekran görüntüleri
 - [KOD_REHBERI.md](docs/KOD_REHBERI.md), [BACKEND_MODULLERI.md](docs/BACKEND_MODULLERI.md): uygulama kodu ve API

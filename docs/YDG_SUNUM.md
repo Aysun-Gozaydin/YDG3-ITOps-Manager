@@ -1,6 +1,6 @@
 # YDG Sunumu
 
-Sayılar 01.01.2027'de kodla ve Jenkins kayıtlarıyla yeniden karşılaştırıldı (`docs/CI_CD_DENETIMI.md`).
+Sayılar 01.01.2027'de kodla ve Jenkins kayıtlarıyla yeniden karşılaştırıldı (`docs/CI_CD_DENETIMI.md`). #59'a kadar olan build'lerde 43 test vardır; #60'tan beri 44.
 Sunumdan önce Jenkins'teki en son yeşil build'e bak; aşağıda "son yeşil build" denince onu aç.
 
 ## 1. Sunum öncesi açılış
@@ -33,8 +33,8 @@ Sırayla, sunumdan en az 20 dakika önce:
 1. Jenkins işi: http://localhost:8081/job/ydg-itops-manager/
 2. Son yeşil build'in sayfası (aşamalar, Test Result, ekli raporlar)
 3. Tarayıcı izleme: http://localhost:17900/?autoconnect=1&resize=scale
-4. Test sitesi: http://localhost:15173
-5. Canlı site: http://localhost:25173
+4. Test sitesi: http://localhost:15173. Hesaplar (`@itops.local`): `serkan.aydemir` Admin, `derya.kocak` BT, `emre.yalcin` çalışan; parolaları `.env`'deki `E2E_PASSWORD`. Sunumdan önce giriş yapılmış olsun, `.env` ekranda açılmasın
+5. Canlı site: http://localhost:25173. Yalnızca yönetici hesabı (`admin@itops.local`) var; cihaz, zimmet ve talepler başlangıç verisidir (`docs/DEPLOY_KARARLARI.md`)
 6. GitHub commit sayfası: https://github.com/Aysun-Gozaydin/YDG3-ITOps-Manager/commits/main
 
 ## 2. Demo akışı (yaklaşık 11 dakika)
@@ -46,7 +46,7 @@ Bir build yaklaşık 3 dakika sürer, tünel açıkken push'tan hemen sonra baş
 | 0-1 | Test sitesi (15173) | "Uygulama kurumun cihazlarını, zimmetlerini ve destek taleplerini yönetiyor. Projenin asıl konusu ise bu uygulamanın her push'ta otomatik test edilip yayımlanması." |
 | 1-2 | Son yeşil build'in aşamaları | "Sekiz aşama var. Biri kalırsa sonrakiler çalışmaz. Testten geçmeyen kod canlıya çıkmaz." |
 | 2-3 | **Hocanın isteği:** test silinir, commit ve push yapılır (bölüm 3A) | "Testi sildim. GitHub, Jenkins'e webhook ile haber verdi; konsolun ilk satırında `Started by GitHub push by …` yazıyor. Kalan testlerin hepsi geçecek. Bunu testler değil, AI ajanı yakalayacak." |
-| 3-5 | `LoginLockTest`, `AssignmentApiTest`, sonra tarayıcı izleme (17900) | "24 birim, 15 entegrasyon, 4 E2E testim var. Birim testi tek kuralı, entegrasyon testi API ile veritabanını, E2E testi kullanıcının yaptığı işi sınıyor." E2E başlayınca: "Şu anda tarayıcıyı Selenium kullanıyor." |
+| 3-5 | `LoginLockTest`, `AssignmentApiTest`, sonra tarayıcı izleme (17900) | "25 birim, 15 entegrasyon, 4 E2E testim var. Birim testi tek kuralı, entegrasyon testi API ile veritabanını, E2E testi kullanıcının yaptığı işi sınıyor." E2E başlayınca: "Şu anda tarayıcıyı Selenium kullanıyor." |
 | 5-7 | Son yeşil build'in `ai-agent-senaryolar.md` raporu | "Model gereksinimleri okuyup senaryo yazdı, Python bunları API'de denedi. 17 senaryodan 14'ü uyumlu. 3 farkta model yanılmış, uygulama doğru. Bu yüzden farklar hattı durdurmuyor." |
 | 7-8 | Kırmızı build: AI Agent Test kaldı, Deploy atlandı; hemen `git revert` ve push (bölüm 3A) | "Kural 1 silinen testi adıyla yazdı, Deploy atlandı. Geçmişi silmiyorum, revert ile geri alıyorum." |
 | 8-9 | `ai-agent-ozet.md` ve canlı site (25173) | "Bu rapor hangi aşamanın neden kaldığını özetliyor. Canlı site bu sırada eski sağlam sürümle çalışıyor." |
@@ -116,7 +116,7 @@ git commit -am "Sunum: testsiz isActive metodunu ekle"
 git push
 ```
 
-3. Beklenen: 43 test geçer, AI Agent Test kırmızı olur. Raporda:
+3. Beklenen: 44 test geçer, AI Agent Test kırmızı olur. Raporda:
    `[KALDI] Kural 2: Yeni service metodu hiç test edilmemiş: DepartmentService.isActive`
    (Yerel komut "Yeni metot raporda yok" yazar; aynı kuraldır, rapor eski koddan üretildiği için cümle farklıdır.)
 4. Geri al:
@@ -164,7 +164,7 @@ Daha önce denendi: #29 kırmızı, #30 yeşil.
 
 | Göstermek istediğim | Build | Depodaki kopyası |
 |---|---|---|
-| Sekiz aşama yeşil, 43 test | #44 veya son yeşil build | – |
+| Sekiz aşama yeşil, 44 test | #60 veya son yeşil build (#44'te 43 test) | – |
 | Kalan entegrasyon testi hattı durdurdu | `ydg-deneme-a` #1 | `docs/ajan-raporlari/deneme-a-ozet.md` |
 | Testlerin görmediği hatayı 6b yakaladı | `ydg-deneme-b` #1 | `docs/ajan-raporlari/deneme-b-ozet.md` |
 | Silinen test yakalandı, Deploy atlandı | #39 (ilk deneme #27, o zaman Deploy yoktu) | `docs/ajan-raporlari/deploy/build-39-ozet.md` |

@@ -232,3 +232,17 @@ Kayıt biçimi:
 > Projeyi ilk kez gören titiz bir CI/CD ve test denetçisi gibi çalış; belgelere güvenme, her iddiayı dene. Her şey kapalıyken sunum belgesindeki adımları uygula ve süreyi ölç. Hattı kod değiştirmeden 5 kez, gerçek Chrome modunu 3 yavaş ve 3 hızlı çalıştır. Önceki Chrome hatasının nedenini kanıtla. Tetiklemeyi, hata kapılarını, Jenkinsfile'ı, dayanıklılığı, güvenliği, testlerin kalitesini, canlı ortamı ve 26 maddeyi kontrol et. Bulguları Kritik, Orta, Küçük diye sırala. Küçük ve güvenli olanları ayrı commit'lerle düzelt; mimariyi, test beklentisini veya ajan kuralını değiştiren ya da bir şey silen işleri önce sor. Testi zayıflatma, otomatik tekrar ekleme, volume silme. Sonra hattı 2 kez daha çalıştır ve raporu yaz.
 
 **Sonuç:** Kritik bulgu çıkmadı. 5 build ve 6 Chrome turu geçti. Jenkins'in oturuma bağlı açılması, süre sınırı olmayan altı aşama ve Kural 2'nin bir kaçağı düzeltildi; üç eski deneme işi devre dışı bırakıldı. Chrome hatasının nedeninin klavye girişi olduğu kanıtlandı. Ayrıntı: `docs/CI_CD_DENETIMI.md`.
+
+---
+
+## 16. Pasif hesap testi, gerçekçi adlar ve son kontrol (01.01.2027)
+
+**Önceki durum:** Pasif hesabın giremediğini sınayan test yoktu. Arayüzde "E2E Çalışan", "AI-… senaryo" gibi test kayıtları ve `v_open_tickets` gibi veritabanı adları görünüyordu. Canlı ortam neredeyse boştu.
+
+**Amaç:** Son test boşluğunu kapatmak, sunumda gerçek bir kurum sitesi göstermek ve her şeyi baştan sona bir kez daha denemek.
+
+**Prompt:**
+
+> Üç işi sırayla yap. A) Tek birim testi: DISABLED hesap doğru parolayla bile giremez; ret nedenini de kontrol et. Kontrolü klonda kaldırıp yalnızca bu testin kaldığını göster. B) Test hesaplarına ve Selenium ile ajanın oluşturduğu kayıtlara gerçekçi adlar ver; benzersizlik ve arama bozulmasın, beklentiler ve ajan kuralları değişmesin. Bütün sayfaları üç rolle gezip görünen "demo, test, E2E, AI" ifadelerini düzelt. Canlıya başlangıç verisini bana seçenekli sor, onaysız yazma. C) Üç rolle ana işlemleri, iki temayı, 44 testi, gerçek Chrome'u, art arda 3 yeşil build'i ve klonda "test sil", "metot ekle" denemelerini kontrol et. Belgeleri güncelle, geçmiş build kayıtlarını değiştirme.
+
+**Sonuç:** `LoginLockTest` G6 eklendi, toplam 44 test oldu. 28 işlemin hepsi geçti. Gezide çıkış isteğinin 401 aldığı ve üç görsel kusur bulundu, düzeltildi. Canlı verisi önce geçici kopyada denendi: talebi işleme almak aktif bir BT hesabı istediği için talepler açık veya kapalı bırakıldı. Ayrıntı: `docs/YDG_KONTROL_LISTESI.md`, "Sıradaki işler" 8. madde.

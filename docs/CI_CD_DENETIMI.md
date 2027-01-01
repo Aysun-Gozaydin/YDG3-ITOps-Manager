@@ -17,7 +17,7 @@ Amaç: canlı sunumdan önce hattı belgelere güvenmeden denemek. Kod değişti
 | Küçük | `@ValueSource` listesinden sınır değerleri silinince ajan uyarmıyor; assert silinince yalnızca uyarıyor | Geçici klon | Sunum belgesine yazıldı | Bilinen sınır |
 | Küçük | Ollama kapalıysa 6b senaryo çalıştırmaz ama aşama yeşil kalır | `scenarios.py`; karar böyle | Yeşil build'de raporun ilk satırına bakılmalı | Bilinen sınır |
 | Küçük | 6b hiçbir build'de BT rolünü denemedi: 63 birleşimden 17'si | #56 raporu | – | Bilinen sınır |
-| Küçük | Pasif hesabın giremediğini sınayan otomatik test yok | 43 test okundu | İstenirse `LoginLockTest` yanına tek test | Karar bekliyor |
+| Küçük | Pasif hesabın giremediğini sınayan otomatik test yok | 43 test okundu | `LoginLockTest` G6 eklendi; klonda pasif hesap kontrolü kaldırılınca 25 birim testinden yalnızca o kaldı | Düzeltildi (Aysun'un kararı, #60) |
 | Küçük | Her build iki imaj etiketi bırakıyor; 21 sürüm birikmişti | `docker images` | #55 ve öncesinin 36 etiketi silindi; #56, #57, #58 duruyor (canlı #58). Yalnızca 0,2 GB açıldı: disk için acil değilmiş | Düzeltildi (Aysun'un kararı) |
 | Küçük | `ydg-deneme-a` #1 günlüğünde bir test JWT'si var | Parola taraması | Anahtarı her test çalışmasında rastgele üretiliyor, token hiçbir ortamda geçmez | Zararsız |
 

@@ -11,7 +11,7 @@ Hedef akış: `GitHub push → Jenkins → Checkout → Build → Unit Test → 
 |---|---|---|---|
 | Code Commit | Kod Git ile yönetilir | Var | GitHub deposu |
 | Code Commit | Push, pipeline'ı otomatik tetikler | Var | GitHub webhook (ngrok tüneli açıkken): #48 push'tan 12 sn sonra "Started by GitHub push" ile başladı. Yedek: Poll SCM 5 dakikada bir bakar (#49) |
-| Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 24 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
+| Unit Test | JUnit ile sınıf ve metot testleri | Var | 4 dosya, 25 test: `PasswordPolicyTest`, `AssetWarrantyTest`, `LoginLockTest`, `DepartmentStatusTest` |
 | Unit Test | Sonuçlar raporlanır | Var | Jenkins `junit` adımı birim (surefire) ve entegrasyon (failsafe) raporlarını Test Result'ta yayımlar, test kalsa da |
 | Run | docker compose ile DB + API + Web | Var | Run aşaması: `down -v`, `up --build -d --wait`; db ve api sağlık kontrolünden geçmeden sonraki aşamaya geçilmez |
 | Integration Test | Katman, veritabanı ve API etkileşimi | Var | 5 dosya, 15 test (`*ApiTest`); Jenkins'te Docker'daki PostgreSQL 16'ya bağlanır (konsolda `Database version: 16.13`) |
@@ -32,7 +32,7 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | Code Commit | Commit ve push işlemleri | Var | GitHub geçmişi |
 | Code Commit | Pipeline'ın otomatik tetiklenmesi | Var | Webhook (#48); tünel kapalıyken Poll SCM (#49, en çok 5 dakika gecikir) |
 | Unit Test | Java sınıf ve metotları için testler | Var | `service/` altında 4 dosya |
-| Unit Test | JUnit ile test senaryoları | Var | 24 test |
+| Unit Test | JUnit ile test senaryoları | Var | 25 test |
 | Unit Test | Başarılı ve başarısız sonuçların raporlanması | Var | Başarılı: main #4 (30 test). Başarısız: `ydg-hata-denemesi` #1, `PasswordPolicyTest`'te 2 test kaldı (8 karakter, 8 boşluk) |
 | Unit Test | Hata olursa pipeline'ın durması | Var | `ydg-hata-denemesi` #1: Unit Test kaldı, Run ve Integration Test atlandı |
 | Integration Test | Katmanlar arası etkileşim | Var | 5 `*ApiTest` dosyası, 15 test |
@@ -83,7 +83,7 @@ Mevcut testlerin hepsi kalır; yeni test önce 1. öncelikteki boşlukları kapa
 |---|---|---|---|
 | `PasswordPolicyTest` | Parola uzunluğu | Hafta 2: sınır değer analizi | Tamamlandı |
 | `AssetWarrantyTest` | Garanti tarihleri birlikte girilir, bitiş başlangıçtan önce olamaz | Hafta 3: karar tablosu; Hafta 6: dalların tabloyla izlenmesi | Tamamlandı |
-| `LoginLockTest` | 5 hatalı girişte hesap 15 dakika kilitlenir | Hafta 4: durum geçişi; Hafta 5: sabit saat | Tamamlandı |
+| `LoginLockTest` | 5 hatalı girişte hesap 15 dakika kilitlenir; pasif hesap doğru parolayla da giremez (G6) | Hafta 4: durum geçişi; Hafta 5: sabit saat | Tamamlandı |
 | `DepartmentStatusTest` | Aktif çalışanı olan departman pasife alınamaz | Hafta 5: stub | Tamamlandı |
 
 ### Entegrasyon testleri (API + gerçek PostgreSQL), Hafta 7
@@ -158,6 +158,20 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
    | Dışarıdan `/`, `/login`, `/job/…`, `/manage` ve `GET /github-webhook/` | 404 (ngrok kuralı; Jenkins'e ulaşmaz) |
    | Tünel kapalı, gerçek push (#49) | Webhook 404 aldı; Poll SCM 128 sn sonra başlattı: `Started by an SCM change`. Sonraki yoklamada ikinci build oluşmadı |
    | ngrok ücretsiz planda adres | Açıp kapatınca aynı kaldı; ngrok belgesi de sabit olduğunu yazıyor |
+8. Sunum öncesi son kontrol: tamamlandı (01.01.2027).
+
+   | Kontrol | Sonuç |
+   |---|---|
+   | Pasif hesap testi (`LoginLockTest` G6) | Klonda kontrol kaldırılınca 25 birim testinden yalnızca G6 kaldı. Kapsam: `AuthService.login` 12/16 → 13/16 |
+   | Gerçekçi adlar | Üç test hesabı, Selenium ve 6b kayıtları. Bütün sayfalar üç rolle gezildi; "demo, test, E2E, AI" kalmadı, ekrandaki veritabanı terimleri de kaldırıldı |
+   | Üç rolle 28 işlem (Docker'daki tarayıcı) | 28/28: giriş, çıkış, cihaz ekleme, zimmet, onay, devir, iade, talep, bakım, bildirim, raporlar, yetkisiz sayfalar. 5xx yok |
+   | Bulunan hata | Çıkış isteği token silindikten sonra gittiği için 401 alıyordu; düzeltildi |
+   | 44 test | Yerelde 25 + 15 + 4; gerçek Chrome'da 4/4 |
+   | "Test sil" ve "metot ekle" | Klonda, yerel ajan komutuyla: Kural 1 ve Kural 2 ile çıkış kodu 1; geri alınca 0 |
+   | Canlı | Başlangıç verisi eklendi, yönetici hesabı değişmedi |
+   | Hat | #60 ve #61 webhook ile başladı, yeşil. Sonraki build'ler Jenkins'te |
+
+   Ekran görüntüleri: `docs/ekran_goruntuleri/final/`. 15 numara, canlı verinin geçici bir kopyasından alındı.
 
    Sınır: yoklama, webhook build'inin ilk saniyelerine denk gelirse ikinci build oluşabilir; görülmedi. GitHub'ın `ping` isteği 400 alır (eklenti 1.46.0 tanımıyor).
 8. Sunum öncesi denetim: ~~5 art arda build, 6 gerçek Chrome turu, soğuk açılış, güvenlik, test kalitesi ve 26 madde~~ tamamlandı (01.01.2027). Bulgular, düzeltmeler ve sınırlar: `docs/CI_CD_DENETIMI.md`.
