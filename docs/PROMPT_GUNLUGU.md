@@ -218,3 +218,17 @@ Kayıt biçimi:
 > E2E testlerine "Mac'teki gerçek Chrome" modu ekle; yeni test yazma, senaryoları ve beklentileri değiştirme. `E2E_BROWSER=local` verilince kurulu Google Chrome görünür pencereyle açılsın, site `http://localhost:15173` olsun; verilmezse her şey aynı kalsın. Headless kullanma. Kişisel Chrome profilime dokunma, geçici profil kullan. `E2E_SLOW_MS` bu modda da çalışsın. Jenkinsfile'a dokunma. Tek satırlık komutu README'ye ve sunum belgesine yaz; "Runner nedir, neden Jenkins?" ve "Selenium gerçek tarayıcıda mı çalışıyor?" sorularını ekle. İki modda da 4/4 geçtiğini göster.
 
 **Sonuç:** Yalnızca `E2ETestBase` değişti. Docker modunda 4/4, local modda yavaş ve hızlı 4/4 geçti. İlk yavaş denemede 1 test kaldı: ekran görüntüsünde, o sırada klavyeden yazılanların e-posta kutusuna karıştığı görüldü. Test değiştirilmedi, uyarı belgelere yazıldı.
+
+---
+
+## 15. Sunum öncesi CI/CD ve test denetimi (01.01.2027)
+
+**Önceki durum:** Hat #51'de yeşildi, 26 maddenin hepsi "Var" yazıyordu. Her şey kapalıyken açılış, art arda çalıştırma ve testlerin gerçekten hata yakalayıp yakalamadığı topluca denenmemişti.
+
+**Amaç:** Sunumda çıkabilecek sorunları önceden bulmak ve belgelerdeki iddiaları bağımsız bir gözle sınamak.
+
+**Prompt:**
+
+> Projeyi ilk kez gören titiz bir CI/CD ve test denetçisi gibi çalış; belgelere güvenme, her iddiayı dene. Her şey kapalıyken sunum belgesindeki adımları uygula ve süreyi ölç. Hattı kod değiştirmeden 5 kez, gerçek Chrome modunu 3 yavaş ve 3 hızlı çalıştır. Önceki Chrome hatasının nedenini kanıtla. Tetiklemeyi, hata kapılarını, Jenkinsfile'ı, dayanıklılığı, güvenliği, testlerin kalitesini, canlı ortamı ve 26 maddeyi kontrol et. Bulguları Kritik, Orta, Küçük diye sırala. Küçük ve güvenli olanları ayrı commit'lerle düzelt; mimariyi, test beklentisini veya ajan kuralını değiştiren ya da bir şey silen işleri önce sor. Testi zayıflatma, otomatik tekrar ekleme, volume silme. Sonra hattı 2 kez daha çalıştır ve raporu yaz.
+
+**Sonuç:** Kritik bulgu çıkmadı. 5 build ve 6 Chrome turu geçti. Jenkins'in oturuma bağlı açılması, süre sınırı olmayan altı aşama ve Kural 2'nin bir kaçağı düzeltildi; üç eski deneme işi devre dışı bırakıldı. Chrome hatasının nedeninin klavye girişi olduğu kanıtlandı. Ayrıntı: `docs/CI_CD_DENETIMI.md`.
