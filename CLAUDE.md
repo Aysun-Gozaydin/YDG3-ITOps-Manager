@@ -20,7 +20,7 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 **Eksiksizlik kuralı:** Hocanın duyurusundaki hiçbir madde eksik kalmayacak. Her adımdan önce `docs/YDG_KONTROL_LISTESI.md` içindeki "Duyurudaki maddelerin tamamı" tablosuna bakılır. AI ajanı bu yüzden eksik testleri bulmanın yanında senaryo üretir, çalıştırır, logları inceler ve rapor yazar.
 
 **Kesinleşen altyapı kararları (Aysun, 25.12.2026)**
-- CI aracı Jenkins. Mac'te Homebrew ile kurulu (`jenkins-lts`), port 8081 (8080'i backend kullanıyor). Başlatma: `jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081`.
+- CI aracı Jenkins. Mac'te Homebrew ile kurulu (`jenkins-lts`), port 8081 (8080'i backend kullanıyor). Başlatma: `nohup jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081 > ~/Library/Logs/ydg-jenkins.log 2>&1 &` (terminalden; Claude açarsa oturumdan ayrı süreç olarak, üst süreci 1 olmalı, yoksa oturumla birlikte kapanır).
 - Docker Desktop: PostgreSQL + Spring Boot + React ve Selenium'un Chrome'u için. Kurulu (Docker 29.3.1, Compose v5.1.0). Bu karar, aşağıdaki eski "Docker yok" notlarının yerine geçer.
 - Tetikleme: GitHub webhook (`githubPush()`) ve yedek olarak 5 dakikada bir Poll SCM (Aysun, 30.12.2026). ngrok yalnızca `/github-webhook/` yolunu açar ve yalnızca demo sırasında çalıştırılır; Jenkins girişi açık kalır. Tünel: `ngrok/tunel.sh ac | kapat | durum` (kural: `ngrok/kural.yml`); Jenkins yanlış imzayı reddetmiyorsa açılmaz. Webhook secret'ı `ydg-github-webhook-secret` (Jenkins Credentials) ile GitHub webhook ayarında aynıdır. GitHub'ın `ping` isteği hep 400 alır (eklenti tanımıyor), sorun değildir.
 - Deploy: yerelde docker compose. Render yalnızca vakit kalırsa.
@@ -34,7 +34,7 @@ Sıradaki iş için bölüm 9 değil, bu bölüm ve `docs/YDG_KONTROL_LISTESI.md
 - Bir seferde tek küçük adım yapılır (genelde tek test dosyası). Sonra durulur ve Aysun'un onayı beklenir.
 - Her testten önce kural ve test tablosu gösterilir; sonra kısa Türkçe açıklama, hocanın sorabileceği sorular ve bir "kendini dene" sorusu verilir.
 - Adım, test gerçekten çalışıp geçtikten sonra tamamlandı sayılır; kontrol listesi o zaman güncellenir.
-- Yapılabilen her şeyi Claude yapar (Aysun, 29.12.2026). Docker Desktop, Ollama, Jenkins (`jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081`) ve docker compose kapalıysa Claude açar.
+- Yapılabilen her şeyi Claude yapar (Aysun, 29.12.2026). Docker Desktop, Ollama, Jenkins ve docker compose kapalıysa Claude açar.
 - Hoca commit geçmişine bakacaktır: her adım kendi anlamlı Türkçe mesajıyla ayrı, küçük commit olur. Commit ve push'u Claude atar: yalnızca ilgili dosyalar, `main` dalı. Force push yapılmaz; commit tarihi ve geçmiş değiştirilmez.
 - Push'tan sonra Jenkins build'i kayıtlarından (`~/.jenkins/jobs/ydg-itops-manager/builds/<no>`) bitene kadar izlenir. Beklenmeyen kırmızıda neden bulunup Aysun'a söylenir; test silinmez, zayıflatılmaz, kabul listesine eklenmez.
 - Parolalar ekrana, dosyaya veya commit'e yazılmaz. Docker volume'u ve başka projelerin verisi silinmez (Jenkins hattının kendi `down -v` adımı bunun dışındadır).

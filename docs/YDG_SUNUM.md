@@ -1,6 +1,6 @@
 # YDG Sunumu
 
-Sayılar 30.12.2026'da kodla ve Jenkins kayıtlarıyla karşılaştırıldı. Son yeşil build o sırada #45'ti.
+Sayılar 01.01.2027'de kodla ve Jenkins kayıtlarıyla yeniden karşılaştırıldı (`docs/CI_CD_DENETIMI.md`).
 Sunumdan önce Jenkins'teki en son yeşil build'e bak; aşağıda "son yeşil build" denince onu aç.
 
 ## 1. Sunum öncesi açılış
@@ -9,18 +9,20 @@ Sırayla, sunumdan en az 20 dakika önce:
 
 | # | İş | Komut | Hazır olduğu nasıl anlaşılır? |
 |---|---|---|---|
-| 1 | Mac uyumasın (ayrı terminal, açık kalsın) | `caffeinate -di` | Terminal bekler |
+| 1 | Mac uyumasın (ayrı terminal, açık kalsın). Şarj takılı, kapak açık dursun: kapak kapanınca `caffeinate` uykuyu önlemez | `caffeinate -di` | Terminal bekler |
 | 2 | Docker Desktop | `open -a Docker` | `docker ps` hata vermez. Canlı ortam kendiliğinden açılır |
 | 3 | Ollama | `brew services start ollama` | `ollama list` içinde `qwen3:4b-instruct` var |
 | 4 | Test ortamı (proje klasöründe) | `docker compose up -d --wait` | http://localhost:15173 açılır |
-| 5 | Jenkins (ayrı terminal, açık kalsın) | `jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081` | http://localhost:8081 açılır |
+| 5 | Jenkins (terminal kapansa da çalışır; günlüğü `~/Library/Logs/ydg-jenkins.log`) | `nohup jenkins-lts --httpListenAddress=127.0.0.1 --httpPort=8081 > ~/Library/Logs/ydg-jenkins.log 2>&1 &` | http://localhost:8081 açılır |
 | 6 | Jenkins'e giriş yap, `ydg-itops-manager` işinde **Build Now** | | Build yeşil biter (yaklaşık 3 dakika) |
 | 7 | Depo temiz ve güncel | `git status` ve `git pull` | "nothing to commit" |
 | 8 | Webhook tünelini aç (Jenkins'ten sonra, sunumdan hemen önce) | `ngrok/tunel.sh ac` | "Tünel açık" yazar |
 | 9 | **Sunum bitince** tüneli kapat | `ngrok/tunel.sh kapat` | "Tünel kapalı" yazar |
 
 - Docker, Jenkins'ten önce açılır. Docker kapalıyken başlayan build, Run aşamasında kalır (#15'te oldu).
-- 8 GB bellek dar. Başka projelerin konteynerleri ve gereksiz uygulamalar kapalı olsun.
+- Jenkins'i Claude Code oturumunun içinden açma: oturum kapanınca o da kapanabilir. Kapatmak için: `pkill -f jenkins.war`.
+- Adım 2-5 01.01.2027'de her şey kapalıyken denendi: 25 saniye (Build Now hariç).
+- 8 GB bellek dar. Android Studio, emülatör, Spotify ve başka projelerin konteynerleri kapalı olsun. Model çalışırken takas alanı 5 GB'a çıktı.
 - Tünel yalnızca GitHub webhook'unun yolunu açar; Jenkins'in öteki sayfaları dışarıdan 404 verir. Betik, Jenkins yanlış imzayı reddetmiyorsa tüneli açmaz.
 - Tünel açılmazsa sorun değil: Jenkins 5 dakikada bir GitHub'a kendisi bakar, ya da **Build Now** denir.
 - İnternet gerekir: Jenkins kodu GitHub'dan çeker.
@@ -142,7 +144,8 @@ Daha önce denendi: #29 kırmızı, #30 yeşil.
 **Dikkat**
 
 - Metot `controller` veya `repository` paketine yazılırsa Kural 2 görmez. Bu ajanın bilinen sınırıdır; hoca isterse açıkça söyle.
-- Var olan bir metotla aynı adı taşıyan metot da yeni sayılmayabilir. Yeni bir ad seç.
+- Var olan bir metotla aynı adı taşıyan metot ve `public` olmayan metot yeni sayılmaz: hat yeşil kalır (denendi). Yeni bir ad seç, `public` yaz.
+- Testin içinden yalnızca assert silinirse ajan uyarı yazar, hattı durdurmaz. `@ValueSource` listesinden sınır değerleri silinince uyarı da çıkmadı (denendi).
 - `git revert HEAD` yalnızca son commit'i geri alır. Arada başka commit varsa `git log --oneline -5` ile doğru numarayı bul.
 - Kırmızı build'den sonra geri alınmazsa sonraki build'ler de kırmızı kalır. Ajan hep son **yeşil** build ile karşılaştırır.
 
@@ -173,7 +176,7 @@ Daha önce denendi: #29 kırmızı, #30 yeşil.
 
 Son yeşil build'in kopyası yok; sunumdan önce aşamalarının ekran görüntüsünü al.
 
-`ydg-deneme-a` ve `ydg-deneme-b` ayrı dallardır (`deneme-a-entegrasyon`, `deneme-b-ajan`), yalnızca kayıtları gösterilir. Yeniden başlatma: ana işle aynı portları kullanırlar. Bu dallarda canlıya dağıtım kapalıdır.
+`ydg-deneme-a` ve `ydg-deneme-b` ayrı dallardır (`deneme-a-entegrasyon`, `deneme-b-ajan`), yalnızca kayıtları gösterilir. Ana işle aynı portları kullandıkları için bu iki iş ve `ydg-hata-denemesi` Jenkins'te devre dışıdır; kayıtları görünür. Bu iki dalda canlıya dağıtım da kapalıdır.
 
 ## 5. Olası sorular
 
