@@ -26,6 +26,8 @@ pipeline {
 
     stages {
         stage('Checkout') {
+            // Süre sınırı: aşama takılırsa (ör. ağ kesilirse) Jenkins onu durdurur, sonrakiler çalışmaz.
+            options { timeout(time: 5, unit: 'MINUTES') }
             steps {
                 script {
                     // skipDefaultCheckout açıkken GIT_* değişkenleri kendiliğinden dolmaz; checkout'un döndürdüğü
@@ -37,6 +39,7 @@ pipeline {
         }
 
         stage('Build') {
+            options { timeout(time: 10, unit: 'MINUTES') }
             steps {
                 dir('backend') {
                     sh 'java -version'
@@ -47,6 +50,7 @@ pipeline {
         }
 
         stage('Unit Test') {
+            options { timeout(time: 10, unit: 'MINUTES') }
             steps {
                 dir('backend') {
                     // Yalnızca birim testleri: *ApiTest dosyaları pom.xml'de hariç, veritabanı gerekmez.
@@ -62,6 +66,8 @@ pipeline {
         }
 
         stage('Run') {
+            // Olağan süre yarım dakikadan az; imaj önbelleği boşsa derleme dakikalar sürebilir.
+            options { timeout(time: 20, unit: 'MINUTES') }
             // Parolalar Jenkins Credentials'tan gelir; Jenkins günlükte bunları **** olarak gizler.
             environment {
                 POSTGRES_PASSWORD = credentials('ydg-postgres-password')
@@ -78,13 +84,15 @@ pipeline {
                 sh 'docker compose ps'
             }
             post {
-                failure {
+                // unsuccessful: süre sınırı dolup aşama durdurulunca da günlük yazılsın.
+                unsuccessful {
                     sh 'docker compose logs --tail=80'
                 }
             }
         }
 
         stage('Integration Test') {
+            options { timeout(time: 10, unit: 'MINUTES') }
             // Testler Docker'daki test veritabanına bağlanır (Mac'teki 5432'ye değil).
             // Kanıt: konsoldaki Hibernate "Database version" satırı 16 yazar (Mac'teki PostgreSQL 14).
             environment {
@@ -106,6 +114,7 @@ pipeline {
         }
 
         stage('E2E Test') {
+            options { timeout(time: 10, unit: 'MINUTES') }
             // Selenium testleri Run aşamasında açılan uygulamada (web) ve tarayıcıda (browser) koşar.
             // Parola Jenkins Credentials'tan gelir. Yavaş izleme modu (E2E_SLOW_MS) burada tanımlanmaz.
             environment {
