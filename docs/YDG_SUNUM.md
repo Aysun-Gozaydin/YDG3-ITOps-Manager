@@ -53,6 +53,16 @@ Bir build yaklaşık 3 dakika sürer, tünel açıkken push'tan hemen sonra baş
 
 E2E aşaması build başladıktan yaklaşık 40 saniye sonra başlar ve 17 saniye sürer. O sırada 17900 sekmesi açık olsun.
 
+**İsteğe bağlı: E2E'yi Mac'teki gerçek Chrome'da göstermek** (proje klasöründe, yaklaşık 2 dakika):
+
+```bash
+(set -a; . ./.env; set +a; E2E_BROWSER=local E2E_SLOW_MS=800 mvn -B -f backend/pom.xml -Pe2e test-compile failsafe:integration-test failsafe:verify)
+```
+
+- Jenkins build'i çalışmıyorken başlat: ikisi aynı test ortamını kullanır, Run aşaması onu silip yeniden kurar.
+- Test bitene kadar klavyeye ve fareye dokunma. Chrome öne gelir, yazdıkların forma karışır ve test kalır (01.01.2027'de oldu).
+- Sunumdan önce internet varken bir kez çalıştır: Chrome güncellendiyse Selenium uygun ChromeDriver'ı indirir.
+
 Hoca iki isteği peş peşe söylerse iki ayrı commit yap, tek push'ta gönder: ajan ikisini aynı raporda Kural 1 ve Kural 2 olarak gösterir. Geri alma: `git revert --no-edit HEAD~2..HEAD`, sonra `git push`. (Birlikte yalnızca geçici klonda, yerel komutla denendi; Jenkins'te ayrı ayrı denendi.)
 
 ## 3. Hocanın iki isteği
@@ -146,6 +156,7 @@ Daha önce denendi: #29 kırmızı, #30 yeşil.
 | Ollama çalışmıyor | Build yine devam eder: 6a'nın kuralları karar verir, 6b senaryo çalıştırmadığını yazar. Model çıktısını son yeşil build'den gösteririm |
 | Docker çalışmıyor | Eski build'leri gösteririm. #15 tam bu durumun kaydıdır |
 | E2E beklenmedik biçimde kaldı | Build'e eklenen ekran görüntüsünü açarım. Örnek: #24 |
+| Gerçek Chrome modu açılmadı veya kaldı | Komuttan `E2E_BROWSER=local` kısmını siler, 17900 sekmesinden izletirim |
 | Jenkins açılmıyor | Raporların depodaki kopyalarını gösteririm (son sütun) |
 
 | Göstermek istediğim | Build | Depodaki kopyası |
@@ -225,3 +236,9 @@ Dağıtımdan sonra imaj, sağlık adresi ve web sayfası kontrol ediliyor. Biri
 
 **20. Parolalar nerede? Yapay zekâyı nerede kullandın?**
 Parolalar Jenkins Credentials'ta ve git'e girmeyen `.env` dosyasında. Yapay zekâyı kod ve test yazarken kullandım; önemli prompt'ları ve sonuçlarını kaydettim. `Jenkinsfile`, `docs/PROMPT_GUNLUGU.md`
+
+**21. Runner nedir, neden GitHub Actions değil Jenkins?**
+Runner, GitHub Actions'ta işi çalıştıran makinedir; Jenkins'teki karşılığı agent'tır. Dersin hedef akışında Jenkins vardı. Ayrıca Jenkins benim Mac'imde çalıştığı için yerel Docker'a, Ollama'ya ve canlı ortama doğrudan erişiyor. GitHub'ın kendi runner'ı bunlara erişemezdi; Actions ile de yapılabilirdi ama Mac'ime kendi runner'ımı kurmam gerekirdi. `Jenkinsfile` (`agent any`)
+
+**22. Selenium gerçek tarayıcıda mı çalışıyor?**
+Evet, iki modda da gerçek tarayıcıda; headless kullanmıyorum. Jenkins'te Docker'daki Chromium sanal ekranda açılıyor ve 17900'den izleniyor. `E2E_BROWSER=local` ile aynı testler Mac'imdeki Google Chrome'da, boş bir geçici profille çalışıyor. `E2ETestBase.java`

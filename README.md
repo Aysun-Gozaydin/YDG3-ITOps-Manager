@@ -71,6 +71,14 @@ mvn -B -Pe2e test-compile failsafe:integration-test failsafe:verify   # E2E
 
 E2E'yi yavaş izlemek için son komutun başına `E2E_SLOW_MS=800` yazılır.
 
+E2E varsayılan olarak Docker'daki Chromium'da çalışır (Jenkins de bunu kullanır). Bu bilgisayardaki gerçek Chrome'da, görünür pencereyle izlemek için proje klasöründe:
+
+```bash
+(set -a; . ./.env; set +a; E2E_BROWSER=local E2E_SLOW_MS=800 mvn -B -f backend/pom.xml -Pe2e test-compile failsafe:integration-test failsafe:verify)
+```
+
+Chrome her testte boş, geçici bir profille açılır; kişisel profil kullanılmaz. Test sürerken klavyeye ve fareye dokunmayın: yazılanlar test penceresine gidebilir.
+
 ## AI test ajanı
 
 Python ile yazıldı, ek paket istemez. Model Ollama'da yerel çalışır: `qwen3:4b-instruct`.

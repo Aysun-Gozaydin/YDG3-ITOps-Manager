@@ -41,7 +41,7 @@ Duyurunun hiçbir maddesi eksik kalmayacak. Teslimden önce bu tablo baştan son
 | Integration Test | Entegrasyon hatalarının tespiti | Var | Jenkins `ydg-deneme-a` #1: `TicketService.create`'teki öncelik kontrolü kaldırılınca `TicketCreateApiTest` K2 kaldı (403 yerine 201), sonraki 3 aşama atlandı (`docs/ajan-raporlari/deneme-a-ozet.md`) |
 | E2E Test | Kullanıcı senaryolarının oluşturulması | Var | Verilen/Ne zaman/O hâlde tabloları: giriş, zimmet (BT → çalışan), destek talebi (çalışan → BT → çalışan) |
 | E2E Test | Web arayüzü işlemlerinin otomatik testi | Var | Form doldurma, sihirbaz, sekme, arama, çekmece ve pencere işlemleri; seçiciler `data-testid`, `role`, `href` |
-| E2E Test | Selenium ile tarayıcı otomasyonu | Var | `RemoteWebDriver` + `selenium/standalone-chromium`, beklemeler `WebDriverWait`; canlı izleme noVNC, yavaş mod `E2E_SLOW_MS` |
+| E2E Test | Selenium ile tarayıcı otomasyonu | Var | `RemoteWebDriver` + `selenium/standalone-chromium`, beklemeler `WebDriverWait`; canlı izleme noVNC, yavaş mod `E2E_SLOW_MS`. `E2E_BROWSER=local` ile Mac'teki Google Chrome'da da 4/4 (01.01.2027, yerelde) |
 | E2E Test | İşlemin başından sonuna doğrulanması | Var | Zimmet ve talep testleri birden çok kullanıcıyla giriş → işlem → çıkış → sonucu başka kullanıcının ekranında görme; Jenkins'te E2E Test aşamasında 4/4 (26.12) |
 | AI Agent | Gereksinimleri analiz edip test senaryosu oluşturma | Var | 6b: `ai-agent/scenarios.py`; Jenkins #32, `docs/ajan-raporlari/build-32-senaryolar.md` |
 | AI Agent | Mevcut testleri inceleyip eksikleri bulma | Var | `ai-agent/agent.py`, 4 kural; silinen test (#27) ve testsiz yeni metot (#29) Jenkins'te yakalandı |
