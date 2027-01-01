@@ -35,7 +35,7 @@ function Inventory() {
   if (loading) return <Skeleton className="h-96 rounded-2xl" />;
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Block title="Durum dağılımı" description="GROUP BY assets.status">
+      <Block title="Durum dağılımı" description="Tüm envanter (emekliler dahil)">
         <HBar rows={data.assetStatus.map((r) => ({ name: label(ASSET_STATUS, r.status), value: r.count, color: STATUS_COLOR[r.status] }))} />
       </Block>
       <Block title="Kategori dağılımı" description="Emekliler hariç">
@@ -43,14 +43,14 @@ function Inventory() {
       </Block>
       <div className="lg:col-span-2">
         <Table keyOf={(r) => r.departmentName + r.usageType} rows={data.departmentDistribution} columns={[
-          { key: 'departmentName', header: 'Departman (v_department_asset_distribution)' },
+          { key: 'departmentName', header: 'Departman' },
           { key: 'usageType', header: 'Kullanım', render: (r) => USAGE[r.usageType] },
           { key: 'assetCount', header: 'Cihaz', className: 'text-right' },
         ]} />
       </div>
       <div className="lg:col-span-2">
         <Table keyOf={(r) => r.assetId} rows={data.warranty} columns={[
-          { key: 'assetTag', header: 'Garanti uyarıları (v_warranty_status)', render: (r) => <Link className="font-medium text-brand-700" to={`/assets/${r.assetId}`}>{r.assetTag}</Link> },
+          { key: 'assetTag', header: 'Garanti uyarıları', render: (r) => <Link className="font-medium text-brand-700" to={`/assets/${r.assetId}`}>{r.assetTag}</Link> },
           { key: 'model', header: 'Cihaz', render: (r) => `${r.brand} ${r.model}` },
           { key: 'warrantyEndDate', header: 'Bitiş', render: (r) => formatDate(r.warrantyEndDate) },
           { key: 'daysLeft', header: 'Kalan gün', className: 'text-right' },
@@ -72,16 +72,16 @@ function Tickets() {
         { key: 'total', header: 'Toplam', className: 'text-right' },
         { key: 'open', header: 'Açık', className: 'text-right' },
         { key: 'resolved', header: 'Çözülen', className: 'text-right' },
-        { key: 'avgResolutionHours', header: 'Ort. çözüm süresi (fn_ticket_resolution_time)', className: 'text-right', render: (r) => (r.avgResolutionHours != null ? `${r.avgResolutionHours} sa` : '—') },
+        { key: 'avgResolutionHours', header: 'Ort. çözüm süresi', className: 'text-right', render: (r) => (r.avgResolutionHours != null ? `${r.avgResolutionHours} sa` : '—') },
       ]} />
       <Table keyOf={(r) => r.employeeId} rows={data.workload} columns={[
-        { key: 'staffName', header: 'BT personeli (v_it_staff_workload)' },
+        { key: 'staffName', header: 'BT personeli' },
         { key: 'activeTickets', header: 'Aktif talep', className: 'text-right' },
         { key: 'highPriorityTickets', header: 'Yüksek/kritik', className: 'text-right' },
         { key: 'openMaintenance', header: 'Açık bakım', className: 'text-right' },
       ]} />
       <Table keyOf={(r) => r.ticketId} rows={data.open} columns={[
-        { key: 'ticketId', header: 'Açık talepler (v_open_tickets)', render: (r) => <Link className="font-medium text-brand-700" to={`/tickets?id=${r.ticketId}`}>#{r.ticketId} {r.title}</Link> },
+        { key: 'ticketId', header: 'Açık talepler', render: (r) => <Link className="font-medium text-brand-700" to={`/tickets?id=${r.ticketId}`}>#{r.ticketId} {r.title}</Link> },
         { key: 'priority', header: 'Öncelik', render: (r) => <StatusBadge dict={PRIORITY} value={r.priority} /> },
         { key: 'status', header: 'Durum', render: (r) => <StatusBadge dict={TICKET_STATUS} value={r.status} /> },
         { key: 'assigneeName', header: 'Atanan', render: (r) => r.assigneeName ?? '—' },
@@ -98,14 +98,14 @@ function Maintenance() {
   return (
     <div className="grid gap-6">
       <Table keyOf={(r) => r.maintenanceId} rows={data.schedule} columns={[
-        { key: 'assetTag', header: 'Bakım takvimi (v_maintenance_schedule)' },
+        { key: 'assetTag', header: 'Bakım takvimi' },
         { key: 'maintenanceType', header: 'Tür', render: (r) => label(MAINT_TYPE, r.maintenanceType) },
         { key: 'scheduledDate', header: 'Planlanan', render: (r) => formatDate(r.scheduledDate) },
         { key: 'status', header: 'Durum', render: (r) => (r.overdue ? <StatusBadge dict={{ X: ['Gecikti', 'danger'] }} value="X" /> : <StatusBadge dict={MAINT_STATUS} value={r.status} />) },
         { key: 'assigneeName', header: 'Atanan', render: (r) => r.assigneeName ?? '—' },
       ]} />
       <Table keyOf={(r) => r.assetId} rows={data.due} columns={[
-        { key: 'assetTag', header: 'Periyodik bakım zamanı (v_maintenance_due_by_interval)' },
+        { key: 'assetTag', header: 'Periyodik bakım zamanı' },
         { key: 'categoryName', header: 'Kategori' },
         { key: 'maintenanceIntervalDays', header: 'Periyot', render: (r) => `${r.maintenanceIntervalDays} gün` },
         { key: 'nextDueDate', header: 'Sonraki bakım', render: (r) => formatDate(r.nextDueDate) },
@@ -113,7 +113,7 @@ function Maintenance() {
         { key: 'hasPendingPlan', header: 'Plan', render: (r) => (r.hasPendingPlan ? 'Var' : 'Yok') },
       ]} />
       <Table keyOf={(r) => r.assetId} rows={data.repeatedFaults} columns={[
-        { key: 'assetTag', header: 'Tekrarlayan arızalar (v_repeated_faults, HAVING ≥ 2)' },
+        { key: 'assetTag', header: 'Tekrarlayan arızalar (2 ve üzeri)' },
         { key: 'model', header: 'Cihaz', render: (r) => `${r.brand} ${r.model}` },
         { key: 'faultCount', header: 'Arıza (180 gün)', className: 'text-right' },
         { key: 'lastFaultAt', header: 'Son arıza', render: (r) => formatDate(r.lastFaultAt) },
@@ -131,7 +131,7 @@ function DepartmentCosts({ rows }) {
     .map((r) => ({ name: r.department, value: Number(r.maintenanceCost) }));
   return (
     <>
-      <Block title="Departman bazında bakım maliyeti" description="fn_asset_total_maintenance_cost toplamı (garanti dışı bakım + ücretli servis)">
+      <Block title="Departman bazında bakım maliyeti" description="Garanti dışı bakım ve ücretli servis toplamı">
         <HBar rows={chart} formatter={formatMoney} />
       </Block>
       <Block title="Cihaz başına ortalama bakım maliyeti" description="Toplam bakım maliyeti / departmandaki cihaz sayısı">
@@ -174,7 +174,7 @@ function Costs() {
           { key: 'category', header: 'Kategori' },
           { key: 'assetCount', header: 'Cihaz', className: 'text-right' },
           { key: 'purchaseValue', header: 'Satın alma değeri', className: 'text-right', render: (r) => formatMoney(r.purchaseValue) },
-          { key: 'maintenanceCost', header: 'Bakım/servis (fn_asset_total_maintenance_cost)', className: 'text-right', render: (r) => formatMoney(r.maintenanceCost) },
+          { key: 'maintenanceCost', header: 'Bakım/servis', className: 'text-right', render: (r) => formatMoney(r.maintenanceCost) },
         ]} />
       </div>
       <div className="lg:col-span-2">
@@ -200,7 +200,7 @@ export default function ReportsPage() {
   ].filter(Boolean);
   return (
     <>
-      <PageHeader title="Raporlar" description="Veritabanı view'ları ve fonksiyonlarından anlık üretilir" />
+      <PageHeader title="Raporlar" description="Envanter, destek, bakım ve maliyet özetleri" />
       <Tabs className="mb-6" value={tab} onChange={setTab} tabs={tabs} />
       {tab === 'inventory' && <Inventory />}
       {tab === 'tickets' && <Tickets />}

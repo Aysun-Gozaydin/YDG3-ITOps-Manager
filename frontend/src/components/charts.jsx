@@ -37,7 +37,7 @@ export function HBar({ rows, height, formatter }) {
   const h = height ?? Math.max(140, rows.length * 36 + 20);
   return (
     <ResponsiveContainer width="100%" height={h}>
-      <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 40, top: 4, bottom: 4 }} barCategoryGap={8}>
+      <BarChart data={rows} layout="vertical" margin={{ left: 8, right: 64, top: 4, bottom: 4 }} barCategoryGap={8}>
         <CartesianGrid horizontal={false} stroke={GRID} />
         <XAxis type="number" allowDecimals={false} tick={AXIS} axisLine={false} tickLine={false} />
         <YAxis type="category" dataKey="name" width={130} tick={AXIS} axisLine={false} tickLine={false} />

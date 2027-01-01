@@ -71,7 +71,7 @@ function MaintenanceAlerts({ version, onOpen, onPlan }) {
       </Card>
       <Card>
         <CardHeader title={`Periyodik bakımı gelen cihazlar (${data.due.length})`}
-          description="Kategori bakım aralığına göre (v_maintenance_due_by_interval)" />
+          description="Kategori bakım aralığına göre" />
         {data.due.length === 0 ? <EmptyState icon={CalendarClock} title="Zamanı gelen periyodik bakım yok" /> : (
           <ul className="max-h-72 divide-y divide-slate-100 overflow-y-auto">
             {data.due.slice(0, 30).map((d) => (

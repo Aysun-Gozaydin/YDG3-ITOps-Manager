@@ -49,7 +49,7 @@ export default function AuditLogsPage() {
   return (
     <>
       <PageHeader title="Denetim kayıtları"
-        description="Kim, ne zaman, hangi kayıtta ne değiştirdi. Kayıtlar değiştirilemez ve silinemez (veritabanı trigger'ı)." />
+        description="Kim, ne zaman, hangi kayıtta ne değiştirdi. Kayıtlar değiştirilemez ve silinemez." />
       {list.error ? <ErrorState message={list.error} onRetry={list.reload} /> : (
         <DataGrid caption="Denetim kayıtları" columns={columns} rows={list.rows} loading={list.loading} rowKey={(a) => a.auditId}
           sort={list.sort} onSort={list.setSort} onRowClick={setSelected}

@@ -29,9 +29,9 @@ export default function ProfilePage() {
       <Card className="max-w-3xl overflow-hidden">
         <div className="h-24 bg-gradient-to-r from-brand-600 to-brand-400" aria-hidden="true" />
         <div className="px-5 pb-6 sm:px-6">
-          <div className="-mt-7 flex flex-wrap items-end gap-4">
+          <div className="-mt-7 flex flex-wrap items-start gap-4">
             <Avatar text={initials(user)} size="lg" />
-            <div className="pb-1">
+            <div className="pt-9">
               <p className="text-lg font-semibold text-slate-900">{user.firstName} {user.lastName}</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 <Badge tone="brand">{ROLE_LABELS[user.role] ?? user.role}</Badge>

@@ -21,7 +21,7 @@ api.interceptors.request.use((config) => {
 
 // Backend ErrorResponse { status, message, fieldErrors } biçimini kullanıcıya okunur mesaja çevirir.
 export function errorMessage(error, fallback = 'Beklenmeyen bir hata oluştu.') {
-  if (!error?.response) return 'Sunucuya ulaşılamadı. Backend çalışıyor mu?';
+  if (!error?.response) return 'Sunucuya ulaşılamadı. Lütfen biraz sonra yeniden deneyin.';
   const data = error.response.data;
   if (data?.fieldErrors) return Object.values(data.fieldErrors).join(' ');
   if (data?.message) return data.message;

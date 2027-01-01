@@ -145,7 +145,7 @@ function StaffDashboard({ admin }) {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Panel title="Açık talepler" description="Öncelik sırasıyla (v_open_tickets)" to="/tickets" className="lg:col-span-2">
+        <Panel title="Açık talepler" description="Öncelik sırasıyla" to="/tickets" className="lg:col-span-2">
           <TicketRows rows={o.openTickets} />
         </Panel>
         <Panel title="Bakım takvimi" description="Planlı ve devam eden" to={admin ? undefined : undefined}>
@@ -185,7 +185,7 @@ function StaffDashboard({ admin }) {
             )} />
           </Panel>
         ) : (
-          <Panel title="Tekrarlayan arızalar" description="Son 180 günde 2+ arıza (v_repeated_faults)">
+          <Panel title="Tekrarlayan arızalar" description="Son 180 günde 2+ arıza">
             <RowList rows={o.repeatedFaults} empty="Tekrarlayan arıza yok" render={(f) => (
               <li key={f.assetId} className="flex items-center justify-between py-2.5 text-sm">
                 <Link to={`/assets/${f.assetId}`} className="hover:text-brand-700"><b className="font-medium text-slate-900">{f.assetTag}</b> <span className="text-slate-500">{f.brand} {f.model}</span></Link>
@@ -194,7 +194,7 @@ function StaffDashboard({ admin }) {
             )} />
           </Panel>
         )}
-        <Panel title="BT personeli iş yükü" description="Aktif talep ve açık bakım (v_it_staff_workload)">
+        <Panel title="BT personeli iş yükü" description="Aktif talep ve açık bakım">
           <RowList rows={o.workload} empty="Aktif BT personeli yok" render={(w) => (
             <li key={w.employeeId} className="flex items-center justify-between gap-3 py-2.5 text-sm">
               <span className="font-medium text-slate-900">{w.staffName}</span>

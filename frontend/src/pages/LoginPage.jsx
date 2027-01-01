@@ -77,7 +77,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-5" noValidate={false}>
             <Input label="E-posta" type="email" name="email" autoComplete="username" required
-              placeholder="ad.soyad@kurum.local" value={email} onChange={(e) => setEmail(e.target.value)} />
+              placeholder="ad.soyad@itops.local" value={email} onChange={(e) => setEmail(e.target.value)} />
             <Input label="Parola" type="password" name="password" autoComplete="current-password" required
               placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
             <Alert title="Giriş başarısız">{error}</Alert>

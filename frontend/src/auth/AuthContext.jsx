@@ -18,7 +18,9 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(() => {
     // Durumsuz logout: istemci token'i siler. Sunucu çağrısı başarısız olsa da çıkış yapılır.
-    if (tokenStore.get()) api.post('/auth/logout').catch(() => {});
+    // Axios başlığı istek gönderilirken ekler; token o sırada silinmiş olacağı için burada açıkça verilir.
+    const token = tokenStore.get();
+    if (token) api.post('/auth/logout', null, { headers: { Authorization: `Bearer ${token}` } }).catch(() => {});
     tokenStore.clear();
     setUser(null);
   }, []);

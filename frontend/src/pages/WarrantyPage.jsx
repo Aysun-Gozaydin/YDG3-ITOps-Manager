@@ -44,7 +44,7 @@ function WarrantyServiceModal({ open, onClose, onSaved, assetId }) {
 
   return (
     <Modal open={open} onClose={onClose} title="Garanti servisine gönder"
-      description="Garanti kapsamı işaretliyse gönderim tarihi garanti süresi içinde olmalıdır (veritabanı kontrol eder)."
+      description="Garanti kapsamı işaretliyse gönderim tarihi garanti süresi içinde olmalıdır."
       footer={<>
         <Button variant="secondary" onClick={onClose}>Vazgeç</Button>
         <Button type="submit" form="wsr-form" loading={busy}>Kaydet</Button>
