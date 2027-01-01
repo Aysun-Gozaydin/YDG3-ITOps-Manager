@@ -18,14 +18,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * yanlış parolada hata mesajı görür ve giriş sayfasında kalır.
  *
  *   Kural | Verilen                                  | Ne zaman                                  | O hâlde
- *   K1    | e2e.calisan aktif hesap, giriş sayfası   | doğru e-posta ve parola, "Giriş yap"      | adres "/" olur, başlık "Merhaba, E2E"
+ *   K1    | Emre Yalçın aktif hesap, giriş sayfası   | doğru e-posta ve parola, "Giriş yap"      | adres "/" olur, başlık "Merhaba, Emre"
  *   K2    | aynı hesap, giriş sayfası                | doğru e-posta, yanlış parola, "Giriş yap" | hata kutusu "E-posta veya parola hatalı"; adres "/login" kalır
  *
  * Tarayıcıyı açma/kapatma, giriş ve yavaş mod: E2ETestBase.
  */
 class LoginE2ETest extends E2ETestBase {
 
-    private static final String EMAIL = "e2e.calisan@itops.local";
+    private static final String EMAIL = "emre.yalcin@itops.local";
     private static final By ERROR_BOX = By.cssSelector("[role='alert']");
     private static final By HEADING = By.tagName("h1");
 
@@ -36,7 +36,7 @@ class LoginE2ETest extends E2ETestBase {
         wait.until(ExpectedConditions.urlToBe(APP_URL + "/"));
         wait.until(ExpectedConditions.textToBePresentInElementLocated(HEADING, "Merhaba"));
         pauseForViewer();
-        assertEquals("Merhaba, E2E", driver.findElement(HEADING).getText());
+        assertEquals("Merhaba, Emre", driver.findElement(HEADING).getText());
     }
 
     @Test

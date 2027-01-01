@@ -1,6 +1,6 @@
 #!/bin/sh
 # Canlı veritabanı ilk kez kurulurken bir kez çalışır (/docker-entrypoint-initdb.d).
-# Şema (01-05) + bir departman + ilk yönetici. Örnek veri ve e2e.* test hesapları bilerek yok.
+# Şema (01-05) + bir departman + ilk yönetici. Örnek veri ve test hesapları (docker/db/e2e_users.sql) bilerek yok.
 # Herhangi bir hatada kurulum durur (set -e, ON_ERROR_STOP).
 set -e
 

@@ -15,6 +15,8 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.net.URI;
 import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -25,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * E2E_BROWSER=local ile bu bilgisayarda kurulu Google Chrome görünür pencereyle açılır; site http://localhost:15173 olur.
  *
  * Ortam değişkenleri:
- *   E2E_PASSWORD  e2e.* kullanıcılarının parolası (zorunlu)
+ *   E2E_PASSWORD  test kullanıcılarının parolası (docker/db/e2e_users.sql; zorunlu)
  *   E2E_SLOW_MS   yavaş izleme modu, adım başına bekleme (ms). Varsayılan 0: Jenkins'te ve normal çalıştırmada beklenmez.
  *   E2E_BROWSER   docker (varsayılan; Jenkins bunu kullanır) veya local
  *   SELENIUM_URL  varsayılan http://localhost:14444 (yalnızca docker modunda kullanılır)
@@ -143,6 +145,11 @@ abstract class E2ETestBase {
         if (SLOW_MS > 0) {
             sleep(SLOW_MS);
         }
+    }
+
+    /** Her çalıştırmada benzersiz ek (yıl, ay, gün, saat, dakika, saniye): 270101-213541. Bir çalıştırma saniyeler sürdüğü için tekrarlamaz. */
+    static String uniqueStamp() {
+        return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyMMdd-HHmmss"));
     }
 
     private static void sleep(long ms) {

@@ -21,6 +21,7 @@ import os
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from datetime import datetime
 from itertools import product
@@ -40,7 +41,12 @@ REJECTED = (400, 403, 409)              # uygulamanın kural reddi
 # ---------- Modele verilenler ----------
 
 ROLES = {"ADMIN": "yönetici", "BT": "BT personeli", "CALISAN": "çalışan"}
-ACCOUNTS = {"ADMIN": "e2e.admin@itops.local", "BT": "e2e.bt@itops.local", "CALISAN": "e2e.calisan@itops.local"}
+ACCOUNTS = {"ADMIN": "serkan.aydemir@itops.local", "BT": "derya.kocak@itops.local", "CALISAN": "emre.yalcin@itops.local"}
+
+# Senaryoların oluşturduğu kayıtların arayüzde görünen adları (modele gitmez).
+LAPTOPS = "Dizüstü Bilgisayar"
+MODELS = [("Lenovo", "ThinkPad E16"), ("Dell", "Latitude 5450"), ("HP", "EliteBook 640")]
+TITLES = ["Kablosuz ağ bağlantısı kopuyor", "E-posta uygulaması açılmıyor", "Harici monitör algılanmıyor"]
 
 ASSET_STATES = {"BOSTA": "cihaz kimseye zimmetli değil",
                 "CALISANDA": "cihaz şu anda CALISAN rolündeki kişiye zimmetli",
@@ -258,7 +264,7 @@ def need(method, path, token=None, body=None):
 
 
 class Runner:
-    """Senaryoları e2e.* hesaplarıyla çalıştırır. Hazırlığı ve veri kontrolünü ADMIN yapar."""
+    """Senaryoları test hesaplarıyla (docker/db/e2e_users.sql) çalıştırır. Hazırlığı ve veri kontrolünü ADMIN yapar."""
 
     def __init__(self, password):
         self.tokens, self.employees = {}, {}
@@ -266,14 +272,16 @@ class Runner:
             self.tokens[role] = need("POST", "/auth/login", body={"email": email, "password": password})["accessToken"]
             self.employees[role] = need("GET", "/auth/me", self.tokens[role])["employeeId"]
         self.admin = self.tokens["ADMIN"]
-        self.category = need("GET", "/asset-categories", self.admin)[0]["categoryId"]
-        self.prefix = f"AI-{time.time_ns() // 1_000_000}"     # her çalıştırmada benzersiz etiket ve başlık
+        categories = need("GET", "/asset-categories", self.admin)
+        self.category = next((c for c in categories if c["name"] == LAPTOPS), categories[0])["categoryId"]
+        self.stamp = f"{datetime.now():%y%m%d-%H%M%S}"     # her çalıştırmada benzersiz etiket ve başlık
         self.count = 0
 
     def new_asset(self, state):
         """İstenen durumda yeni cihaz. Dönüş: (cihaz id, zimmet id veya None)."""
-        asset = need("POST", "/assets", self.admin, {"assetTag": f"{self.prefix}-{self.count}", "brand": "AI",
-                                                     "model": "Senaryo", "categoryId": self.category})["assetId"]
+        brand, model = MODELS[self.count % len(MODELS)]
+        asset = need("POST", "/assets", self.admin, {"assetTag": f"LT-{self.stamp}-{self.count:02d}", "brand": brand,
+                                                     "model": model, "categoryId": self.category})["assetId"]
         if state == "BOSTA":
             return asset, None
         holder = self.employees["CALISAN" if state == "CALISANDA" else "BT"]
@@ -289,10 +297,10 @@ class Runner:
         """Senaryonun verisini hazırlar. Dönüş: (yöntem, yol, gövde, veriyi okuyan fonksiyon)."""
         self.count += 1
         op = s["islem"]
-        title = f"{self.prefix} senaryo {self.count}"
+        title = f"{TITLES[self.count % len(TITLES)]} ({self.stamp}-{self.count:02d})"
         if op == "talep_kapat":
             ticket = need("POST", "/tickets", self.admin, {"title": title})["ticket"]["ticketId"]
-            body = {"status": "CLOSED"} | ({"note": "AI senaryosu: kapatıldı"} if s["aciklama"] == "VAR" else {})
+            body = {"status": "CLOSED"} | ({"note": "Sorun giderildi, kullanıcı onayladı"} if s["aciklama"] == "VAR" else {})
             return "PATCH", f"/tickets/{ticket}/status", body, \
                 lambda: need("GET", f"/tickets/{ticket}", self.admin)["ticket"]["status"]
 
@@ -300,14 +308,14 @@ class Runner:
         if op == "talep_ac":
             body = {"title": title} | ({"priority": "HIGH"} if s["oncelik"] == "VAR" else {}) \
                 | ({"assetId": asset} if asset else {})
-            query = "/tickets?q=" + title.replace(" ", "%20")
+            query = "/tickets?q=" + urllib.parse.quote(title)
             return "POST", "/tickets", body, lambda: need("GET", query, self.admin)["totalElements"]
 
         request = {
             "cihaz_zimmetle": ("POST", "/assignments", {"assetId": asset, "employeeId": self.employees["CALISAN"]}),
             "cihaz_iade_al": ("POST", f"/assignments/{assignment}/return", {"returnCondition": "GOOD"}),
             "cihaz_goruntule": ("GET", f"/assets/{asset}", None),
-            "konum_degistir": ("POST", f"/assets/{asset}/locations", {"building": "AI Bina", "floor": "1", "room": "101"}),
+            "konum_degistir": ("POST", f"/assets/{asset}/locations", {"building": "Merkez Bina", "floor": "2", "room": "Toplantı Odası"}),
         }[op]
         return *request, lambda: self.asset_data(asset)
 

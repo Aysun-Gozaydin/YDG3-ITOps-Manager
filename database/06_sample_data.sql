@@ -57,9 +57,9 @@ VALUES (pg_temp.e('burak.arslan@itops.local'),
 
 -- ---------------------------------------------------------------- suppliers / purchases
 INSERT INTO suppliers (name, contact_name, phone, email, address) VALUES
-    ('Anadolu Bilişim Ltd.', 'Kerem Aksoy', '0212 111 11 11', 'satis@anadolubilisim.example', 'İstanbul'),
-    ('Mega Teknoloji A.Ş.',  'Deniz Polat', '0312 222 22 22', 'info@megateknoloji.example',   'Ankara'),
-    ('NetSistem Ticaret',    'Orhan Tekin', '0232 333 33 33', 'destek@netsistem.example',     'İzmir');
+    ('Anadolu Bilişim Ltd.', 'Kerem Aksoy', '0212 555 01 10', 'satis@anadolubilisim.local', 'İstanbul'),
+    ('Mega Teknoloji A.Ş.',  'Deniz Polat', '0312 555 02 20', 'info@megateknoloji.local',   'Ankara'),
+    ('NetSistem Ticaret',    'Orhan Tekin', '0232 555 03 30', 'destek@netsistem.local',     'İzmir');
 
 INSERT INTO purchases (supplier_id, invoice_number, purchase_date, notes, created_by_id) VALUES
     ((SELECT supplier_id FROM suppliers WHERE name='Anadolu Bilişim Ltd.'), 'INV-2025-0101', CURRENT_DATE - 400, 'Dizüstü bilgisayar alımı', pg_temp.e('ahmet.yilmaz@itops.local')),

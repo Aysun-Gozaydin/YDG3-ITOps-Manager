@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Gereksinim: Talep kapatılırken kapanış açıklaması zorunludur; çalışan kendi talebinin durumunu ve çözümünü görür.
  *
  *   Kural | Verilen                        | Ne zaman                                            | O hâlde
- *   K1    | e2e.calisan ve e2e.bt aktif    | çalışan benzersiz başlıklı talep açar ve çıkar;     | çalışan yeniden girince aynı talebi "Kapalı"
+ *   K1    | Emre ve Derya hesapları aktif  | çalışan benzersiz başlıklı talep açar ve çıkar;     | çalışan yeniden girince aynı talebi "Kapalı"
  *         |                                | BT talebi bulur, açıklamayla kapatır ve çıkar       | ve BT'nin yazdığı açıklamayla görür
  *
  * title değişkeni baştan sona izlenir: talep açma, BT'nin araması, çalışanın araması.
@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class TicketE2ETest extends E2ETestBase {
 
-    private static final String IT_EMAIL = "e2e.bt@itops.local";
-    private static final String EMPLOYEE_EMAIL = "e2e.calisan@itops.local";
+    private static final String IT_EMAIL = "derya.kocak@itops.local";
+    private static final String EMPLOYEE_EMAIL = "emre.yalcin@itops.local";
     private static final String NOTE = "Yazıcı sürücüsü yeniden kuruldu, deneme çıktısı alındı.";
 
     private static final By TICKETS_LINK = By.cssSelector("a[href='/tickets']");
@@ -38,7 +38,7 @@ class TicketE2ETest extends E2ETestBase {
 
     @Test
     void k1_shouldShowClosedTicketWithNoteToEmployee() {
-        String title = "E2E talep " + System.currentTimeMillis();
+        String title = "3. kat yazıcısı çıktı vermiyor (" + uniqueStamp() + ")";
 
         // Ne zaman (1): çalışan talep açar ve çıkar.
         login(EMPLOYEE_EMAIL, PASSWORD);

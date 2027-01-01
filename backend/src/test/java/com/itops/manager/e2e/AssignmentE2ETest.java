@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.fail;
  * Gereksinim: BT personeli boştaki cihazı çalışana zimmetler; çalışan cihazı kendi listesinde görür.
  *
  *   Kural | Verilen                                   | Ne zaman                                           | O hâlde
- *   K1    | boşta, kişisel, benzersiz etiketli cihaz  | e2e.bt Zimmetler sayfasındaki sihirbazla cihazı     | e2e.calisan giriş yapınca Cihazlarım'da
- *         | (hazırlıkta API ile oluşturulur)          | e2e.calisan'a zimmetler ve çıkış yapar             | aynı etiketli cihazı görür
+ *   K1    | boşta, kişisel, benzersiz etiketli cihaz  | Derya Koçak (BT) Zimmetler'deki sihirbazla cihazı   | Emre Yalçın giriş yapınca Cihazlarım'da
+ *         | (hazırlıkta API ile oluşturulur)          | Emre Yalçın'a zimmetler ve çıkış yapar             | aynı etiketli cihazı görür
  *
  * assetTag değişkeni baştan sona izlenir: oluşturma, sihirbazda arama ve seçim, Zimmetler listesi, çalışanın kartı.
  * Etiket her çalıştırmada benzersiz olduğu için test tekrar tekrar çalışabilir.
@@ -37,8 +37,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 class AssignmentE2ETest extends E2ETestBase {
 
     private static final String API_URL = System.getenv().getOrDefault("API_URL", "http://localhost:18080");
-    private static final String IT_EMAIL = "e2e.bt@itops.local";
-    private static final String EMPLOYEE_EMAIL = "e2e.calisan@itops.local";
+    private static final String IT_EMAIL = "derya.kocak@itops.local";
+    private static final String EMPLOYEE_EMAIL = "emre.yalcin@itops.local";
     private static final String LAPTOP_CATEGORY = "Dizüstü Bilgisayar";   // sunumda kartta anlaşılır görünsün
 
     private static final By DIALOG_SEARCH = By.cssSelector("[role='dialog'] input[type='search']");
@@ -52,12 +52,12 @@ class AssignmentE2ETest extends E2ETestBase {
     /** Hazırlık (tarayıcısız): API ile boşta, kişisel ve benzersiz etiketli bir cihaz oluşturulur. */
     @BeforeEach
     void createAsset() throws Exception {
-        assetTag = "E2E-" + System.currentTimeMillis();
+        assetTag = "LT-" + uniqueStamp();
         String token = apiPost("/api/v1/auth/login", Map.of("email", IT_EMAIL, "password", PASSWORD), null, 200)
                 .get("accessToken").asText();
         int categoryId = categoryId(apiGet("/api/v1/asset-categories", token), LAPTOP_CATEGORY);
         apiPost("/api/v1/assets", Map.of("assetTag", assetTag, "categoryId", categoryId,
-                "brand", "E2E", "model", "Selenium"), token, 201);
+                "brand", "Lenovo", "model", "ThinkPad L14"), token, 201);
     }
 
     @Test
