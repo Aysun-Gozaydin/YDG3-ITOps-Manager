@@ -100,6 +100,7 @@ PostgreSQL şeması [database/](database) altındadır: 22 tablo, 9 view, 6 fonk
 - [YDG_SUNUM.md](docs/YDG_SUNUM.md): sunum akışı, hazır denemeler, olası sorular
 - [YDG_KONTROL_LISTESI.md](docs/YDG_KONTROL_LISTESI.md): duyurudaki maddeler ve kanıtları, test tasarımları
 - [AI_AJANI_KARARLARI.md](docs/AI_AJANI_KARARLARI.md): ajanın kararları, sınırları ve denemeleri; örnek raporlar [ajan-raporlari/](docs/ajan-raporlari)
+- [CI_CD_DENETIMI.md](docs/CI_CD_DENETIMI.md): sunum öncesi denetim, bulgular ve ölçümler
 - [DEPLOY_KARARLARI.md](docs/DEPLOY_KARARLARI.md): canlı ortam, doğrulama ve geri dönüş
 - [PROMPT_GUNLUGU.md](docs/PROMPT_GUNLUGU.md): yapay zekâya verilen önemli prompt'lar
 - [KOD_REHBERI.md](docs/KOD_REHBERI.md), [BACKEND_MODULLERI.md](docs/BACKEND_MODULLERI.md): uygulama kodu ve API

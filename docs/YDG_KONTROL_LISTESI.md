@@ -160,7 +160,8 @@ Adım 5 tamamlandı (26.12): Jenkins'te 6 aşama yeşil, Test Result'ta 39 test 
    | ngrok ücretsiz planda adres | Açıp kapatınca aynı kaldı; ngrok belgesi de sabit olduğunu yazıyor |
 
    Sınır: yoklama, webhook build'inin ilk saniyelerine denk gelirse ikinci build oluşabilir; görülmedi. GitHub'ın `ping` isteği 400 alır (eklenti 1.46.0 tanımıyor).
-8. **Sırada: sunum provası (8c).**
+8. Sunum öncesi denetim: ~~5 art arda build, 6 gerçek Chrome turu, soğuk açılış, güvenlik, test kalitesi ve 26 madde~~ tamamlandı (01.01.2027). Bulgular, düzeltmeler ve sınırlar: `docs/CI_CD_DENETIMI.md`.
+9. **Sırada: sunum provası (8c).**
 
 ## Yol haritası (22 Aralık - 1 Ocak; 2-5 Ocak yedek)
 
